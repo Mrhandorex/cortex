@@ -1,6 +1,7 @@
 import { useMemo, useState, type CSSProperties } from 'react'
 import { Brain, Trophy, Target, Store, UserRound, Settings2, Sparkles, RotateCcw, Lightbulb, Play, ChevronRight, Flame, Zap, Crown, Menu, X, CheckCircle2 } from 'lucide-react'
 import { GAMES, type Lang } from './games'
+import { useSave, applyResult, GamesPage, CompetePage, StorePage, ProfilePage } from './features/Sections'
 
 type GameId = keyof typeof GAMES
 type Point = { r: number; c: number }
@@ -35,7 +36,9 @@ function App() {
   const [hinted, setHinted] = useState(false)
   const [showHow, setShowHow] = useState(false)
   const [mobileMenu, setMobileMenu] = useState(false)
-  const [coins, setCoins] = useState(120)
+  const [save, setSave] = useSave()
+  const coins = save.coins
+  const setCoins = (f: (c: number) => number) => setSave(s => ({ ...s, coins: f(s.coins) }))
   const [completed, setCompleted] = useState(false)
   const [toast, setToast] = useState('')
   const [activeGame, setActiveGame] = useState<GameId | null>(null)
@@ -151,6 +154,14 @@ function App() {
   }
 
   const ActiveGame = activeGame ? GAMES[activeGame] : null
+  const ctx = {
+    save, setSave, t, lang, notify,
+    open: (id: string) => {
+      setActiveTab('Home')
+      if (id === 'connect') { setActiveGame(null); window.setTimeout(() => document.getElementById('connect-game')?.scrollIntoView({ behavior: 'smooth' }), 80) }
+      else setActiveGame(id as GameId)
+    },
+  }
 
   return (
     <div className={`app-shell ${rtl ? 'rtl' : ''}`}>
@@ -189,7 +200,7 @@ function App() {
             <select value={lang} onChange={e => setLang(e.target.value)} aria-label={t('language')} className="language-select">
               <option value="EN">EN</option><option value="FR">FR</option><option value="ES">ES</option><option value="AR">عربي</option>
             </select>
-            <button className="avatar-button" aria-label="Profile">M</button>
+            <button className="avatar-button" aria-label="Profile" onClick={() => { setActiveTab('Profile'); setActiveGame(null) }} style={save.frame ? { borderColor: save.frame } : undefined}>{save.avatar || 'M'}</button>
           </div>
         </header>
 
@@ -198,7 +209,7 @@ function App() {
             <ActiveGame
               lang={lang.toLowerCase() as Lang}
               onExit={() => setActiveGame(null)}
-              onComplete={({ coins: earned }) => { if (earned > 0) { setCoins(c => c + earned); notify(`+${earned} MIND`) } }}
+              onComplete={({ score, coins: earned }) => { setSave(s => applyResult(s, activeGame as GameId, score, earned)); if (earned > 0) notify(`+${earned} MIND`) }}
             />
           </section>}
 
@@ -270,13 +281,10 @@ function App() {
             <footer className="page-footer"><span>© 2026 MINDORA</span><span>THINK. SOLVE. COMPETE.</span><span>BUILT FOR CURIOUS MINDS</span></footer>
           </>}
 
-          {activeTab !== 'Home' && <section className="placeholder-page">
-            <div className="placeholder-icon">{activeTab === 'Games' ? <Target/> : activeTab === 'Compete' ? <Trophy/> : activeTab === 'Store' ? <Store/> : <UserRound/>}</div>
-            <div className="eyebrow">{t('coming').toUpperCase()}</div>
-            <h1>{activeTab === 'Games' ? t('games') : activeTab === 'Compete' ? t('compete') : activeTab === 'Store' ? t('store') : t('profile')}</h1>
-            <p>{activeTab === 'Store' ? t('shopText') : 'This section is part of the MINDORA roadmap. The playable Connect Logic prototype is available on Home.'}</p>
-            <button className="primary-button" onClick={() => setActiveTab('Home')}>Back to home <ChevronRight size={15}/></button>
-          </section>}
+          {activeTab === 'Games' && <GamesPage {...ctx} />}
+          {activeTab === 'Compete' && <CompetePage {...ctx} />}
+          {activeTab === 'Store' && <StorePage {...ctx} />}
+          {activeTab === 'Profile' && <ProfilePage {...ctx} />}
         </div>
       </main>
       {toast && <div className="toast"><Sparkles size={15}/>{toast}</div>}
