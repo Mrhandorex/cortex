@@ -1,0 +1,29 @@
+.mg{--c1:var(--cyan,#35d6e8);--c2:var(--violet,#a78bfa);max-width:520px;margin:0 auto;padding:16px;color:#e8edff}
+.mg button{font:inherit;color:inherit;cursor:pointer}
+.mg-bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mg-bar h2{margin:0;font-size:1.2rem}
+.mg-bar button,.mg-btn{padding:8px 14px;border-radius:12px;border:1px solid rgba(139,92,246,.5);background:rgba(139,92,246,.18)}
+.mg-btn.pri{background:linear-gradient(135deg,var(--c1),var(--c2));border:0;color:#06102a;font-weight:700}
+.mg-hint{opacity:.75;margin:8px 0 14px}
+.mg-grid{display:grid;gap:8px}
+.mg-cell{aspect-ratio:1;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);line-height:1;display:grid;place-items:center;padding:0}
+.mg-cell:active{transform:scale(.95)}
+.mg-seq{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;direction:ltr;font-size:1.8rem;font-weight:800;margin:16px 0}
+.mg-seq span{padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.07)}
+.mg-seq .q{background:linear-gradient(135deg,var(--c1),var(--c2));color:#06102a}
+.mg-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mg-opts button{padding:16px;font-size:1.3rem;font-weight:700;border-radius:14px;border:1px solid rgba(34,211,238,.4);background:rgba(34,211,238,.1)}
+.mg-pads{display:grid;grid-template-columns:1fr 1fr;gap:12px;direction:ltr}
+.mg-pad{aspect-ratio:1;border:0;border-radius:22px;font-size:2.6rem;color:rgba(0,0,0,.45);opacity:.4;transition:opacity .1s,transform .1s}
+.mg-pad.lit{opacity:1;transform:scale(.96)}
+.mg-eq{display:flex;gap:6px;justify-content:center;direction:ltr;margin:20px 0}
+.mg-eq svg{width:17%;max-width:80px}
+.mg-st{fill:rgba(255,255,255,.08);cursor:pointer}
+.mg-st.on{fill:var(--c1)}
+.mg-st.held{fill:none;stroke:var(--c2);stroke-width:1.5;stroke-dasharray:3}
+.mg-st.fixed{cursor:default}
+.mg-msg{text-align:center;min-height:1.8em;margin-top:14px;font-weight:700}
+.mg-btns{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.mg-end{text-align:center;padding:28px 0}
+.mg-end .big{font-size:3rem;font-weight:900}
+@media (prefers-reduced-motion:reduce){.mg-pad{transition:none}}

@@ -1,0 +1,15 @@
+import './games.css'
+import Matchstick from './Matchstick'
+import MemoryFlash from './MemoryFlash'
+import OddOneOut from './OddOneOut'
+import PatternMaster from './PatternMaster'
+
+export type { GameProps, Lang } from './shared'
+
+// Registry: game id -> component. Connect Logic stays in the existing code.
+export const GAMES = {
+  'odd-one-out': OddOneOut,
+  'pattern-master': PatternMaster,
+  'memory-flash': MemoryFlash,
+  matchstick: Matchstick,
+}

@@ -1,6 +1,8 @@
 import { useMemo, useState, type CSSProperties } from 'react'
-import { Brain, Trophy, Target, Store, UserRound, Settings2, Sparkles, RotateCcw, Lightbulb, Play, ChevronRight, Flame, Zap, Crown, Menu, X, CheckCircle2, LockKeyhole } from 'lucide-react'
+import { Brain, Trophy, Target, Store, UserRound, Settings2, Sparkles, RotateCcw, Lightbulb, Play, ChevronRight, Flame, Zap, Crown, Menu, X, CheckCircle2 } from 'lucide-react'
+import { GAMES, type Lang } from './games'
 
+type GameId = keyof typeof GAMES
 type Point = { r: number; c: number }
 type Pair = { id: string; name: string; color: string; start: Point; end: Point }
 type Paths = Record<string, Point[]>
@@ -36,6 +38,7 @@ function App() {
   const [coins, setCoins] = useState(120)
   const [completed, setCompleted] = useState(false)
   const [toast, setToast] = useState('')
+  const [activeGame, setActiveGame] = useState<GameId | null>(null)
   const t = (id: string) => translations[lang][id] || id
   const rtl = lang === 'AR'
 
@@ -147,6 +150,8 @@ function App() {
     return { pair, pathPair }
   }
 
+  const ActiveGame = activeGame ? GAMES[activeGame] : null
+
   return (
     <div className={`app-shell ${rtl ? 'rtl' : ''}`}>
       <aside className={`sidebar ${mobileMenu ? 'open' : ''}`}>
@@ -159,7 +164,7 @@ function App() {
         <nav>
           {navItems.map(item => {
             const Icon = item.icon
-            return <button key={item.id} className={`nav-item ${activeTab === item.id ? 'active' : ''}`} onClick={() => { setActiveTab(item.id); setMobileMenu(false) }}>
+            return <button key={item.id} className={`nav-item ${activeTab === item.id ? 'active' : ''}`} onClick={() => { setActiveTab(item.id); setActiveGame(null); setMobileMenu(false) }}>
               <Icon size={18}/><span>{item.id === 'Home' ? 'Home' : item.label}</span>{item.id === 'Compete' && <span className="nav-live">LIVE</span>}
             </button>
           })}
@@ -189,7 +194,15 @@ function App() {
         </header>
 
         <div className="content-wrap">
-          {activeTab === 'Home' && <>
+          {activeTab === 'Home' && ActiveGame && <section className="game-panel">
+            <ActiveGame
+              lang={lang.toLowerCase() as Lang}
+              onExit={() => setActiveGame(null)}
+              onComplete={({ coins: earned }) => { if (earned > 0) { setCoins(c => c + earned); notify(`+${earned} MIND`) } }}
+            />
+          </section>}
+
+          {activeTab === 'Home' && !ActiveGame && <>
             <section className="welcome-row">
               <div><div className="eyebrow"><Sparkles size={14}/> YOUR DAILY MINDSET</div><h1>{t('welcome')}</h1><p>Small challenges. Sharper thinking. Better every day.</p></div>
               <div className="date-chip"><span className="date-dot"/> DAILY SESSION <strong>01 / 03</strong></div>
@@ -211,14 +224,14 @@ function App() {
                 <div className="game-art connect-art"><div className="mini-grid">{Array.from({length: 9}, (_,i) => <span key={i} className={`mini-cell m${i}`}/>)}</div></div>
                 <div className="game-info"><div><span className="game-tag">LOGIC</span><h3>Connect Logic</h3><p>Link matching colors</p></div><span className="arrow-circle"><ChevronRight size={17}/></span></div>
               </button>
-              {[
-                {name:'Odd One Out', desc:'Spot the difference', tag:'VISUAL', icon:'◈', color:'visual-art'},
-                {name:'Pattern Master', desc:'Find the hidden rule', tag:'PATTERN', icon:'⌁', color:'pattern-art'},
-                {name:'Memory Flash', desc:'Remember the sequence', tag:'MEMORY', icon:'▦', color:'memory-art'},
-                {name:'Matchstick', desc:'Move. Think. Solve.', tag:'LOGIC', icon:'╱', color:'match-art'},
-              ].map((g, i) => <button className="game-card coming-card" key={g.name} onClick={() => notify(t('coming'))}>
-                <div className={`game-art ${g.color}`}><span className="abstract-icon">{g.icon}</span><span className="soon-label">{t('coming')}</span></div>
-                <div className="game-info"><div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{g.desc}</p></div><span className="lock-icon"><LockKeyhole size={15}/></span></div>
+              {([
+                {id:'odd-one-out', name:'Odd One Out', desc:'Spot the difference', tag:'VISUAL', icon:'◈', color:'visual-art'},
+                {id:'pattern-master', name:'Pattern Master', desc:'Find the hidden rule', tag:'PATTERN', icon:'⌁', color:'pattern-art'},
+                {id:'memory-flash', name:'Memory Flash', desc:'Remember the sequence', tag:'MEMORY', icon:'▦', color:'memory-art'},
+                {id:'matchstick', name:'Matchstick', desc:'Move. Think. Solve.', tag:'LOGIC', icon:'╱', color:'match-art'},
+              ] as const).map(g => <button className="game-card" key={g.id} onClick={() => setActiveGame(g.id)}>
+                <div className={`game-art ${g.color}`}><span className="abstract-icon">{g.icon}</span></div>
+                <div className="game-info"><div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{g.desc}</p></div><span className="arrow-circle"><ChevronRight size={17}/></span></div>
               </button>)}
             </section>
 
