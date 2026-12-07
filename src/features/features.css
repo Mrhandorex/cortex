@@ -12,3 +12,6 @@
 .sx-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
 .sx-chip{padding:8px 12px;border-radius:20px;border:1px solid var(--line);color:#7787a3;font-size:11px}
 .sx-chip.done{border-color:rgba(72,214,160,.4);color:#b4f4d8;background:rgba(72,214,160,.08)}
+.sx-auth{display:grid;gap:10px;margin:0 0 20px;padding:16px;border:1px solid var(--line);border-radius:13px;background:#10182a;font-size:12px}
+.sx-auth p{margin:0;color:var(--muted)}
+.sx-auth input{padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0b1224;color:#eef3ff;font:inherit}

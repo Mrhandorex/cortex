@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { AuthBox, type BoardRow, type Cloud } from './cloud'
 import './features.css'
 
 export type Save = {
@@ -9,11 +10,11 @@ export type Save = {
 export type Ctx = {
   save: Save; setSave: (f: (s: Save) => Save) => void
   t: (k: string) => string; lang: string
-  notify: (m: string) => void; open: (id: string) => void
+  notify: (m: string) => void; open: (id: string) => void; cloud: Cloud
 }
 
 const KEY = 'mindora-save-v1'
-const EMPTY: Save = { coins: 120, xp: 0, played: 0, best: {}, owned: [], avatar: '', frame: '', daily: { date: '', score: 0 } }
+export const EMPTY: Save = { coins: 120, xp: 0, played: 0, best: {}, owned: [], avatar: '', frame: '', daily: { date: '', score: 0 } }
 
 export function useSave(): [Save, Ctx['setSave']] {
   const [s, set] = useState<Save>(() => {
@@ -41,10 +42,10 @@ export const applyResult = (s: Save, id: string, score: number, coins: number): 
 })
 
 const X: Record<string, Record<string, string>> = {
-  EN: { buy: 'Buy', equip: 'Equip', on: 'Equipped', level: 'Level', played: 'Games played', ach: 'Achievements', daily: 'Daily challenge', you: 'You', play: 'Play', demo: 'Demo ranking. The real global ranking arrives with online accounts.', poor: 'Not enough MIND Coins', best: 'Best', avatars: 'Avatars', frames: 'Frames', reset: 'Reset progress' },
-  FR: { buy: 'Acheter', equip: 'Équiper', on: 'Équipé', level: 'Niveau', played: 'Parties jouées', ach: 'Succès', daily: 'Défi du jour', you: 'Vous', play: 'Jouer', demo: 'Classement de démonstration. Le vrai classement mondial arrivera avec les comptes en ligne.', poor: 'Pas assez de MIND Coins', best: 'Meilleur', avatars: 'Avatars', frames: 'Cadres', reset: 'Réinitialiser la progression' },
-  ES: { buy: 'Comprar', equip: 'Equipar', on: 'Equipado', level: 'Nivel', played: 'Partidas jugadas', ach: 'Logros', daily: 'Desafío diario', you: 'Tú', play: 'Jugar', demo: 'Clasificación de demostración. La clasificación mundial real llegará con las cuentas en línea.', poor: 'MIND Coins insuficientes', best: 'Mejor', avatars: 'Avatares', frames: 'Marcos', reset: 'Reiniciar progreso' },
-  AR: { buy: 'اشترِ', equip: 'استخدم', on: 'مُفعّل', level: 'المستوى', played: 'الألعاب الملعوبة', ach: 'الإنجازات', daily: 'تحدي اليوم', you: 'أنت', play: 'العب', demo: 'ترتيب تجريبي. سيظهر الترتيب العالمي الحقيقي عند تفعيل الحسابات عبر الإنترنت.', poor: 'عملات مايند غير كافية', best: 'الأفضل', avatars: 'الصور الرمزية', frames: 'الإطارات', reset: 'إعادة ضبط التقدم' },
+  EN: { signin: 'Sign in', send: 'Send sign-in link', sent: 'Check your email and open the link.', signout: 'Sign out', as: 'Signed in as', email: 'Your email', cloud: 'Sign in to save your progress online and join the real ranking.', buy: 'Buy', equip: 'Equip', on: 'Equipped', level: 'Level', played: 'Games played', ach: 'Achievements', daily: 'Daily challenge', you: 'You', play: 'Play', demo: 'Demo ranking. The real global ranking arrives with online accounts.', poor: 'Not enough MIND Coins', best: 'Best', avatars: 'Avatars', frames: 'Frames', reset: 'Reset progress' },
+  FR: { signin: 'Connexion', send: 'Envoyer le lien de connexion', sent: 'Vérifiez votre e-mail et ouvrez le lien.', signout: 'Se déconnecter', as: 'Connecté :', email: 'Votre e-mail', cloud: 'Connectez-vous pour sauvegarder votre progression en ligne et rejoindre le vrai classement.', buy: 'Acheter', equip: 'Équiper', on: 'Équipé', level: 'Niveau', played: 'Parties jouées', ach: 'Succès', daily: 'Défi du jour', you: 'Vous', play: 'Jouer', demo: 'Classement de démonstration. Le vrai classement mondial arrivera avec les comptes en ligne.', poor: 'Pas assez de MIND Coins', best: 'Meilleur', avatars: 'Avatars', frames: 'Cadres', reset: 'Réinitialiser la progression' },
+  ES: { signin: 'Iniciar sesión', send: 'Enviar enlace de acceso', sent: 'Revisa tu correo y abre el enlace.', signout: 'Cerrar sesión', as: 'Sesión iniciada:', email: 'Tu correo', cloud: 'Inicia sesión para guardar tu progreso en línea y entrar en la clasificación real.', buy: 'Comprar', equip: 'Equipar', on: 'Equipado', level: 'Nivel', played: 'Partidas jugadas', ach: 'Logros', daily: 'Desafío diario', you: 'Tú', play: 'Jugar', demo: 'Clasificación de demostración. La clasificación mundial real llegará con las cuentas en línea.', poor: 'MIND Coins insuficientes', best: 'Mejor', avatars: 'Avatares', frames: 'Marcos', reset: 'Reiniciar progreso' },
+  AR: { signin: 'تسجيل الدخول', send: 'أرسل رابط الدخول', sent: 'افحص بريدك وافتح الرابط.', signout: 'تسجيل الخروج', as: 'الحساب:', email: 'بريدك الإلكتروني', cloud: 'سجّل الدخول لحفظ تقدمك على الإنترنت والدخول في الترتيب الحقيقي.', buy: 'اشترِ', equip: 'استخدم', on: 'مُفعّل', level: 'المستوى', played: 'الألعاب الملعوبة', ach: 'الإنجازات', daily: 'تحدي اليوم', you: 'أنت', play: 'العب', demo: 'ترتيب تجريبي. سيظهر الترتيب العالمي الحقيقي عند تفعيل الحسابات عبر الإنترنت.', poor: 'عملات مايند غير كافية', best: 'الأفضل', avatars: 'الصور الرمزية', frames: 'الإطارات', reset: 'إعادة ضبط التقدم' },
 }
 
 function Head({ eyebrow, title }: { eyebrow: string; title: string }) {
@@ -79,13 +80,18 @@ export function GamesPage({ save, open, t, lang }: Ctx) {
 const NAMES = ['Nadia', 'Karim', 'Lucas', 'Sofía', 'Yuki', 'Omar', 'Emma', 'Diego']
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
 
-export function CompetePage({ save, open, t, lang }: Ctx) {
+export function CompetePage({ save, open, t, lang, cloud }: Ctx) {
   const x = X[lang] ?? X.EN, g = todayGame(), day = dayKey()
+  const [live, setLive] = useState<BoardRow[] | null>(null)
+  useEffect(() => {
+    if (cloud.email) cloud.board(g.id).then(setLive); else setLive(null)
+  }, [cloud.email, g.id, save.played]) // eslint-disable-line react-hooks/exhaustive-deps
   const mine = save.daily.date === day ? save.daily.score : 0
-  const rows = [
+  const demo = [
     ...NAMES.map(n => ({ n, s: 10 * Math.round((20 + (hash(n + day) % 81)) / 10), me: false })),
     { n: x.you, s: mine, me: true },
   ].sort((a, b) => b.s - a.s)
+  const rows = live ? live.map(r => ({ n: r.is_me ? x.you : r.username, s: r.score, me: r.is_me })) : demo
   return (
     <>
       <Head eyebrow={x.daily.toUpperCase()} title={t('compete')} />
@@ -95,7 +101,7 @@ export function CompetePage({ save, open, t, lang }: Ctx) {
         <button className="primary-button" onClick={() => open(g.id)}>{x.play}</button>
       </div>
       {rows.map((r, i) => <div key={r.n} className={'sx-row' + (r.me ? ' me' : '')}><b>{i + 1}</b><span>{r.n}</span><strong>{r.s}</strong></div>)}
-      <p className="sx-note">{x.demo}</p>
+      {!live && <p className="sx-note">{x.demo}</p>}
     </>
   )
 }
@@ -103,9 +109,14 @@ export function CompetePage({ save, open, t, lang }: Ctx) {
 const AVATARS = ['🦊', '🐙', '🚀', '🧠', '🐉', '🦉']
 const FRAMES = ['#35d6e8', '#a78bfa', '#f5b94c', '#48d6a0']
 
-export function StorePage({ save, setSave, notify, t, lang }: Ctx) {
+export function StorePage({ save, setSave, notify, t, lang, cloud }: Ctx) {
   const x = X[lang] ?? X.EN
-  const choose = (kind: 'avatar' | 'frame', v: string, price: number) => {
+  const choose = async (kind: 'avatar' | 'frame', v: string, price: number) => {
+    if (cloud.email) {
+      const err = await cloud.choose(kind, v)
+      if (err) notify(err === 'not enough coins' ? x.poor : err)
+      return
+    }
     const has = save.owned.includes(kind + v)
     if (!has && save.coins < price) return notify(x.poor)
     setSave(s => ({
@@ -136,7 +147,7 @@ export function StorePage({ save, setSave, notify, t, lang }: Ctx) {
   )
 }
 
-export function ProfilePage({ save, setSave, t, lang }: Ctx) {
+export function ProfilePage({ save, setSave, t, lang, cloud }: Ctx) {
   const x = X[lang] ?? X.EN
   const lvl = 1 + Math.floor(save.xp / 100), total = Object.values(save.best).reduce((a, b) => a + b, 0)
   const ach: [string, boolean][] = [
@@ -146,6 +157,7 @@ export function ProfilePage({ save, setSave, t, lang }: Ctx) {
   return (
     <>
       <Head eyebrow={t('progress').toUpperCase()} title={t('profile')} />
+      <AuthBox cloud={cloud} x={x} />
       <div className="sx-profile">
         <div className="sx-orb" style={{ borderColor: save.frame || undefined, width: 72, height: 72 }}>{save.avatar || 'M'}</div>
         <div style={{ flex: 1 }}>
@@ -160,7 +172,7 @@ export function ProfilePage({ save, setSave, t, lang }: Ctx) {
       </section>
       <div className="eyebrow">{x.ach}</div>
       <div className="sx-chips">{ach.map(([n, d]) => <span key={n} className={'sx-chip' + (d ? ' done' : '')}>{d ? '✓ ' : ''}{n}</span>)}</div>
-      <p className="sx-note"><button className="text-button" onClick={() => { if (window.confirm(x.reset + '?')) setSave(() => EMPTY) }}>{x.reset}</button></p>
+      {!cloud.email && <p className="sx-note"><button className="text-button" onClick={() => { if (window.confirm(x.reset + '?')) setSave(() => EMPTY) }}>{x.reset}</button></p>}
     </>
   )
 }

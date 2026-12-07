@@ -1,7 +1,8 @@
 import { useMemo, useState, type CSSProperties } from 'react'
 import { Brain, Trophy, Target, Store, UserRound, Settings2, Sparkles, RotateCcw, Lightbulb, Play, ChevronRight, Flame, Zap, Crown, Menu, X, CheckCircle2 } from 'lucide-react'
 import { GAMES, type Lang } from './games'
-import { useSave, applyResult, GamesPage, CompetePage, StorePage, ProfilePage } from './features/Sections'
+import { useCloud } from './features/cloud'
+import { useSave, applyResult, EMPTY, GamesPage, CompetePage, StorePage, ProfilePage } from './features/Sections'
 
 type GameId = keyof typeof GAMES
 type Point = { r: number; c: number }
@@ -37,6 +38,7 @@ function App() {
   const [showHow, setShowHow] = useState(false)
   const [mobileMenu, setMobileMenu] = useState(false)
   const [save, setSave] = useSave()
+  const cloud = useCloud(r => setSave(s => r ? { ...s, coins: r.coins, xp: r.xp, played: r.played, best: r.best, owned: r.owned, avatar: r.avatar, frame: r.frame } : EMPTY))
   const coins = save.coins
   const setCoins = (f: (c: number) => number) => setSave(s => ({ ...s, coins: f(s.coins) }))
   const [completed, setCompleted] = useState(false)
@@ -155,7 +157,7 @@ function App() {
 
   const ActiveGame = activeGame ? GAMES[activeGame] : null
   const ctx = {
-    save, setSave, t, lang, notify,
+    save, setSave, t, lang, notify, cloud,
     open: (id: string) => {
       setActiveTab('Home')
       if (id === 'connect') { setActiveGame(null); window.setTimeout(() => document.getElementById('connect-game')?.scrollIntoView({ behavior: 'smooth' }), 80) }
@@ -209,7 +211,10 @@ function App() {
             <ActiveGame
               lang={lang.toLowerCase() as Lang}
               onExit={() => setActiveGame(null)}
-              onComplete={({ score, coins: earned }) => { setSave(s => applyResult(s, activeGame as GameId, score, earned)); if (earned > 0) notify(`+${earned} MIND`) }}
+              onComplete={({ score, coins: earned }) => {
+                if (cloud.email) cloud.submit(activeGame as GameId, score).then(err => { if (err) notify(err); else if (earned > 0) notify(`+${earned} MIND`) })
+                else { setSave(s => applyResult(s, activeGame as GameId, score, earned)); if (earned > 0) notify(`+${earned} MIND`) }
+              }}
             />
           </section>}
 
