@@ -65,7 +65,7 @@ export function GamesPage({ save, open, t, lang }: Ctx) {
               <button key={g.id} className="game-card" onClick={() => open(g.id)}>
                 <div className={`game-art ${g.art}`}><span className="abstract-icon">{g.icon}</span></div>
                 <div className="game-info">
-                  <div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{g.id === 'connect' ? g.desc : `${x.best}: ${save.best[g.id] ?? 0}`}</p></div>
+                  <div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{`${x.best}: ${save.best[g.id] ?? 0}`}</p></div>
                   <span className="arrow-circle">›</span>
                 </div>
               </button>
