@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Camera } from 'lucide-react'
 import { blobToDataUrl, squarePhoto } from './photo'
-import { Avatar, AVATARS, FRAMES, LEGACY_AVATARS, LEGACY_FRAMES, priceOf } from './Avatar'
+import { Avatar, AVATARS, FRAMES } from './Avatar'
 import { AuthBox, type BoardRow, type Cloud } from './cloud'
 import './features.css'
 
@@ -140,9 +140,9 @@ export function StorePage({ save, setSave, notify, t, lang, cloud }: Ctx) {
     <>
       <Head eyebrow={`${save.coins} ✦`} title={t('store')} />
       <div className="eyebrow">{x.avatars}</div>
-      <div className="sx-grid">{[...AVATARS.map(a => a.id), ...LEGACY_AVATARS.filter(v => save.owned.includes('avatar' + v))].map(v => card('avatar', v, priceOf('avatar', v)))}</div>
+      <div className="sx-grid">{AVATARS.map(a => card('avatar', a.id, a.price))}</div>
       <div className="eyebrow">{x.frames}</div>
-      <div className="sx-grid">{[...FRAMES.map(f => f.id), ...LEGACY_FRAMES.filter(v => save.owned.includes('frame' + v))].map(v => card('frame', v, priceOf('frame', v)))}</div>
+      <div className="sx-grid">{FRAMES.map(f => card('frame', f.id, f.price))}</div>
     </>
   )
 }
