@@ -29,10 +29,11 @@ const photoSrc = (a: string) => {
   return supabaseUrl && uid ? `${supabaseUrl}/storage/v1/object/public/avatars/${uid}/avatar.jpg?v=${v}` : ''
 }
 
-type Props = { avatar?: string; frame?: string; size?: number; bare?: boolean }
+type Props = { avatar?: string; frame?: string; size?: number; bare?: boolean; empty?: boolean }
 
 // size = the whole picture including the frame ornaments. bare = icon in a simple round badge (small spots).
-export function Avatar({ avatar, frame, size = 120, bare = false }: Props) {
+// empty = frame only, nothing drawn inside (store frame previews).
+export function Avatar({ avatar, frame, size = 120, bare = false, empty = false }: Props) {
   const a = AVATARS.find(x => x.id === avatar)
   const f = FRAMES.find(x => x.id === frame)
   const ring = f ? f.accent : frame?.startsWith('#') ? frame : undefined
@@ -43,7 +44,7 @@ export function Avatar({ avatar, frame, size = 120, bare = false }: Props) {
   return (
     <span className={'av' + (bare ? ' bare' : '')} style={{ width: size, height: size, '--ac': ring } as CSSProperties}>
       <span className="av-bg" style={{ ...disc, ...(!bare && !f && ring ? { border: `3px solid ${ring}` } : {}) }} />
-      {photo ? <img className="av-ph" style={disc} src={photo} alt="" draggable={false} />
+      {empty ? null : photo ? <img className="av-ph" style={disc} src={photo} alt="" draggable={false} />
         : a ? <img className="av-ic" style={{ width: hole * (bare ? 1 : 1.04), height: hole * (bare ? 1 : 1.04) }} src={a.src} alt="" loading="lazy" decoding="async" draggable={false} />
         : <span className="av-txt" style={{ ...disc, fontSize: hole * 0.5 }}>{avatar && !isPhoto(avatar) ? avatar : 'M'}</span>}
       {showFrame && <img className="av-frame" src={f!.src} alt="" loading="lazy" decoding="async" draggable={false} />}

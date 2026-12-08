@@ -129,7 +129,9 @@ export function StorePage({ save, setSave, notify, t, lang, cloud }: Ctx) {
     const on = save[kind] === v, has = save.owned.includes(kind + v)
     return (
       <div key={kind + v} className="sx-item">
-        <Avatar size={132} avatar={kind === 'avatar' ? v : save.avatar} frame={kind === 'frame' ? v : save.frame} />
+        {kind === 'frame'
+          ? <Avatar size={132} frame={v} empty />
+          : <Avatar size={132} avatar={v} frame={save.frame} />}
         <button className={on ? 'ghost-button' : 'secondary-button'} disabled={on} onClick={() => choose(kind, v, price)}>
           {on ? x.on : has ? x.equip : `${x.buy} · ${price} ✦`}
         </button>
