@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Brain, Trophy, Target, Store, UserRound, Sparkles, Play, ChevronRight, Flame, Zap, Menu, X } from 'lucide-react'
 import { GAMES, type Lang } from './games'
 import { useCloud } from './features/cloud'
+import { Avatar } from './features/Avatar'
 import { useSave, applyResult, EMPTY, GamesPage, CompetePage, StorePage, ProfilePage } from './features/Sections'
 
 type GameId = keyof typeof GAMES
@@ -83,7 +84,7 @@ function App() {
             <select value={lang} onChange={e => setLang(e.target.value)} aria-label={t('language')} className="language-select">
               <option value="EN">EN</option><option value="FR">FR</option><option value="ES">ES</option><option value="AR">عربي</option>
             </select>
-            <button className="avatar-button" aria-label="Profile" onClick={() => { setActiveTab('Profile'); setActiveGame(null) }} style={save.frame ? { borderColor: save.frame } : undefined}>{save.avatar || 'M'}</button>
+            <button className="avatar-button" aria-label="Profile" onClick={() => { setActiveTab('Profile'); setActiveGame(null) }} style={{ padding: 0, border: 0, background: 'none', width: 36, height: 36 }}><Avatar bare size={36} avatar={save.avatar} frame={save.frame} /></button>
           </div>
         </header>
 
