@@ -26,4 +26,9 @@
 .mg-btns{display:flex;gap:10px;justify-content:center;margin-top:14px}
 .mg-end{text-align:center;padding:28px 0}
 .mg-end .big{font-size:3rem;font-weight:900}
+@keyframes mg-glow{0%,100%{box-shadow:0 0 0 0 rgba(245,185,76,.0)}50%{box-shadow:0 0 18px 4px rgba(245,185,76,.9)}}
+.mg-cell.hint{border-color:#f5b94c;animation:mg-glow 1s ease-in-out 3}
+.mg-st.hint{fill:#f5b94c;stroke:#f5b94c}
+.mg-opts button.gone{opacity:.2;cursor:default}
+.mg-btn:disabled{opacity:.4;cursor:default}
 @media (prefers-reduced-motion:reduce){.mg-pad{transition:none}}

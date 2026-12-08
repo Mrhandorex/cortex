@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { End, type P, Shell, pick, tr, withReplay } from './shared'
+import { End, HintBtn, type P, Shell, pick, tr, withReplay } from './shared'
 
 // 7-segment masks for digits 0-9 (a=1,b=2,c=4,d=8,e=16,f=32,g=64)
 const D = [63, 6, 91, 79, 102, 109, 125, 7, 127, 111]
@@ -34,15 +34,36 @@ function gen(): boolean[] {
   }
 }
 
+// One way to finish the puzzle from the current position (or null if the player must put the stick back first).
+function advise(s: boolean[], held: number | null): { from: number | null; to: number } | null {
+  if (held === null) {
+    for (let i = 0; i < s.length; i++) if (s[i])
+      for (let j = 0; j < s.length; j++) if (!s[j]) { const t = [...s]; t[i] = false; t[j] = true; if (ok(t)) return { from: i, to: j } }
+    return null
+  }
+  for (let j = 0; j < s.length; j++) if (!s[j] && j !== held) { const t = [...s]; t[j] = true; if (ok(t)) return { from: null, to: j } }
+  return { from: null, to: held } // wrong stick in hand: put it back
+}
+
 function Game({ lang, onComplete, onExit, again }: P) {
   const t = tr(lang)
   const [n, setN] = useState(0), [st, setSt] = useState(gen), [held, setHeld] = useState<number | null>(null)
   const [first, setFirst] = useState(st), [moved, setMoved] = useState(false), [msg, setMsg] = useState('')
-  const reset = () => { setSt(first); setHeld(null); setMoved(false); setMsg('') }
+  const [hints, setHints] = useState(3), [used, setUsed] = useState(0), [tip, setTip] = useState<number | null>(null)
+  const reset = () => { setSt(first); setHeld(null); setMoved(false); setMsg(''); setTip(null) }
+  const useHint = () => {
+    if (hints <= 0 || msg === t.solved) return
+    const a = moved && held === null ? advise(first, null) : advise(st, held)
+    if (!a) return
+    if (moved && held === null) { setSt(first); setMoved(false); setMsg('') }
+    setHints(hints - 1); setUsed(used + 1)
+    setTip(held === null ? a.from : a.to)
+  }
 
   const click = (i: number) => {
     if (msg === t.solved) return
     const s = [...st]
+    setTip(null)
     if (held === null) { if (!moved && s[i]) { s[i] = false; setSt(s); setHeld(i) } return }
     if (s[i]) return
     s[i] = true; setSt(s); setHeld(null)
@@ -50,14 +71,14 @@ function Game({ lang, onComplete, onExit, again }: P) {
     setMoved(true)
     if (ok(s)) {
       setMsg(t.solved)
-      setTimeout(() => { const g = gen(); setN(x => x + 1); setFirst(g); setSt(g); setMoved(false); setMsg('') }, 900)
+      setTimeout(() => { const g = gen(); setN(x => x + 1); setFirst(g); setSt(g); setMoved(false); setMsg(''); setTip(null) }, 900)
     } else setMsg(t.wrong)
   }
 
   return (
     <Shell lang={lang} title={t.mchT} hint={t.mchH} stats={`${n}/5`} onExit={onExit}>
       {n >= 5 ? (
-        <End lang={lang} score={100} onComplete={onComplete} again={again} onExit={onExit} />
+        <End lang={lang} score={100 - used * 10} onComplete={onComplete} again={again} onExit={onExit} />
       ) : (
         <>
           <div className="mg-eq">
@@ -66,7 +87,7 @@ function Game({ lang, onComplete, onExit, again }: P) {
                 {x[1].map((r, j) => {
                   const i = x[0] + j
                   return <rect key={j} x={r[0]} y={r[1]} width={r[2]} height={r[3]} rx="3"
-                    className={'mg-st' + (st[i] ? ' on' : '') + (held === i ? ' held' : '')} onClick={() => click(i)} />
+                    className={'mg-st' + (st[i] ? ' on' : '') + (held === i ? ' held' : '') + (tip === i ? ' hint' : '')} onClick={() => click(i)} />
                 })}
               </svg>
             ) : (
@@ -77,7 +98,10 @@ function Game({ lang, onComplete, onExit, again }: P) {
             ))}
           </div>
           <div className="mg-msg">{msg}</div>
-          <div className="mg-btns"><button className="mg-btn" onClick={reset}>{t.reset}</button></div>
+          <div className="mg-btns">
+            <HintBtn lang={lang} left={hints} onClick={useHint} />
+            <button className="mg-btn" onClick={reset}>{t.reset}</button>
+          </div>
         </>
       )}
     </Shell>

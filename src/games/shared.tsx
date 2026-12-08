@@ -38,6 +38,14 @@ export function Shell(p: { lang: Lang; title: string; hint: string; stats: strin
   )
 }
 
+export function HintBtn(p: { lang: Lang; left: number; onClick: () => void; disabled?: boolean }) {
+  return (
+    <button className="mg-btn" disabled={p.left <= 0 || p.disabled} onClick={p.onClick}>
+      💡 {tr(p.lang).hint} ({p.left})
+    </button>
+  )
+}
+
 export function End(p: { lang: Lang; score: number; onComplete: GameProps['onComplete']; again: () => void; onExit: () => void }) {
   const t = tr(p.lang), coins = Math.floor(p.score / 10)
   const done = useRef(false)

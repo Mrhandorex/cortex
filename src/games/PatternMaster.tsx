@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { End, type P, Shell, pick, rnd, shuffle, tr, withReplay } from './shared'
+import { End, HintBtn, type P, Shell, pick, rnd, shuffle, tr, withReplay } from './shared'
 
 const make = (n: number) => {
   const k = rnd(0, Math.min(4, 1 + (n >> 1))), a = rnd(1, 9), d = rnd(2, 9), e = rnd(1, 5), r = rnd(2, 3)
@@ -18,9 +18,15 @@ const make = (n: number) => {
 function Game({ lang, onComplete, onExit, again }: P) {
   const t = tr(lang)
   const [n, setN] = useState(0), [lives, setLives] = useState(3), [q, setQ] = useState(() => make(0))
+  const [hints, setHints] = useState(2), [gone, setGone] = useState<number[]>([])
   const over = lives === 0 || n === 10
   const tap = (v: number) => {
-    if (v === q.ans) { setN(n + 1); setQ(make(n + 1)) } else setLives(lives - 1)
+    if (v === q.ans) { setN(n + 1); setQ(make(n + 1)); setGone([]) } else setLives(lives - 1)
+  }
+  const useHint = () => {
+    if (hints <= 0 || gone.length) return
+    setHints(hints - 1)
+    setGone(shuffle(q.opts.filter(v => v !== q.ans)).slice(0, 2))
   }
   return (
     <Shell lang={lang} title={t.patT} hint={t.patH} stats={`${t.lives} ${'♥'.repeat(lives)} · ${t.score} ${n * 10}`} onExit={onExit}>
@@ -33,8 +39,9 @@ function Game({ lang, onComplete, onExit, again }: P) {
             <span className="q">?</span>
           </div>
           <div className="mg-opts">
-            {q.opts.map(v => <button key={v} onClick={() => tap(v)}>{v}</button>)}
+            {q.opts.map(v => <button key={v} className={gone.includes(v) ? 'gone' : ''} disabled={gone.includes(v)} onClick={() => tap(v)}>{v}</button>)}
           </div>
+          <div className="mg-btns"><HintBtn lang={lang} left={hints} disabled={gone.length > 0} onClick={useHint} /></div>
         </>
       )}
     </Shell>
