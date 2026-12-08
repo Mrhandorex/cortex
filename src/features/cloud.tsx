@@ -11,6 +11,7 @@ export type Cloud = {
   signOut: () => Promise<void>
   submit: (game: string, score: number) => Promise<string | null>
   choose: (kind: 'avatar' | 'frame', v: string) => Promise<string | null>
+  photo: (jpeg: Blob) => Promise<string | null>
   board: (game: string) => Promise<BoardRow[]>
 }
 
@@ -48,6 +49,11 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
     signOut: async () => { await supabase!.auth.signOut(); apply(null) },
     submit: (game, score) => rpc('submit_score', { p_game: game, p_score: score }),
     choose: (kind, v) => rpc('choose_item', { p_kind: kind, p_value: v }),
+    photo: async jpeg => {
+      const { error } = await supabase!.storage.from('avatars').upload(`${uid}/avatar.jpg`, jpeg, { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' })
+      if (error) return error.message as string
+      return rpc('set_photo', {})
+    },
     board: async game => {
       const { data } = await supabase!.rpc('daily_leaderboard', { p_game: game })
       return (data ?? []) as BoardRow[]

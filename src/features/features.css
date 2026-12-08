@@ -1,4 +1,4 @@
-.sx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:12px 0 28px}
+.sx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;margin:12px 0 28px}
 .sx-item{border:1px solid var(--line);border-radius:13px;background:#10182a;padding:16px 12px;display:grid;justify-items:center;gap:10px;text-align:center}
 .sx-item h3{margin:0;font-size:14px}
 .sx-orb{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:30px;border:3px solid rgba(155,180,220,.2);background:#131e34}
@@ -15,3 +15,16 @@
 .sx-auth{display:grid;gap:10px;margin:0 0 20px;padding:16px;border:1px solid var(--line);border-radius:13px;background:#10182a;font-size:12px}
 .sx-auth p{margin:0;color:var(--muted)}
 .sx-auth input{padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0b1224;color:#eef3ff;font:inherit}
+
+.av{position:relative;display:inline-block;flex:none;vertical-align:middle;line-height:0}
+.av>*{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:none}
+.av-bg{border-radius:50%;background:radial-gradient(circle at 50% 38%,#18284f,#070d20 78%);box-sizing:border-box}
+.av-ph{border-radius:50%;object-fit:cover}
+.av-txt{display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:700;line-height:1}
+.av-frame{width:100%;height:100%;pointer-events:none}
+.av-ic,.av-ph,.av-frame{user-select:none}
+.av.bare .av-bg{border:2px solid var(--ac,rgba(155,180,220,.35))}
+.sx-item .av{margin:2px 0 0}
+.sx-photo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 20px;padding:14px;border:1px solid var(--line);border-radius:13px;background:#10182a;font-size:12px}
+.sx-photo p{margin:0;color:var(--muted);flex:1;min-width:180px}
+.sx-photo input{display:none}

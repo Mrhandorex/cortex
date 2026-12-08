@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Camera } from 'lucide-react'
+import { blobToDataUrl, squarePhoto } from './photo'
+import { Avatar, AVATARS, FRAMES, LEGACY_AVATARS, LEGACY_FRAMES, priceOf } from './Avatar'
 import { AuthBox, type BoardRow, type Cloud } from './cloud'
 import './features.css'
 
@@ -42,10 +45,10 @@ export const applyResult = (s: Save, id: string, score: number, coins: number): 
 })
 
 const X: Record<string, Record<string, string>> = {
-  EN: { signin: 'Sign in', send: 'Send sign-in link', sent: 'Check your email and open the link.', signout: 'Sign out', as: 'Signed in as', email: 'Your email', cloud: 'Sign in to save your progress online and join the real ranking.', buy: 'Buy', equip: 'Equip', on: 'Equipped', level: 'Level', played: 'Games played', ach: 'Achievements', daily: 'Daily challenge', you: 'You', play: 'Play', demo: 'Demo ranking. The real global ranking arrives with online accounts.', poor: 'Not enough MIND Coins', best: 'Best', avatars: 'Avatars', frames: 'Frames', reset: 'Reset progress' },
-  FR: { signin: 'Connexion', send: 'Envoyer le lien de connexion', sent: 'Vérifiez votre e-mail et ouvrez le lien.', signout: 'Se déconnecter', as: 'Connecté :', email: 'Votre e-mail', cloud: 'Connectez-vous pour sauvegarder votre progression en ligne et rejoindre le vrai classement.', buy: 'Acheter', equip: 'Équiper', on: 'Équipé', level: 'Niveau', played: 'Parties jouées', ach: 'Succès', daily: 'Défi du jour', you: 'Vous', play: 'Jouer', demo: 'Classement de démonstration. Le vrai classement mondial arrivera avec les comptes en ligne.', poor: 'Pas assez de MIND Coins', best: 'Meilleur', avatars: 'Avatars', frames: 'Cadres', reset: 'Réinitialiser la progression' },
-  ES: { signin: 'Iniciar sesión', send: 'Enviar enlace de acceso', sent: 'Revisa tu correo y abre el enlace.', signout: 'Cerrar sesión', as: 'Sesión iniciada:', email: 'Tu correo', cloud: 'Inicia sesión para guardar tu progreso en línea y entrar en la clasificación real.', buy: 'Comprar', equip: 'Equipar', on: 'Equipado', level: 'Nivel', played: 'Partidas jugadas', ach: 'Logros', daily: 'Desafío diario', you: 'Tú', play: 'Jugar', demo: 'Clasificación de demostración. La clasificación mundial real llegará con las cuentas en línea.', poor: 'MIND Coins insuficientes', best: 'Mejor', avatars: 'Avatares', frames: 'Marcos', reset: 'Reiniciar progreso' },
-  AR: { signin: 'تسجيل الدخول', send: 'أرسل رابط الدخول', sent: 'افحص بريدك وافتح الرابط.', signout: 'تسجيل الخروج', as: 'الحساب:', email: 'بريدك الإلكتروني', cloud: 'سجّل الدخول لحفظ تقدمك على الإنترنت والدخول في الترتيب الحقيقي.', buy: 'اشترِ', equip: 'استخدم', on: 'مُفعّل', level: 'المستوى', played: 'الألعاب الملعوبة', ach: 'الإنجازات', daily: 'تحدي اليوم', you: 'أنت', play: 'العب', demo: 'ترتيب تجريبي. سيظهر الترتيب العالمي الحقيقي عند تفعيل الحسابات عبر الإنترنت.', poor: 'عملات مايند غير كافية', best: 'الأفضل', avatars: 'الصور الرمزية', frames: 'الإطارات', reset: 'إعادة ضبط التقدم' },
+  EN: { photo: 'Upload my photo', photoHelp: 'Use your own picture as your profile image. It is cropped to a square and stays private to you.', photoOk: 'Profile photo updated', photoBad: 'Could not use this picture. Try a JPG or PNG under 12 MB.', signin: 'Sign in', send: 'Send sign-in link', sent: 'Check your email and open the link.', signout: 'Sign out', as: 'Signed in as', email: 'Your email', cloud: 'Sign in to save your progress online and join the real ranking.', buy: 'Buy', equip: 'Equip', on: 'Equipped', level: 'Level', played: 'Games played', ach: 'Achievements', daily: 'Daily challenge', you: 'You', play: 'Play', demo: 'Demo ranking. The real global ranking arrives with online accounts.', poor: 'Not enough MIND Coins', best: 'Best', avatars: 'Avatars', frames: 'Frames', reset: 'Reset progress' },
+  FR: { photo: 'Importer ma photo', photoHelp: 'Utilisez votre propre image comme photo de profil. Elle est recadrée en carré et reste privée.', photoOk: 'Photo de profil mise à jour', photoBad: 'Impossible d’utiliser cette image. Essayez un JPG ou PNG de moins de 12 Mo.', signin: 'Connexion', send: 'Envoyer le lien de connexion', sent: 'Vérifiez votre e-mail et ouvrez le lien.', signout: 'Se déconnecter', as: 'Connecté :', email: 'Votre e-mail', cloud: 'Connectez-vous pour sauvegarder votre progression en ligne et rejoindre le vrai classement.', buy: 'Acheter', equip: 'Équiper', on: 'Équipé', level: 'Niveau', played: 'Parties jouées', ach: 'Succès', daily: 'Défi du jour', you: 'Vous', play: 'Jouer', demo: 'Classement de démonstration. Le vrai classement mondial arrivera avec les comptes en ligne.', poor: 'Pas assez de MIND Coins', best: 'Meilleur', avatars: 'Avatars', frames: 'Cadres', reset: 'Réinitialiser la progression' },
+  ES: { photo: 'Subir mi foto', photoHelp: 'Usa tu propia imagen como foto de perfil. Se recorta en cuadrado y es privada.', photoOk: 'Foto de perfil actualizada', photoBad: 'No se pudo usar esta imagen. Prueba con un JPG o PNG de menos de 12 MB.', signin: 'Iniciar sesión', send: 'Enviar enlace de acceso', sent: 'Revisa tu correo y abre el enlace.', signout: 'Cerrar sesión', as: 'Sesión iniciada:', email: 'Tu correo', cloud: 'Inicia sesión para guardar tu progreso en línea y entrar en la clasificación real.', buy: 'Comprar', equip: 'Equipar', on: 'Equipado', level: 'Nivel', played: 'Partidas jugadas', ach: 'Logros', daily: 'Desafío diario', you: 'Tú', play: 'Jugar', demo: 'Clasificación de demostración. La clasificación mundial real llegará con las cuentas en línea.', poor: 'MIND Coins insuficientes', best: 'Mejor', avatars: 'Avatares', frames: 'Marcos', reset: 'Reiniciar progreso' },
+  AR: { photo: 'ارفع صورتي', photoHelp: 'استعمل صورتك الخاصة كصورة للملف الشخصي. تُقصّ على شكل مربع وتبقى خاصة بك.', photoOk: 'تم تحديث صورة الملف الشخصي', photoBad: 'تعذّر استعمال هذه الصورة. جرّب JPG أو PNG أقل من 12 ميغابايت.', signin: 'تسجيل الدخول', send: 'أرسل رابط الدخول', sent: 'افحص بريدك وافتح الرابط.', signout: 'تسجيل الخروج', as: 'الحساب:', email: 'بريدك الإلكتروني', cloud: 'سجّل الدخول لحفظ تقدمك على الإنترنت والدخول في الترتيب الحقيقي.', buy: 'اشترِ', equip: 'استخدم', on: 'مُفعّل', level: 'المستوى', played: 'الألعاب الملعوبة', ach: 'الإنجازات', daily: 'تحدي اليوم', you: 'أنت', play: 'العب', demo: 'ترتيب تجريبي. سيظهر الترتيب العالمي الحقيقي عند تفعيل الحسابات عبر الإنترنت.', poor: 'عملات مايند غير كافية', best: 'الأفضل', avatars: 'الصور الرمزية', frames: 'الإطارات', reset: 'إعادة ضبط التقدم' },
 }
 
 function Head({ eyebrow, title }: { eyebrow: string; title: string }) {
@@ -106,9 +109,6 @@ export function CompetePage({ save, open, t, lang, cloud }: Ctx) {
   )
 }
 
-const AVATARS = ['🦊', '🐙', '🚀', '🧠', '🐉', '🦉']
-const FRAMES = ['#35d6e8', '#a78bfa', '#f5b94c', '#48d6a0']
-
 export function StorePage({ save, setSave, notify, t, lang, cloud }: Ctx) {
   const x = X[lang] ?? X.EN
   const choose = async (kind: 'avatar' | 'frame', v: string, price: number) => {
@@ -129,7 +129,7 @@ export function StorePage({ save, setSave, notify, t, lang, cloud }: Ctx) {
     const on = save[kind] === v, has = save.owned.includes(kind + v)
     return (
       <div key={kind + v} className="sx-item">
-        <div className="sx-orb" style={kind === 'frame' ? { borderColor: v } : undefined}>{kind === 'avatar' ? v : ''}</div>
+        <Avatar size={132} avatar={kind === 'avatar' ? v : save.avatar} frame={kind === 'frame' ? v : save.frame} />
         <button className={on ? 'ghost-button' : 'secondary-button'} disabled={on} onClick={() => choose(kind, v, price)}>
           {on ? x.on : has ? x.equip : `${x.buy} · ${price} ✦`}
         </button>
@@ -140,15 +140,32 @@ export function StorePage({ save, setSave, notify, t, lang, cloud }: Ctx) {
     <>
       <Head eyebrow={`${save.coins} ✦`} title={t('store')} />
       <div className="eyebrow">{x.avatars}</div>
-      <div className="sx-grid">{AVATARS.map(v => card('avatar', v, 50))}</div>
+      <div className="sx-grid">{[...AVATARS.map(a => a.id), ...LEGACY_AVATARS.filter(v => save.owned.includes('avatar' + v))].map(v => card('avatar', v, priceOf('avatar', v)))}</div>
       <div className="eyebrow">{x.frames}</div>
-      <div className="sx-grid">{FRAMES.map(v => card('frame', v, 80))}</div>
+      <div className="sx-grid">{[...FRAMES.map(f => f.id), ...LEGACY_FRAMES.filter(v => save.owned.includes('frame' + v))].map(v => card('frame', v, priceOf('frame', v)))}</div>
     </>
   )
 }
 
-export function ProfilePage({ save, setSave, t, lang, cloud }: Ctx) {
+export function ProfilePage({ save, setSave, t, lang, cloud, notify }: Ctx) {
   const x = X[lang] ?? X.EN
+  const pick = useRef<HTMLInputElement | null>(null)
+  const [busy, setBusy] = useState(false)
+  const upload = async (file?: File) => {
+    if (!file) return
+    setBusy(true)
+    try {
+      const jpeg = await squarePhoto(file)
+      if (cloud.email) {
+        const err = await cloud.photo(jpeg)
+        notify(err ?? x.photoOk)
+      } else {
+        try { localStorage.setItem('mindora-photo', await blobToDataUrl(jpeg)) } catch { notify(x.photoBad); return }
+        setSave(s => ({ ...s, avatar: 'photo:local' }))
+        notify(x.photoOk)
+      }
+    } catch { notify(x.photoBad) } finally { setBusy(false); if (pick.current) pick.current.value = '' }
+  }
   const lvl = 1 + Math.floor(save.xp / 100), total = Object.values(save.best).reduce((a, b) => a + b, 0)
   const ach: [string, boolean][] = [
     ['First game', save.played >= 1], ['Warm-up · 5 games', save.played >= 5], ['Collector', save.owned.length >= 2],
@@ -159,11 +176,16 @@ export function ProfilePage({ save, setSave, t, lang, cloud }: Ctx) {
       <Head eyebrow={t('progress').toUpperCase()} title={t('profile')} />
       <AuthBox cloud={cloud} x={x} />
       <div className="sx-profile">
-        <div className="sx-orb" style={{ borderColor: save.frame || undefined, width: 72, height: 72 }}>{save.avatar || 'M'}</div>
+        <Avatar size={150} avatar={save.avatar} frame={save.frame} />
         <div style={{ flex: 1 }}>
           <strong>{x.level} {lvl}</strong>
           <div className="progress-track" style={{ marginTop: 8 }}><span style={{ width: `${save.xp % 100}%` }} /></div>
         </div>
+      </div>
+      <div className="sx-photo">
+        <p>{x.photoHelp}</p>
+        <input ref={pick} type="file" accept="image/*" onChange={e => upload(e.target.files?.[0])} />
+        <button className="secondary-button" disabled={busy} onClick={() => pick.current?.click()}><Camera size={16} />{x.photo}</button>
       </div>
       <section className="stats-grid">
         <div className="stat-card"><div><small>{x.played.toUpperCase()}</small><strong>{save.played}</strong></div></div>
