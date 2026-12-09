@@ -35,3 +35,8 @@
 .sx-sub::before{content:'';width:18px;height:2px;border-radius:2px;background:#f5b94c;box-shadow:0 0 8px #f5b94c}
 .rtl .sx-title,.rtl .sx-sub{letter-spacing:0}
 .sx-chip small{opacity:.7}
+/* top bar: with a frame equipped the whole ornate frame is drawn (it may reach past the button), without one just the round icon */
+.avatar-button.framed{position:relative}
+.avatar-button.framed .av{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+/* phones: keep the bar inside the screen (smaller button, no "Workspace" label) */
+@media(max-width:760px){.breadcrumb span,.breadcrumb svg{display:none}.avatar-button{position:relative;width:40px!important;height:40px!important}.avatar-button .av{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8)}.avatar-button.framed{margin-left:10px}}

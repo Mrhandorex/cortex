@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Brain, Trophy, Target, Store, UserRound, Sparkles, Play, ChevronRight, Flame, Zap, Menu, X } from 'lucide-react'
 import { GAMES, type Lang } from './games'
 import { useCloud } from './features/cloud'
-import { Avatar } from './features/Avatar'
+import { Avatar, FRAMES } from './features/Avatar'
 import { GameCover } from './features/GameCover'
 import { DAILY_GOAL, readActivity, recordActivity } from './features/activity'
 import { LegalPage, LEGAL_LINKS, asLang } from './features/Legal'
@@ -45,6 +45,7 @@ function App() {
   const [activeGame, setActiveGame] = useState<GameId | null>(null)
   const t = (id: string) => translations[lang][id] || id
   const [activity, setActivity] = useState(readActivity)
+  const framed = FRAMES.some(f => f.id === save.frame) // top bar shows the whole frame when one is equipped
   const rtl = lang === 'AR'
 
   const notify = (message: string) => {
@@ -114,7 +115,7 @@ function App() {
             <select value={lang} onChange={e => setLang(e.target.value)} aria-label={t('language')} className="language-select">
               <option value="EN">EN</option><option value="FR">FR</option><option value="ES">ES</option><option value="AR">عربي</option>
             </select>
-            <button className="avatar-button" aria-label="Profile" onClick={() => { setActiveTab('Profile'); setActiveGame(null) }} style={{ padding: 0, border: 0, background: 'none', width: 48, height: 48 }}><Avatar bare size={48} avatar={save.avatar} frame={save.frame} /></button>
+            <button className={'avatar-button' + (framed ? ' framed' : '')} aria-label="Profile" onClick={() => { setActiveTab('Profile'); setActiveGame(null) }} style={{ padding: 0, border: 0, background: 'none', width: framed ? 56 : 48, height: framed ? 56 : 48 }}><Avatar bare={!framed} size={framed ? 72 : 48} avatar={save.avatar} frame={save.frame} /></button>
           </div>
         </header>
 
