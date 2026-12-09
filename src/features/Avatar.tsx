@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { supabaseUrl } from '../lib/supabase'
 
-// Avatars = 12 zodiac artworks, frames = 12 matching ornate rings (transparent WebP in /public).
+// Avatars = 12 zodiac artworks + 12 gods of Egypt, frames = 12 matching ornate rings (transparent WebP in /public).
 // A frame image is centred on its hole, so the avatar is simply drawn inside it at HOLE * size.
 const BASE = (import.meta.env.BASE_URL as string | undefined) ?? '/'
 const SIGNS = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces']
@@ -11,7 +11,12 @@ const HOLE = 0.566 // hole diameter / frame image size
 export type AvatarDef = { id: string; price: number; src: string }
 export type FrameDef = AvatarDef & { accent: string }
 
-export const AVATARS: AvatarDef[] = SIGNS.map(s => ({ id: 'z-' + s, price: 60, src: `${BASE}avatars/${s}.webp` }))
+// Gods of Egypt (animal head, human body): medallion icons in /public/avatars/gods.
+const GODS = ['anubis', 'horus', 'ra', 'thoth', 'bastet', 'sekhmet', 'set', 'wepwawet', 'bennu', 'khonsu', 'montu', 'wadjet']
+
+export const ZODIAC_AVATARS: AvatarDef[] = SIGNS.map(s => ({ id: 'z-' + s, price: 60, src: `${BASE}avatars/${s}.webp` }))
+export const GOD_AVATARS: AvatarDef[] = GODS.map(g => ({ id: 'e-' + g, price: 90, src: `${BASE}avatars/gods/${g}.webp` }))
+export const AVATARS: AvatarDef[] = [...ZODIAC_AVATARS, ...GOD_AVATARS]
 export const FRAMES: FrameDef[] = SIGNS.map((s, i) => ({ id: 'f-' + s, price: 120, src: `${BASE}frames/${s}.webp`, accent: ACCENT[i] }))
 
 // Items from the very first version of the store (emoji avatars, plain colour rings).
