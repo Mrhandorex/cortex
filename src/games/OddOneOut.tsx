@@ -5,7 +5,8 @@ import { End, HintBtn, type P, Shell, pick, rnd, tr, withReplay } from './shared
 // where a single piece has a different colour or two neighbouring pieces swapped colours.
 // The further you go, the more cards, pieces and colours, and the subtler the difference.
 
-const PALETTE = ['#e8384f', '#3b5bdb', '#3fbf4f', '#f5c518', '#7b3fbf', '#38b6e8', '#f2832b']
+// MINDORA platform colours (cyan, violet, amber first; more unlock with the level).
+const PALETTE = ['#35d6e8', '#a78bfa', '#f5b94c', '#48d6a0', '#f472b6', '#3b82f6', '#fb923c']
 
 type Piece = { d: string; c: number }
 type Fig = Piece[]
@@ -98,7 +99,7 @@ const make = (n: number) => {
 function Figure({ fig }: { fig: Fig }) {
   return (
     <svg viewBox="0 0 100 100" className="oo-fig" aria-hidden="true">
-      {fig.map((p, i) => <path key={i} d={p.d} fill={PALETTE[p.c]} stroke="rgba(10,16,32,.55)" strokeWidth={0.6} strokeLinejoin="round" />)}
+      {fig.map((p, i) => <path key={i} d={p.d} fill={PALETTE[p.c]} stroke="#0d1628" strokeWidth={0.9} strokeLinejoin="round" />)}
     </svg>
   )
 }

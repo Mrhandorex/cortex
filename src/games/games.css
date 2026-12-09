@@ -52,8 +52,9 @@
 .oo-time{height:5px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden;margin-bottom:12px}
 .oo-time i{display:block;height:100%;background:linear-gradient(90deg,#35d6e8,#a78bfa);transition:width .3s}
 .oo-grid{gap:10px}
-.oo-cell{padding:8%;background:linear-gradient(145deg,#f4f6fb,#dfe5f1);border-color:rgba(255,255,255,.3);transition:transform .12s}
-.oo-cell:hover{transform:translateY(-2px)}
+.oo-cell{padding:9%;background:radial-gradient(circle at 50% 45%,rgba(53,214,232,.1),transparent 70%),linear-gradient(145deg,#14223b,#111a2e);border:1px solid rgba(90,170,230,.22);box-shadow:inset 0 0 24px rgba(0,0,0,.3);transition:transform .12s,border-color .2s,box-shadow .2s}
+.oo-cell:hover{transform:translateY(-2px);border-color:rgba(53,214,232,.55);box-shadow:0 0 18px rgba(53,214,232,.15),inset 0 0 24px rgba(0,0,0,.3)}
+.oo-fig{filter:drop-shadow(0 0 3px rgba(53,214,232,.25))}
 .oo-cell.miss{animation:oo-shake .35s;border-color:#fb7185}
 .oo-fig{width:100%;height:100%;display:block}
 @keyframes oo-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
