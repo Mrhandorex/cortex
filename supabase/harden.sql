@@ -3,7 +3,7 @@
 --
 -- What it does:
 --  1. Score limits that fit the new, longer games (the old limits rejected high scores).
---  2. A daily cap on submissions, and a count of the different days each player has played.
+--  2. A daily cap on submissions, days played, and the daily streak with its coin bonus.
 --  3. Store prices checked on the server.
 --  4. Locks the tables: the browser can only read its own rows, never write them.
 --  5. Locks the "avatars" storage bucket: each player can only write their own small JPEG.
@@ -11,6 +11,8 @@
 -- 1+2. Profiles and scores -------------------------------------------------------------------
 alter table public.profiles add column if not exists days int not null default 0;
 alter table public.profiles add column if not exists last_day date;
+alter table public.profiles add column if not exists streak int not null default 0;
+alter table public.profiles add column if not exists best_streak int not null default 0;
 alter table public.profiles alter column avatar set default '';
 
 update public.profiles p set
@@ -26,7 +28,7 @@ declare
   -- Highest score one finished round can reach (Connect Logic: one level; the others: one whole game).
   caps constant jsonb := '{"connect":80,"odd-one-out":2000,"pattern-master":3000,"memory-flash":5000,"matchstick":3000}';
   today date := (now() at time zone 'utc')::date;
-  r public.profiles;
+  r public.profiles; new_streak int; bonus int := 0;
 begin
   if auth.uid() is null then raise exception 'not signed in'; end if;
   if (caps ->> p_game) is null then raise exception 'unknown game'; end if;
@@ -38,14 +40,24 @@ begin
   if (select count(*) from public.scores where user_id = auth.uid() and day = today) >= 300 then
     raise exception 'daily limit reached';
   end if;
+
+  select * into r from public.profiles where id = auth.uid() for update;
+  -- Daily streak: days in a row with at least one finished game, plus a coin bonus at 3, 7, 14 and 30 days.
+  new_streak := case when r.last_day = today then r.streak when r.last_day = today - 1 then r.streak + 1 else 1 end;
+  if r.last_day is distinct from today then
+    bonus := case new_streak when 3 then 20 when 7 then 50 when 14 then 100 when 30 then 200 else 0 end;
+  end if;
+
   insert into public.scores (user_id, game_id, score) values (auth.uid(), p_game, p_score);
   update public.profiles set
-    coins    = coins + p_score / 10,
-    xp       = xp + p_score,
-    played   = played + 1,
-    days     = days + (case when last_day is distinct from today then 1 else 0 end),
-    last_day = today,
-    best     = jsonb_set(best, array[p_game], to_jsonb(greatest(coalesce((best ->> p_game)::int, 0), p_score)))
+    coins       = coins + p_score / 10 + bonus,
+    xp          = xp + p_score,
+    played      = played + 1,
+    days        = days + (case when last_day is distinct from today then 1 else 0 end),
+    streak      = new_streak,
+    best_streak = greatest(best_streak, new_streak),
+    last_day    = today,
+    best        = jsonb_set(best, array[p_game], to_jsonb(greatest(coalesce((best ->> p_game)::int, 0), p_score)))
   where id = auth.uid()
   returning * into r;
   return r;

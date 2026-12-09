@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 
-export type Row = { coins: number; xp: number; played: number; best: Record<string, number>; owned: string[]; avatar: string; frame: string; days?: number }
+export type Row = { coins: number; xp: number; played: number; best: Record<string, number>; owned: string[]; avatar: string; frame: string; days?: number; streak?: number; best_streak?: number; last_day?: string | null }
 export type BoardRow = { username: string; score: number; is_me: boolean }
 export type Cloud = {
   enabled: boolean

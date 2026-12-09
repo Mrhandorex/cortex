@@ -13,6 +13,7 @@ export type Save = {
   best: Record<string, number>; owned: string[]
   avatar: string; frame: string; daily: { date: string; score: number }
   days: number; lastDay: string // number of different days with at least one finished game
+  streak: number; bestStreak: number // consecutive days with at least one finished game
 }
 export type Ctx = {
   save: Save; setSave: (f: (s: Save) => Save) => void
@@ -21,7 +22,7 @@ export type Ctx = {
 }
 
 const KEY = 'cortex-save-v1'
-export const EMPTY: Save = { coins: 120, xp: 0, played: 0, best: {}, owned: [], avatar: '', frame: '', daily: { date: '', score: 0 }, days: 0, lastDay: '' }
+export const EMPTY: Save = { coins: 120, xp: 0, played: 0, best: {}, owned: [], avatar: '', frame: '', daily: { date: '', score: 0 }, days: 0, lastDay: '', streak: 0, bestStreak: 0 }
 
 export function useSave(): [Save, Ctx['setSave']] {
   const [s, set] = useState<Save>(() => {
@@ -40,11 +41,20 @@ export const META = [
 ]
 const DAILY = META.slice(1)
 export const dayKey = () => new Date().toISOString().slice(0, 10)
+const yesterdayKey = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10)
+
+// Daily streak: days in a row with at least one finished game (UTC days, same as the server).
+// Bonus MIND coins the first time a streak reaches these lengths on a new day.
+export const STREAK_BONUS: Record<number, number> = { 3: 20, 7: 50, 14: 100, 30: 200 }
+export const nextStreak = (s: Save) => (s.lastDay === dayKey() ? s.streak : s.lastDay === yesterdayKey() ? s.streak + 1 : 1)
+export const liveStreak = (s: Save) => (s.lastDay === dayKey() || s.lastDay === yesterdayKey() ? s.streak : 0)
+export const streakBonus = (s: Save) => (s.lastDay === dayKey() ? 0 : STREAK_BONUS[nextStreak(s)] ?? 0)
 export const todayGame = () => DAILY[Math.floor(Date.now() / 864e5) % DAILY.length]
 
 export const applyResult = (s: Save, id: string, score: number, coins: number): Save => ({
-  ...s, coins: s.coins + coins, xp: s.xp + score, played: s.played + 1,
+  ...s, coins: s.coins + coins + streakBonus(s), xp: s.xp + score, played: s.played + 1,
   days: s.lastDay === dayKey() ? s.days : s.days + 1, lastDay: dayKey(),
+  streak: nextStreak(s), bestStreak: Math.max(s.bestStreak ?? 0, nextStreak(s)),
   best: { ...s.best, [id]: Math.max(s.best[id] ?? 0, score) },
   daily: id === todayGame().id ? { date: dayKey(), score: Math.max(s.daily.date === dayKey() ? s.daily.score : 0, score) } : s.daily,
 })
