@@ -80,7 +80,7 @@ function App() {
           {navItems.map(item => {
             const Icon = item.icon
             return <button key={item.id} className={`nav-item ${activeTab === item.id ? 'active' : ''}`} onClick={() => { setActiveTab(item.id); setActiveGame(null); setMobileMenu(false); if (location.hash) history.replaceState(null, '', location.pathname) }}>
-              <Icon size={18}/><span>{item.id === 'Home' ? 'Home' : item.label}</span>{item.id === 'Compete' && <span className="nav-live">LIVE</span>}
+              <Icon size={18} {...(item.id === 'Home' ? { color: 'url(#mindora-grad)', strokeWidth: 2.2 } : {})}/><span>{item.id === 'Home' ? 'Home' : item.label}</span>{item.id === 'Compete' && <span className="nav-live">LIVE</span>}
             </button>
           })}
         </nav>
@@ -90,6 +90,12 @@ function App() {
             <div><strong>3 day streak</strong><small>Keep your mind active</small></div>
           </div>
           {installEvt && <button className="install-button" onClick={() => { installEvt.prompt().finally(() => setInstallEvt(null)) }}>⬇ {t('install')}</button>}
+          {/* gradient shared by the Home icon: same colours as the MINDORA logo */}
+          <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs>
+            <linearGradient id="mindora-grad" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22">
+              <stop offset="0" stopColor="#35d6e8" /><stop offset=".55" stopColor="#a78bfa" /><stop offset="1" stopColor="#f5b94c" />
+            </linearGradient>
+          </defs></svg>
           <div className="sidebar-legal" onClick={() => setMobileMenu(false)}><a href="#privacy">{LEGAL_LINKS[asLang(lang)].privacy}</a><span>·</span><a href="#terms">{LEGAL_LINKS[asLang(lang)].terms}</a></div>
           <div className="sidebar-footer"><span className="status-dot"/> MINDORA v0.1.0 <span>•</span> Preview</div>
         </div>
