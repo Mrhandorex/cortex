@@ -114,7 +114,7 @@ function App() {
 
             <section className="daily-banner">
               <div className="daily-copy"><div className="eyebrow"><span className="live-dot"/> {t('daily')}</div><h2>{t('dailyTitle')}</h2><p>{t('dailySub')}</p><button className="primary-button" onClick={() => setActiveGame('matchstick')}><Play size={15} fill="currentColor"/> {t('play')}</button></div>
-              <div className="banner-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="brain-orb"><Brain size={72} strokeWidth={1.2}/></div><span className="spark spark-a">✦</span><span className="spark spark-b">✧</span></div>
+              <img className="banner-cover" src={`${import.meta.env.BASE_URL ?? '/'}games/daily.webp`} alt="" decoding="async" draggable={false} />
             </section>
 
             <section className="section-heading"><div><div className="eyebrow">{t('featured')}</div><h2>{t('choose')}</h2></div><button className="text-button" onClick={() => setActiveTab('Games')}>View all <ChevronRight size={15}/></button></section>
