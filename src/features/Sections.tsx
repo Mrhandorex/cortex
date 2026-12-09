@@ -146,7 +146,7 @@ export function StorePage({ save, setSave, notify, t, lang, cloud }: Ctx) {
       <div key={kind + v} className="sx-item">
         {kind === 'frame'
           ? <Avatar size={132} frame={v} empty />
-          : <Avatar size={132} avatar={v} frame={save.frame} />}
+          : <Avatar size={132} avatar={v} />}
         <button className={on ? 'ghost-button' : 'secondary-button'} disabled={on} onClick={() => choose(kind, v, price)}>
           {on ? x.on : has ? x.equip : `${x.buy} · ${price} ✦`}
         </button>
