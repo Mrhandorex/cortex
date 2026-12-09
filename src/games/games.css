@@ -49,3 +49,11 @@
 .cl-end{transform-box:fill-box;transform-origin:center}
 .cl-end.cl-done{animation:cl-pop .35s ease-out}
 @keyframes cl-pop{50%{transform:scale(1.25)}}
+.oo-time{height:5px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden;margin-bottom:12px}
+.oo-time i{display:block;height:100%;background:linear-gradient(90deg,#35d6e8,#a78bfa);transition:width .3s}
+.oo-grid{gap:10px}
+.oo-cell{padding:8%;background:linear-gradient(145deg,#f4f6fb,#dfe5f1);border-color:rgba(255,255,255,.3);transition:transform .12s}
+.oo-cell:hover{transform:translateY(-2px)}
+.oo-cell.miss{animation:oo-shake .35s;border-color:#fb7185}
+.oo-fig{width:100%;height:100%;display:block}
+@keyframes oo-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
