@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Brain, Trophy, Target, Store, UserRound, Sparkles, Play, ChevronRight, Flame, Zap, Menu, X } from 'lucide-react'
 import { GAMES, type Lang } from './games'
 import { useCloud } from './features/cloud'
+import { SidebarAuth } from './features/Auth'
 import { Avatar, FRAMES } from './features/Avatar'
 import { GameCover } from './features/GameCover'
 import { DAILY_GOAL, readActivity, recordActivity } from './features/activity'
@@ -88,6 +89,7 @@ function App() {
           })}
         </nav>
         <div className="sidebar-bottom">
+          <SidebarAuth cloud={cloud} lang={lang} onOpen={() => setMobileMenu(false)} />
           <div className="streak-card">
             <div className="streak-icon"><Flame size={18}/></div>
             <div><strong>{liveStreak(save)} {t('streakDays')}</strong><small>{save.lastDay === new Date().toISOString().slice(0, 10) ? t('streakDone') : liveStreak(save) > 0 ? t('streakKeep') : t('streakStart')}</small></div>

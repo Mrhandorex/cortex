@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Camera } from 'lucide-react'
 import { blobToDataUrl, squarePhoto } from './photo'
 import { Avatar, FRAMES, GOD_AVATARS, ZODIAC_AVATARS } from './Avatar'
 import { GameCover } from './GameCover'
-import { AuthBox, type BoardRow, type Cloud } from './cloud'
-import { ACHIEVEMENTS, type Stats } from './achievements'
-import { LEGAL_LINKS, asLang } from './Legal'
+import type { BoardRow, Cloud } from './cloud'
 import './features.css'
 
 export type Save = {
@@ -60,14 +57,14 @@ export const applyResult = (s: Save, id: string, score: number, coins: number): 
 })
 
 const X: Record<string, Record<string, string>> = {
-  EN: { photo: 'Upload my photo', photoHelp: 'Use your own picture as your profile image. It is cropped to a square and shown on your profile.', photoOk: 'Profile photo updated', photoBad: 'Could not use this picture. Try a JPG or PNG under 12 MB.', signin: 'Sign in', send: 'Send sign-in link', sent: 'Check your email and open the link.', signout: 'Sign out', as: 'Signed in as', email: 'Your email', cloud: 'Sign in to save your progress online and join the real ranking.', buy: 'Buy', equip: 'Equip', on: 'Equipped', level: 'Level', played: 'Games played', ach: 'Achievements', daily: 'Daily challenge', you: 'You', play: 'Play', demo: 'Demo ranking. The real global ranking arrives with online accounts.', poor: 'Not enough MIND Coins', best: 'Best', allAvatars: 'Avatars', avatars: 'Zodiac signs', gods: 'Gods of Egypt', frames: 'Frames', zodiacFrames: 'Zodiac frames', reset: 'Reset progress' },
-  FR: { photo: 'Importer ma photo', photoHelp: 'Utilisez votre propre image comme photo de profil. Elle est recadrée en carré et affichée sur votre profil.', photoOk: 'Photo de profil mise à jour', photoBad: 'Impossible d’utiliser cette image. Essayez un JPG ou PNG de moins de 12 Mo.', signin: 'Connexion', send: 'Envoyer le lien de connexion', sent: 'Vérifiez votre e-mail et ouvrez le lien.', signout: 'Se déconnecter', as: 'Connecté :', email: 'Votre e-mail', cloud: 'Connectez-vous pour sauvegarder votre progression en ligne et rejoindre le vrai classement.', buy: 'Acheter', equip: 'Équiper', on: 'Équipé', level: 'Niveau', played: 'Parties jouées', ach: 'Succès', daily: 'Défi du jour', you: 'Vous', play: 'Jouer', demo: 'Classement de démonstration. Le vrai classement mondial arrivera avec les comptes en ligne.', poor: 'Pas assez de MIND Coins', best: 'Meilleur', allAvatars: 'Avatars', avatars: 'Signes du zodiaque', gods: 'Dieux d’Égypte', frames: 'Cadres', zodiacFrames: 'Cadres du zodiaque', reset: 'Réinitialiser la progression' },
-  ES: { photo: 'Subir mi foto', photoHelp: 'Usa tu propia imagen como foto de perfil. Se recorta en un cuadrado y se muestra en tu perfil.', photoOk: 'Foto de perfil actualizada', photoBad: 'No se pudo usar esta imagen. Prueba con un JPG o PNG de menos de 12 MB.', signin: 'Iniciar sesión', send: 'Enviar enlace de acceso', sent: 'Revisa tu correo y abre el enlace.', signout: 'Cerrar sesión', as: 'Sesión iniciada:', email: 'Tu correo', cloud: 'Inicia sesión para guardar tu progreso en línea y entrar en la clasificación real.', buy: 'Comprar', equip: 'Equipar', on: 'Equipado', level: 'Nivel', played: 'Partidas jugadas', ach: 'Logros', daily: 'Desafío diario', you: 'Tú', play: 'Jugar', demo: 'Clasificación de demostración. La clasificación mundial real llegará con las cuentas en línea.', poor: 'MIND Coins insuficientes', best: 'Mejor', allAvatars: 'Avatares', avatars: 'Signos del zodiaco', gods: 'Dioses de Egipto', frames: 'Marcos', zodiacFrames: 'Marcos del zodiaco', reset: 'Reiniciar progreso' },
-  AR: { photo: 'ارفع صورتي', photoHelp: 'استعمل صورتك الخاصة كصورة للملف الشخصي. تُقصّ على شكل مربع وتظهر في ملفك الشخصي.', photoOk: 'تم تحديث صورة الملف الشخصي', photoBad: 'تعذّر استعمال هذه الصورة. جرّب JPG أو PNG أقل من 12 ميغابايت.', signin: 'تسجيل الدخول', send: 'أرسل رابط الدخول', sent: 'افحص بريدك وافتح الرابط.', signout: 'تسجيل الخروج', as: 'الحساب:', email: 'بريدك الإلكتروني', cloud: 'سجّل الدخول لحفظ تقدمك على الإنترنت والدخول في الترتيب الحقيقي.', buy: 'اشترِ', equip: 'استخدم', on: 'مُفعّل', level: 'المستوى', played: 'الألعاب الملعوبة', ach: 'الإنجازات', daily: 'تحدي اليوم', you: 'أنت', play: 'العب', demo: 'ترتيب تجريبي. سيظهر الترتيب العالمي الحقيقي عند تفعيل الحسابات عبر الإنترنت.', poor: 'عملات مايند غير كافية', best: 'الأفضل', allAvatars: 'الصور الرمزية', avatars: 'الأبراج', gods: 'آلهة مصر', frames: 'الإطارات', zodiacFrames: 'إطارات الأبراج', reset: 'إعادة ضبط التقدم' },
+  EN: { photo: 'Upload my photo', photoOk: 'Profile photo updated', photoBad: 'Could not use this picture. Try a JPG or PNG under 12 MB.', buy: 'Buy', equip: 'Equip', on: 'Equipped', played: 'Games played', daily: 'Daily challenge', you: 'You', play: 'Play', demo: 'Demo ranking. The real global ranking arrives with online accounts.', poor: 'Not enough MIND Coins', best: 'Best', allAvatars: 'Avatars', avatars: 'Zodiac signs', gods: 'Gods of Egypt', frames: 'Frames', zodiacFrames: 'Zodiac frames' },
+  FR: { photo: 'Importer ma photo', photoOk: 'Photo de profil mise à jour', photoBad: 'Impossible d’utiliser cette image. Essayez un JPG ou PNG de moins de 12 Mo.', buy: 'Acheter', equip: 'Équiper', on: 'Équipé', played: 'Parties jouées', daily: 'Défi du jour', you: 'Vous', play: 'Jouer', demo: 'Classement de démonstration. Le vrai classement mondial arrivera avec les comptes en ligne.', poor: 'Pas assez de MIND Coins', best: 'Meilleur', allAvatars: 'Avatars', avatars: 'Signes du zodiaque', gods: 'Dieux d’Égypte', frames: 'Cadres', zodiacFrames: 'Cadres du zodiaque' },
+  ES: { photo: 'Subir mi foto', photoOk: 'Foto de perfil actualizada', photoBad: 'No se pudo usar esta imagen. Prueba con un JPG o PNG de menos de 12 MB.', buy: 'Comprar', equip: 'Equipar', on: 'Equipado', played: 'Partidas jugadas', daily: 'Desafío diario', you: 'Tú', play: 'Jugar', demo: 'Clasificación de demostración. La clasificación mundial real llegará con las cuentas en línea.', poor: 'MIND Coins insuficientes', best: 'Mejor', allAvatars: 'Avatares', avatars: 'Signos del zodiaco', gods: 'Dioses de Egipto', frames: 'Marcos', zodiacFrames: 'Marcos del zodiaco' },
+  AR: { photo: 'ارفع صورتي', photoOk: 'تم تحديث صورة الملف الشخصي', photoBad: 'تعذّر استعمال هذه الصورة. جرّب JPG أو PNG أقل من 12 ميغابايت.', buy: 'اشترِ', equip: 'استخدم', on: 'مُفعّل', played: 'الألعاب الملعوبة', daily: 'تحدي اليوم', you: 'أنت', play: 'العب', demo: 'ترتيب تجريبي. سيظهر الترتيب العالمي الحقيقي عند تفعيل الحسابات عبر الإنترنت.', poor: 'عملات مايند غير كافية', best: 'الأفضل', allAvatars: 'الصور الرمزية', avatars: 'الأبراج', gods: 'آلهة مصر', frames: 'الإطارات', zodiacFrames: 'إطارات الأبراج' },
 }
 
-function Head({ eyebrow, title }: { eyebrow: string; title: string }) {
-  return <section className="section-heading"><div><div className="eyebrow">{eyebrow}</div><h2>{title}</h2></div></section>
+function Head({ eyebrow, title }: { eyebrow?: string; title: string }) {
+  return <section className="section-heading"><div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h2>{title}</h2></div></section>
 }
 
 export function GamesPage({ save, open, t, lang }: Ctx) {
@@ -187,37 +184,22 @@ export function ProfilePage({ save, setSave, t, lang, cloud, notify }: Ctx) {
       }
     } catch { notify(x.photoBad) } finally { setBusy(false); if (pick.current) pick.current.value = '' }
   }
-  const lvl = 1 + Math.floor(save.xp / 100), total = Object.values(save.best).reduce((a, b) => a + b, 0)
-  const L = (['EN', 'FR', 'ES', 'AR'].includes(lang) ? lang : 'EN') as 'EN' | 'FR' | 'ES' | 'AR'
-  const stats: Stats = { played: save.played, xp: save.xp, best: save.best, owned: save.owned, days: save.days }
+  const total = Object.values(save.best).reduce((a, b) => a + b, 0)
   return (
     <>
-      <Head eyebrow={t('progress').toUpperCase()} title={t('profile')} />
-      <AuthBox cloud={cloud} x={x} />
-      {cloud.enabled && !cloud.email && <p className="sx-note">{LEGAL_LINKS[asLang(lang)].accept} <a href="#terms">{LEGAL_LINKS[asLang(lang)].terms}</a> · <a href="#privacy">{LEGAL_LINKS[asLang(lang)].privacy}</a></p>}
+      <Head title={t('profile')} />
+      {/* the picture is the upload button: click it to choose a photo */}
       <div className="sx-profile">
-        <Avatar size={210} avatar={save.avatar} frame={save.frame} />
-        <div style={{ flex: 1, minWidth: 150 }}>
-          <strong>{x.level} {lvl}</strong>
-          <div className="progress-track" style={{ marginTop: 8 }}><span style={{ width: `${save.xp % 100}%` }} /></div>
-        </div>
-      </div>
-      <div className="sx-photo">
-        <p>{x.photoHelp}</p>
-        <input ref={pick} type="file" accept="image/*" onChange={e => upload(e.target.files?.[0])} />
-        <button className="secondary-button" disabled={busy} onClick={() => pick.current?.click()}><Camera size={16} />{x.photo}</button>
+        <input ref={pick} type="file" accept="image/*" hidden onChange={e => upload(e.target.files?.[0])} />
+        <button className="sx-avatar" disabled={busy} onClick={() => pick.current?.click()} aria-label={x.photo} title={x.photo}>
+          <Avatar size={210} avatar={save.avatar} frame={save.frame} />
+        </button>
       </div>
       <section className="stats-grid">
         <div className="stat-card"><div><small>{x.played.toUpperCase()}</small><strong>{save.played}</strong></div></div>
         <div className="stat-card"><div><small>{t('coins')}</small><strong>{save.coins}</strong></div></div>
         <div className="stat-card"><div><small>{x.best.toUpperCase()}</small><strong>{total}</strong></div></div>
       </section>
-      <div className="eyebrow">{x.ach}</div>
-      <div className="sx-chips">{ACHIEVEMENTS.map(a => {
-        const d = a.done(stats)
-        return <span key={a.id} title={a.req[L]} className={'sx-chip' + (d ? ' done' : '')}>{d ? '✓ ' : '🔒 '}{a.name[L]}{!d && <small> · {a.req[L]}</small>}</span>
-      })}</div>
-      {!cloud.email && <p className="sx-note"><button className="text-button" onClick={() => { if (window.confirm(x.reset + '?')) setSave(() => EMPTY) }}>{x.reset}</button></p>}
     </>
   )
 }

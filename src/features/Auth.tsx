@@ -1,0 +1,67 @@
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import type { Cloud } from './cloud'
+import { LEGAL_LINKS, asLang } from './Legal'
+
+// Sign in / Sign up / Sign out, shown above the streak card in the side bar.
+// Both buttons use the same e-mail link (a new e-mail simply creates the account), only the title differs.
+const S = {
+  EN: { signin: 'Sign in', signup: 'Sign up', signout: 'Sign out', titleIn: 'Welcome back', titleUp: 'Create your account', text: 'We email you a link. Open it and you are in, no password needed. Your progress is saved online and you join the real ranking.', email: 'Your email', send: 'Send me the link', sent: 'Check your email and open the link.', bad: 'Enter a valid email address.', close: 'Close' },
+  FR: { signin: 'Connexion', signup: 'Inscription', signout: 'Se déconnecter', titleIn: 'Bon retour', titleUp: 'Créez votre compte', text: 'Nous vous envoyons un lien par e-mail. Ouvrez-le et vous êtes connecté, sans mot de passe. Votre progression est sauvegardée en ligne et vous rejoignez le vrai classement.', email: 'Votre e-mail', send: 'Envoyer le lien', sent: 'Vérifiez votre e-mail et ouvrez le lien.', bad: 'Entrez une adresse e-mail valide.', close: 'Fermer' },
+  ES: { signin: 'Iniciar sesión', signup: 'Registrarse', signout: 'Cerrar sesión', titleIn: 'Bienvenido de nuevo', titleUp: 'Crea tu cuenta', text: 'Te enviamos un enlace por correo. Ábrelo y listo, sin contraseña. Tu progreso se guarda en línea y entras en la clasificación real.', email: 'Tu correo', send: 'Enviarme el enlace', sent: 'Revisa tu correo y abre el enlace.', bad: 'Introduce un correo válido.', close: 'Cerrar' },
+  AR: { signin: 'تسجيل الدخول', signup: 'إنشاء حساب', signout: 'تسجيل الخروج', titleIn: 'أهلًا بعودتك', titleUp: 'أنشئ حسابك', text: 'نرسل لك رابطًا على بريدك. افتحه وتدخل دون كلمة مرور. يُحفظ تقدمك على الإنترنت وتدخل في الترتيب الحقيقي.', email: 'بريدك الإلكتروني', send: 'أرسل لي الرابط', sent: 'افحص بريدك وافتح الرابط.', bad: 'أدخل بريدًا إلكترونيًا صحيحًا.', close: 'إغلاق' },
+}
+
+export function SidebarAuth({ cloud, lang, onOpen }: { cloud: Cloud; lang: string; onOpen?: () => void }) {
+  const L = asLang(lang), s = S[L]
+  const [mode, setMode] = useState<'in' | 'up' | null>(null)
+  const [email, setEmail] = useState(''), [msg, setMsg] = useState(''), [busy, setBusy] = useState(false)
+  const input = useRef<HTMLInputElement | null>(null)
+
+  useEffect(() => { if (cloud.email) setMode(null) }, [cloud.email]) // signed in: the window closes by itself
+  useEffect(() => {
+    if (!mode) return
+    const on = (e: KeyboardEvent) => { if (e.key === 'Escape') setMode(null) }
+    window.addEventListener('keydown', on)
+    input.current?.focus()
+    return () => window.removeEventListener('keydown', on)
+  }, [mode])
+
+  if (!cloud.enabled) return null
+  if (cloud.email) {
+    return <div className="auth-row"><button className="auth-btn ghost" title={cloud.email} onClick={cloud.signOut}>{s.signout}</button></div>
+  }
+
+  const open = (m: 'in' | 'up') => { setMsg(''); setMode(m); onOpen?.() }
+  const send = async () => {
+    const v = email.trim()
+    if (!/^\S+@\S+\.\S+$/.test(v)) { setMsg(s.bad); return }
+    setBusy(true); setMsg('')
+    setMsg((await cloud.signIn(v)) ?? s.sent)
+    setBusy(false)
+  }
+  const legal = LEGAL_LINKS[L]
+
+  return (
+    <>
+      <div className="auth-row">
+        <button className="auth-btn primary" onClick={() => open('in')}>{s.signin}</button>
+        <button className="auth-btn ghost" onClick={() => open('up')}>{s.signup}</button>
+      </div>
+      {mode && createPortal(
+        <div className="auth-scrim" onClick={() => setMode(null)}>
+          <div className="auth-card" dir={L === 'AR' ? 'rtl' : 'ltr'} role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
+            <button className="auth-x" onClick={() => setMode(null)} aria-label={s.close}>✕</button>
+            <h3>{mode === 'up' ? s.titleUp : s.titleIn}</h3>
+            <p>{s.text}</p>
+            <input ref={input} type="email" value={email} placeholder={s.email} autoComplete="email" onChange={e => setEmail(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send() }} />
+            <button className="primary-button" disabled={busy} onClick={send}>{s.send}</button>
+            {msg && <p className="auth-msg">{msg}</p>}
+            <p className="auth-legal">{legal.accept} <a href="#terms" onClick={() => setMode(null)}>{legal.terms}</a> · <a href="#privacy" onClick={() => setMode(null)}>{legal.privacy}</a></p>
+          </div>
+        </div>,
+        document.body,
+      )}
+    </>
+  )
+}

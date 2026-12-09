@@ -60,24 +60,3 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
     },
   }
 }
-
-export function AuthBox({ cloud, x }: { cloud: Cloud; x: Record<string, string> }) {
-  const [email, setEmail] = useState(''), [msg, setMsg] = useState('')
-  if (!cloud.enabled) return null
-  if (cloud.email) {
-    return (
-      <div className="sx-auth">
-        <span>{x.as} {cloud.email}</span>
-        <button className="ghost-button" onClick={cloud.signOut}>{x.signout}</button>
-      </div>
-    )
-  }
-  return (
-    <div className="sx-auth">
-      <p>{x.cloud}</p>
-      <input type="email" value={email} placeholder={x.email} onChange={e => setEmail(e.target.value)} />
-      <button className="primary-button" onClick={async () => setMsg((await cloud.signIn(email.trim())) ?? x.sent)}>{x.send}</button>
-      {msg && <p className="sx-note">{msg}</p>}
-    </div>
-  )
-}
