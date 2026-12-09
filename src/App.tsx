@@ -114,7 +114,7 @@ function App() {
             <select value={lang} onChange={e => setLang(e.target.value)} aria-label={t('language')} className="language-select">
               <option value="EN">EN</option><option value="FR">FR</option><option value="ES">ES</option><option value="AR">عربي</option>
             </select>
-            <button className="avatar-button" aria-label="Profile" onClick={() => { setActiveTab('Profile'); setActiveGame(null) }} style={{ padding: 0, border: 0, background: 'none', width: 36, height: 36 }}><Avatar bare size={36} avatar={save.avatar} frame={save.frame} /></button>
+            <button className="avatar-button" aria-label="Profile" onClick={() => { setActiveTab('Profile'); setActiveGame(null) }} style={{ padding: 0, border: 0, background: 'none', width: 48, height: 48 }}><Avatar bare size={48} avatar={save.avatar} frame={save.frame} /></button>
           </div>
         </header>
 

@@ -8,7 +8,7 @@
 .sx-row span{flex:1}
 .sx-row.me{border-color:rgba(53,214,232,.45);background:rgba(53,214,232,.08)}
 .sx-note{color:var(--muted);font-size:11px;margin:14px 0 0}
-.sx-profile{display:flex;align-items:center;gap:18px;margin-bottom:20px}
+.sx-profile{display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin-bottom:20px}
 .sx-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
 .sx-chip{padding:8px 12px;border-radius:20px;border:1px solid var(--line);color:#7787a3;font-size:11px}
 .sx-chip.done{border-color:rgba(72,214,160,.4);color:#b4f4d8;background:rgba(72,214,160,.08)}
