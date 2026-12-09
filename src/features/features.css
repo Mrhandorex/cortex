@@ -42,13 +42,13 @@
 @media(max-width:760px){.breadcrumb span,.breadcrumb svg{display:none}.avatar-button{position:relative;width:40px!important;height:40px!important}.avatar-button .av{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8)}.avatar-button.framed{margin-left:10px}}
 
 /* burning frames: glow under the ring + flame tongues licking out of it, in the frame's own colour (a hotter core inside each tongue) */
-.av-glow{width:100%;height:100%;pointer-events:none;filter:blur(calc(var(--s,100px)*.03)) saturate(1.7) brightness(1.5);opacity:.55;animation:cx-glow 2.6s ease-in-out infinite alternate}
+.av-glow{width:100%;height:100%;pointer-events:none;filter:blur(calc(var(--s,100px)*.03)) saturate(1.7) brightness(1.5);opacity:.55;animation:cx-glow 5.5s ease-in-out infinite alternate}
 .av-fire{width:100%;height:100%;pointer-events:none;filter:blur(calc(var(--s,100px)*.004))}
 .av-fire .fl{position:absolute;left:50%;top:50%;width:0;height:0}
 .av-fire .fl i,.av-fire .fl b{position:absolute;display:block;transform-origin:50% 100%;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 100'%3E%3Cpath d='M21 0C23 14 36 30 35 58C34 82 28 100 20 100C11 100 5 82 5 60C5 40 14 32 16 18C17 11 19 5 21 0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 100'%3E%3Cpath d='M21 0C23 14 36 30 35 58C34 82 28 100 20 100C11 100 5 82 5 60C5 40 14 32 16 18C17 11 19 5 21 0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;transform:rotate(var(--a)) translateY(calc(var(--r)*-1)) rotate(var(--k)) scale(.95,1);animation:cx-flick var(--t) ease-in-out infinite;animation-delay:var(--d)}
 .av-fire .fl i{left:calc(var(--w)/-2);top:calc(var(--h)*-1);width:var(--w);height:var(--h);background:linear-gradient(to top,#ffe9b8,var(--ac) 38%,transparent);background:linear-gradient(to top,color-mix(in srgb,var(--ac) 25%,#fff),var(--ac) 38%,transparent)}
 .av-fire .fl b{left:calc(var(--w)*-.3);top:calc(var(--h)*-.62);width:calc(var(--w)*.6);height:calc(var(--h)*.62);background:linear-gradient(to top,#fff,#ffe9b8 55%,transparent);background:linear-gradient(to top,#fff,color-mix(in srgb,var(--ac) 38%,#fff) 55%,transparent);animation-delay:calc(var(--d) - .18s)}
-.av.fire .av-frame{animation:cx-ember 2.4s ease-in-out infinite alternate}
+.av.fire .av-frame{animation:cx-ember 5s ease-in-out infinite alternate}
 @keyframes cx-flick{
 0%,100%{transform:rotate(var(--a)) translateY(calc(var(--r)*-1)) rotate(var(--k)) scale(.8,.62) skewX(-6deg);opacity:.7}
 30%{transform:rotate(var(--a)) translateY(calc(var(--r)*-1)) rotate(var(--k)) scale(1.05,1.2) skewX(5deg);opacity:1}

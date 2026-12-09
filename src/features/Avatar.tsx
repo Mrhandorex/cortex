@@ -47,7 +47,7 @@ function Fire({ src, size }: { src: string; size: number }) {
       <img className="av-glow" src={src} alt="" aria-hidden draggable={false} />
       <span className="av-fire" aria-hidden>
         {Array.from({ length: n }, (_, i) => {
-          const a = (i * 360) / n + (rnd(i, 1) - 0.5) * 6, t = 1.1 + rnd(i, 3) * 1.2
+          const a = (i * 360) / n + (rnd(i, 1) - 0.5) * 6, t = 2.4 + rnd(i, 3) * 2.5
           const norm = a > 180 ? a - 360 : a                       // -180..180, 0 = straight up
           const st = { '--a': `${a}deg`, '--k': `${-0.2 * norm}deg`, '--w': `${step * 1.6}px`, '--h': `${size * (0.07 + 0.09 * rnd(i, 2))}px`, '--r': `${r}px`, '--t': `${t}s`, '--d': `${-rnd(i, 4) * t}s` } as CSSProperties
           return <span key={i} className="fl" style={st}><i /><b /></span>
