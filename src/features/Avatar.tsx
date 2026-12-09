@@ -34,11 +34,32 @@ const photoSrc = (a: string) => {
   return supabaseUrl && uid ? `${supabaseUrl}/storage/v1/object/public/avatars/${uid}/avatar.jpg?v=${v}` : ''
 }
 
-type Props = { avatar?: string; frame?: string; size?: number; bare?: boolean; empty?: boolean }
+type Props = { avatar?: string; frame?: string; size?: number; bare?: boolean; empty?: boolean; fire?: boolean }
+
+// Burning ring: a soft glow under the frame plus flame tongues that lick out of it, tinted with the frame's colour.
+// Pure CSS animation (transform + opacity), so it stays smooth; it is switched off for people who asked for less motion.
+const rnd = (i: number, k: number) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x) }
+function Fire({ src, size }: { src: string; size: number }) {
+  const n = size >= 180 ? 36 : size >= 110 ? 26 : 18
+  const r = size * 0.35, step = (2 * Math.PI * r) / n
+  return (
+    <>
+      <img className="av-glow" src={src} alt="" aria-hidden draggable={false} />
+      <span className="av-fire" aria-hidden>
+        {Array.from({ length: n }, (_, i) => {
+          const a = (i * 360) / n + (rnd(i, 1) - 0.5) * 6, t = 1.1 + rnd(i, 3) * 1.2
+          const norm = a > 180 ? a - 360 : a                       // -180..180, 0 = straight up
+          const st = { '--a': `${a}deg`, '--k': `${-0.2 * norm}deg`, '--w': `${step * 1.6}px`, '--h': `${size * (0.07 + 0.09 * rnd(i, 2))}px`, '--r': `${r}px`, '--t': `${t}s`, '--d': `${-rnd(i, 4) * t}s` } as CSSProperties
+          return <span key={i} className="fl" style={st}><i /><b /></span>
+        })}
+      </span>
+    </>
+  )
+}
 
 // size = the whole picture including the frame ornaments. bare = icon in a simple round badge (small spots).
 // empty = frame only, nothing drawn inside (store frame previews).
-export function Avatar({ avatar, frame, size = 120, bare = false, empty = false }: Props) {
+export function Avatar({ avatar, frame, size = 120, bare = false, empty = false, fire = true }: Props) {
   const a = AVATARS.find(x => x.id === avatar)
   const f = FRAMES.find(x => x.id === frame)
   const ring = f ? f.accent : frame?.startsWith('#') ? frame : undefined
@@ -49,7 +70,8 @@ export function Avatar({ avatar, frame, size = 120, bare = false, empty = false 
   const disc = { width: hole, height: hole } as CSSProperties
   const showFrame = !bare && !!f
   return (
-    <span className={'av' + (bare ? ' bare' : '')} style={{ width: size, height: size, '--ac': ring } as CSSProperties}>
+    <span className={'av' + (bare ? ' bare' : '') + (showFrame && fire ? ' fire' : '')} style={{ width: size, height: size, '--ac': ring, '--s': `${size}px` } as CSSProperties}>
+      {showFrame && fire && <Fire src={f!.src} size={size} />}
       <span className="av-bg" style={{ ...disc, ...(!bare && !f && ring ? { border: `3px solid ${ring}` } : {}) }} />
       {empty ? null : photo ? <img className="av-ph" style={disc} src={photo} alt="" draggable={false} />
         : a ? <img className="av-ic" style={{ width: hole * (bare ? 1 : 1.04), height: hole * (bare ? 1 : 1.04) }} src={a.src} alt="" loading="lazy" decoding="async" draggable={false} />
