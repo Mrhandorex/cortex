@@ -2,7 +2,7 @@
 // - Pages: network first, so a new release shows up straight away; the cached copy is used offline.
 // - Built files (/assets/*, images, icons): cache first, they never change under the same name.
 // - Supabase and every other site: never touched, always live.
-const VERSION = 'cortex-v1'
+const VERSION = 'cortex-v2'
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png']
 
 self.addEventListener('install', e => {
