@@ -58,3 +58,23 @@
 .oo-cell.miss{animation:oo-shake .35s;border-color:#fb7185}
 .oo-fig{width:100%;height:100%;display:block}
 @keyframes oo-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+/* Memory Flash: glass tiles that flash like the game cover */
+.mf-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;direction:ltr}
+.mf-lives{color:#f472b6;letter-spacing:3px;font-size:15px;text-shadow:0 0 10px rgba(244,114,182,.5)}
+.mf-lives i{font-style:normal;color:rgba(255,255,255,.15);text-shadow:none}
+.mf-dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+.mf-dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.12);transition:.2s}
+.mf-dots i.on{background:#35d6e8;box-shadow:0 0 8px #35d6e8}
+.mf-banner{min-height:22px;text-align:center;font-size:13px;font-weight:800;letter-spacing:.5px;color:#f5b94c;margin-bottom:6px}
+.mf-banner.rev{color:#c4b5fd;text-shadow:0 0 12px rgba(167,139,250,.6)}
+.mf-stage{perspective:900px;padding:10px 0 18px}
+.mf-board{display:grid;gap:clamp(6px,1.6vw,12px);max-width:400px;margin:0 auto;padding:16px;border-radius:20px;direction:ltr;transform:rotateX(16deg);transform-origin:50% 60%;background:radial-gradient(circle at 50% 40%,rgba(53,214,232,.12),transparent 65%),linear-gradient(160deg,#152442,#101a30 60%,#1b1a44);border:1px solid rgba(90,170,230,.25);box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 40px rgba(53,214,232,.08)}
+.mf-board.rev{border-color:rgba(167,139,250,.45);box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 40px rgba(167,139,250,.18)}
+.mf-tile{aspect-ratio:1;border-radius:10px;padding:0;cursor:pointer;border:1px solid rgba(140,200,255,.22);background:linear-gradient(145deg,rgba(120,160,255,.16),rgba(60,90,170,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 10px rgba(0,0,0,.3);transition:background .12s,box-shadow .12s,transform .12s}
+.mf-tile:hover{border-color:rgba(53,214,232,.5)}
+.mf-tile:active{transform:scale(.94)}
+.mf-tile.show{background:linear-gradient(145deg,#c9fbff,#35d6e8);border-color:#e6feff;box-shadow:0 0 22px #35d6e8,0 0 50px rgba(53,214,232,.55),inset 0 0 12px #fff}
+.mf-board.rev .mf-tile.show{background:linear-gradient(145deg,#efe9ff,#a78bfa);border-color:#f3efff;box-shadow:0 0 22px #a78bfa,0 0 50px rgba(167,139,250,.55),inset 0 0 12px #fff}
+.mf-tile.decoy{background:linear-gradient(145deg,#fff1cf,#f5b94c);border-color:#fff4dc;box-shadow:0 0 22px #f5b94c,0 0 44px rgba(245,185,76,.5),inset 0 0 10px #fff}
+.mf-tile.tap{background:linear-gradient(145deg,#b5f5ff,#5fb8f5);box-shadow:0 0 18px rgba(53,214,232,.8)}
+.mf-tile.bad{background:linear-gradient(145deg,#ffd0d8,#fb7185);box-shadow:0 0 20px #fb7185;animation:oo-shake .35s}
