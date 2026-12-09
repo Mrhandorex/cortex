@@ -32,7 +32,7 @@ function App() {
   const cloud = useCloud(r => setSave(s => r ? { ...s, coins: r.coins, xp: r.xp, played: r.played, best: r.best, owned: r.owned, avatar: r.avatar, frame: r.frame, days: r.days ?? s.days } : EMPTY))
   const coins = save.coins
   const [toast, setToast] = useState('')
-  // "Install the app" button: shown when the browser offers to install MINDORA (Chrome, Edge, Android).
+  // "Install the app" button: shown when the browser offers to install CORTEX (Chrome, Edge, Android).
   const [installEvt, setInstallEvt] = useState<(Event & { prompt: () => Promise<void> }) | null>(null)
   useEffect(() => {
     const on = (e: Event) => { e.preventDefault(); setInstallEvt(e as Event & { prompt: () => Promise<void> }) }
@@ -72,7 +72,7 @@ function App() {
       <aside className={`sidebar ${mobileMenu ? 'open' : ''}`}>
         <div className="brand">
           <img className="brand-logo" src={`${import.meta.env.BASE_URL ?? '/'}favicon.svg`} width={36} height={36} alt="" />
-          <span className="brand-name">MINDORA</span>
+          <span className="brand-name">CORTEX</span>
           <button className="mobile-close icon-button" onClick={() => setMobileMenu(false)} aria-label="Close menu"><X size={18}/></button>
         </div>
         <div className="sidebar-label">{t('menu')}</div>
@@ -90,14 +90,14 @@ function App() {
             <div><strong>3 day streak</strong><small>Keep your mind active</small></div>
           </div>
           {installEvt && <button className="install-button" onClick={() => { installEvt.prompt().finally(() => setInstallEvt(null)) }}>⬇ {t('install')}</button>}
-          {/* gradient shared by the Home icon: same colours as the MINDORA logo */}
+          {/* gradient shared by the Home icon: same colours as the CORTEX logo */}
           <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs>
             <linearGradient id="mindora-grad" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22">
               <stop offset="0" stopColor="#35d6e8" /><stop offset=".55" stopColor="#a78bfa" /><stop offset="1" stopColor="#f5b94c" />
             </linearGradient>
           </defs></svg>
           <div className="sidebar-legal" onClick={() => setMobileMenu(false)}><a href="#privacy">{LEGAL_LINKS[asLang(lang)].privacy}</a><span>·</span><a href="#terms">{LEGAL_LINKS[asLang(lang)].terms}</a></div>
-          <div className="sidebar-footer"><span className="status-dot"/> MINDORA v0.1.0 <span>•</span> Preview</div>
+          <div className="sidebar-footer"><span className="status-dot"/> CORTEX v0.1.0 <span>•</span> Preview</div>
         </div>
       </aside>
 
@@ -161,7 +161,7 @@ function App() {
               </button>)}
             </section>
 
-            <footer className="page-footer"><span>© 2026 MINDORA · <a href="#privacy">{LEGAL_LINKS[asLang(lang)].privacy}</a> · <a href="#terms">{LEGAL_LINKS[asLang(lang)].terms}</a></span><span>THINK. SOLVE. COMPETE.</span><span>BUILT FOR CURIOUS MINDS</span></footer>
+            <footer className="page-footer"><span>© 2026 CORTEX · <a href="#privacy">{LEGAL_LINKS[asLang(lang)].privacy}</a> · <a href="#terms">{LEGAL_LINKS[asLang(lang)].terms}</a></span><span>THINK. SOLVE. COMPETE.</span><span>BUILT FOR CURIOUS MINDS</span></footer>
           </>}
 
           {activeTab === 'Games' && <GamesPage {...ctx} />}

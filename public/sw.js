@@ -1,4 +1,4 @@
-// MINDORA service worker: makes the site installable and playable offline.
+// CORTEX service worker: makes the site installable and playable offline.
 // - Pages: network first, so a new release shows up straight away; the cached copy is used offline.
 // - Built files (/assets/*, images, icons): cache first, they never change under the same name.
 // - Supabase and every other site: never touched, always live.

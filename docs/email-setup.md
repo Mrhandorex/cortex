@@ -1,10 +1,10 @@
-# بريد MINDORA الخاص (SMTP)
+# بريد CORTEX الخاص (SMTP)
 
 البريد المدمج في Supabase مخصص للتجربة فقط: يرسل عدداً قليلاً جداً من الرسائل في الساعة، ويصل غالباً إلى الرسائل غير المرغوب فيها. البريد الخاص يحل المشكلتين.
 
 ## 1. اختر مزوّد البريد
 
-| | مع نطاق خاص (مثل mindora.app) | بدون نطاق |
+| | مع نطاق خاص (مثل cortex.app) | بدون نطاق |
 |---|---|---|
 | المزوّد المقترح | **Resend** | **Brevo** |
 | المجاني | حوالي 3000 رسالة في الشهر | حوالي 300 رسالة في اليوم |
@@ -40,7 +40,7 @@
 ## 3. اربطه بـ Supabase
 
 1. Supabase ← **Authentication ← Emails ← SMTP Settings** ← فعّل **Enable custom SMTP**.
-2. ضع القيم السابقة، و **Sender name**: `MINDORA`، ثم **Save**.
+2. ضع القيم السابقة، و **Sender name**: `CORTEX`، ثم **Save**.
 3. **Authentication ← Rate Limits**: ارفع **Rate limit for sending emails** (مثلاً 30 في الساعة).
 4. **Authentication ← URL Configuration**:
    - Site URL: `https://mindora-alpha-six.vercel.app`
@@ -50,11 +50,11 @@
 
 في **Authentication ← Emails ← Templates**:
 
-- **Magic Link**: العنوان `رابط الدخول إلى MINDORA · Your MINDORA sign-in link`، والمحتوى من الملف `supabase/email/magic-link.html`.
-- **Confirm signup**: العنوان `مرحباً بك في MINDORA · Welcome to MINDORA`، والمحتوى من الملف `supabase/email/confirm-signup.html`.
+- **Magic Link**: العنوان `رابط الدخول إلى CORTEX · Your CORTEX sign-in link`، والمحتوى من الملف `supabase/email/magic-link.html`.
+- **Confirm signup**: العنوان `مرحباً بك في CORTEX · Welcome to CORTEX`، والمحتوى من الملف `supabase/email/confirm-signup.html`.
 
 انسخ محتوى كل ملف كما هو، ولا تغيّر `{{ .ConfirmationURL }}`.
 
 ## 5. جرّب
 
-سجّل الخروج من الموقع، ثم اطلب رابط الدخول ببريدك من صفحة الملف الشخصي. يجب أن تصل رسالة MINDORA الجديدة خلال دقيقة. إن لم تصل، افحص Spam، ثم **Authentication ← Logs** في Supabase.
+سجّل الخروج من الموقع، ثم اطلب رابط الدخول ببريدك من صفحة الملف الشخصي. يجب أن تصل رسالة CORTEX الجديدة خلال دقيقة. إن لم تصل، افحص Spam، ثم **Authentication ← Logs** في Supabase.

@@ -12,7 +12,7 @@ const mail = () => CONTACT_EMAIL || '—'
 const PRIVACY: Record<Lang, () => Doc> = {
   EN: () => ({
     title: 'Privacy policy',
-    intro: 'MINDORA is a free brain-training website. We collect as little as possible and never sell your data.',
+    intro: 'CORTEX is a free brain-training website. We collect as little as possible and never sell your data.',
     sections: [
       ['What we collect', 'Without an account: nothing leaves your device; your progress is kept in your browser. With an account: your email address (only to send you sign-in links), an automatic player name (for example "Player4821"), your game results (scores, coins, brain score, days played) and the store items you own. If you upload a profile photo, we keep a small square copy of it.'],
       ['How we use it', 'To sign you in, save your progress, show the daily ranking (only your player name and score are shown, never your email) and run the store. No ads, no tracking, no profiling.'],
@@ -20,13 +20,13 @@ const PRIVACY: Record<Lang, () => Doc> = {
       ['Who handles the data', 'Supabase (database, sign-in and photo storage), Vercel (website hosting), Google Fonts (text fonts) and our email provider (sign-in emails). They process data only to provide these services.'],
       ['How long we keep it', 'As long as your account exists. Ask us to delete your account and we erase your profile, results and photo within 30 days.'],
       ['Your rights', `You can ask to see, correct or delete your data at any time: ${mail()}.`],
-      ['Children', 'MINDORA is suitable for all ages. Children under 13 should use an account only with a parent’s permission.'],
+      ['Children', 'CORTEX is suitable for all ages. Children under 13 should use an account only with a parent’s permission.'],
       ['Changes', 'If this policy changes, the new date is shown at the top of this page.'],
     ],
   }),
   FR: () => ({
     title: 'Politique de confidentialité',
-    intro: 'MINDORA est un site gratuit d’entraînement cérébral. Nous collectons le moins possible et ne vendons jamais vos données.',
+    intro: 'CORTEX est un site gratuit d’entraînement cérébral. Nous collectons le moins possible et ne vendons jamais vos données.',
     sections: [
       ['Ce que nous collectons', 'Sans compte : rien ne quitte votre appareil ; votre progression reste dans votre navigateur. Avec un compte : votre adresse e-mail (uniquement pour les liens de connexion), un nom de joueur automatique (par exemple « Player4821 »), vos résultats (scores, pièces, score cérébral, jours joués) et les articles achetés. Si vous importez une photo de profil, nous en gardons une petite copie carrée.'],
       ['Utilisation', 'Vous connecter, sauvegarder votre progression, afficher le classement du jour (seuls votre nom de joueur et votre score apparaissent, jamais votre e-mail) et faire fonctionner la boutique. Pas de publicité, pas de pistage, pas de profilage.'],
@@ -34,13 +34,13 @@ const PRIVACY: Record<Lang, () => Doc> = {
       ['Prestataires', 'Supabase (base de données, connexion, stockage des photos), Vercel (hébergement), Google Fonts (polices) et notre service d’e-mail (liens de connexion). Ils traitent les données uniquement pour fournir ces services.'],
       ['Durée de conservation', 'Tant que votre compte existe. Sur demande, nous supprimons votre profil, vos résultats et votre photo sous 30 jours.'],
       ['Vos droits', `Vous pouvez demander à consulter, corriger ou supprimer vos données à tout moment : ${mail()}.`],
-      ['Enfants', 'MINDORA convient à tous les âges. Les enfants de moins de 13 ans ne doivent créer un compte qu’avec l’accord d’un parent.'],
+      ['Enfants', 'CORTEX convient à tous les âges. Les enfants de moins de 13 ans ne doivent créer un compte qu’avec l’accord d’un parent.'],
       ['Modifications', 'En cas de changement, la nouvelle date est indiquée en haut de cette page.'],
     ],
   }),
   ES: () => ({
     title: 'Política de privacidad',
-    intro: 'MINDORA es un sitio gratuito de entrenamiento mental. Recogemos lo mínimo posible y nunca vendemos tus datos.',
+    intro: 'CORTEX es un sitio gratuito de entrenamiento mental. Recogemos lo mínimo posible y nunca vendemos tus datos.',
     sections: [
       ['Qué recogemos', 'Sin cuenta: nada sale de tu dispositivo; tu progreso se guarda en tu navegador. Con cuenta: tu correo (solo para enviarte enlaces de acceso), un nombre de jugador automático (por ejemplo «Player4821»), tus resultados (puntos, monedas, puntuación mental, días jugados) y los artículos de la tienda. Si subes una foto de perfil, guardamos una pequeña copia cuadrada.'],
       ['Para qué lo usamos', 'Para iniciar tu sesión, guardar tu progreso, mostrar la clasificación diaria (solo se ven tu nombre de jugador y tu puntuación, nunca tu correo) y hacer funcionar la tienda. Sin anuncios, sin rastreo, sin perfiles.'],
@@ -48,13 +48,13 @@ const PRIVACY: Record<Lang, () => Doc> = {
       ['Quién trata los datos', 'Supabase (base de datos, acceso y fotos), Vercel (alojamiento), Google Fonts (tipografías) y nuestro servicio de correo (enlaces de acceso). Solo tratan los datos para prestar estos servicios.'],
       ['Cuánto tiempo', 'Mientras exista tu cuenta. Si nos pides borrarla, eliminamos tu perfil, resultados y foto en un plazo de 30 días.'],
       ['Tus derechos', `Puedes pedir ver, corregir o borrar tus datos en cualquier momento: ${mail()}.`],
-      ['Menores', 'MINDORA es apto para todas las edades. Los menores de 13 años deben usar una cuenta solo con permiso de sus padres.'],
+      ['Menores', 'CORTEX es apto para todas las edades. Los menores de 13 años deben usar una cuenta solo con permiso de sus padres.'],
       ['Cambios', 'Si esta política cambia, la nueva fecha aparece al principio de esta página.'],
     ],
   }),
   AR: () => ({
     title: 'سياسة الخصوصية',
-    intro: 'MINDORA موقع مجاني لتمرين العقل. نجمع أقل قدر ممكن من البيانات، ولا نبيعها أبداً.',
+    intro: 'CORTEX موقع مجاني لتمرين العقل. نجمع أقل قدر ممكن من البيانات، ولا نبيعها أبداً.',
     sections: [
       ['ما الذي نجمعه', 'بدون حساب: لا يخرج شيء من جهازك، ويُحفظ تقدّمك في متصفحك. مع حساب: بريدك الإلكتروني (فقط لإرسال روابط الدخول)، واسم لاعب تلقائي (مثل «Player4821»)، ونتائج ألعابك (النقاط والعملات ونقاط الذكاء وأيام اللعب)، وعناصر المتجر التي تملكها. إن رفعت صورة للملف الشخصي، نحتفظ بنسخة مربعة صغيرة منها.'],
       ['كيف نستعملها', 'لتسجيل دخولك، وحفظ تقدّمك، وعرض ترتيب اليوم (يظهر فيه اسم اللاعب والنقاط فقط، ولا يظهر بريدك أبداً)، وتشغيل المتجر. لا إعلانات ولا تتبّع ولا تحليل لشخصيتك.'],
@@ -62,7 +62,7 @@ const PRIVACY: Record<Lang, () => Doc> = {
       ['من يعالج البيانات', 'Supabase (قاعدة البيانات وتسجيل الدخول وتخزين الصور)، وVercel (استضافة الموقع)، وGoogle Fonts (الخطوط)، ومزوّد البريد (رسائل الدخول). يعالجون البيانات فقط لتقديم هذه الخدمات.'],
       ['مدة الاحتفاظ', 'ما دام حسابك موجوداً. إن طلبت حذف حسابك، نحذف ملفك ونتائجك وصورتك خلال 30 يوماً.'],
       ['حقوقك', `يمكنك في أي وقت طلب الاطلاع على بياناتك أو تصحيحها أو حذفها: ${mail()}.`],
-      ['الأطفال', 'MINDORA مناسب لكل الأعمار. على الأطفال دون 13 سنة ألا ينشئوا حساباً إلا بإذن أحد الوالدين.'],
+      ['الأطفال', 'CORTEX مناسب لكل الأعمار. على الأطفال دون 13 سنة ألا ينشئوا حساباً إلا بإذن أحد الوالدين.'],
       ['التغييرات', 'إن تغيّرت هذه السياسة، يظهر تاريخها الجديد في أعلى هذه الصفحة.'],
     ],
   }),
@@ -71,57 +71,57 @@ const PRIVACY: Record<Lang, () => Doc> = {
 const TERMS: Record<Lang, () => Doc> = {
   EN: () => ({
     title: 'Terms of use',
-    intro: 'By using MINDORA you accept these simple rules.',
+    intro: 'By using CORTEX you accept these simple rules.',
     sections: [
-      ['The service', 'MINDORA is free. Games, levels and the store may change or be improved at any time.'],
+      ['The service', 'CORTEX is free. Games, levels and the store may change or be improved at any time.'],
       ['Your account', 'One account per person. Keep access to your email: it is how you sign in.'],
-      ['MIND Coins and items', 'MIND Coins are earned by playing. They have no money value, cannot be bought, sold or exchanged, and are only used for store items inside MINDORA.'],
+      ['MIND Coins and items', 'MIND Coins are earned by playing. They have no money value, cannot be bought, sold or exchanged, and are only used for store items inside CORTEX.'],
       ['Fair play', 'No cheating, bots, scripts or changed scores. Results obtained this way may be removed and the account suspended.'],
       ['Your photo', 'Only upload a picture you have the right to use, and nothing offensive. We may remove a photo that breaks this rule.'],
-      ['Our content', 'The games, artwork, icons and frames belong to MINDORA. You may share screenshots, but not copy them to reuse elsewhere.'],
-      ['No guarantee', 'MINDORA is offered as it is, without guarantee that it will always be available or free of errors.'],
+      ['Our content', 'The games, artwork, icons and frames belong to CORTEX. You may share screenshots, but not copy them to reuse elsewhere.'],
+      ['No guarantee', 'CORTEX is offered as it is, without guarantee that it will always be available or free of errors.'],
       ['Contact', `Questions about these terms: ${mail()}.`],
     ],
   }),
   FR: () => ({
     title: 'Conditions d’utilisation',
-    intro: 'En utilisant MINDORA, vous acceptez ces règles simples.',
+    intro: 'En utilisant CORTEX, vous acceptez ces règles simples.',
     sections: [
-      ['Le service', 'MINDORA est gratuit. Les jeux, niveaux et la boutique peuvent évoluer à tout moment.'],
+      ['Le service', 'CORTEX est gratuit. Les jeux, niveaux et la boutique peuvent évoluer à tout moment.'],
       ['Votre compte', 'Un compte par personne. Gardez l’accès à votre e-mail : c’est votre moyen de connexion.'],
-      ['MIND Coins et articles', 'Les MIND Coins se gagnent en jouant. Ils n’ont aucune valeur monétaire, ne peuvent être ni achetés, ni vendus, ni échangés, et servent uniquement aux articles de la boutique MINDORA.'],
+      ['MIND Coins et articles', 'Les MIND Coins se gagnent en jouant. Ils n’ont aucune valeur monétaire, ne peuvent être ni achetés, ni vendus, ni échangés, et servent uniquement aux articles de la boutique CORTEX.'],
       ['Jeu loyal', 'Pas de triche, de robots, de scripts ni de scores modifiés. Les résultats obtenus ainsi peuvent être supprimés et le compte suspendu.'],
       ['Votre photo', 'N’importez qu’une image que vous avez le droit d’utiliser, et rien d’offensant. Nous pouvons retirer une photo qui ne respecte pas cette règle.'],
-      ['Notre contenu', 'Les jeux, illustrations, icônes et cadres appartiennent à MINDORA. Vous pouvez partager des captures d’écran, mais pas les copier pour les réutiliser ailleurs.'],
-      ['Aucune garantie', 'MINDORA est proposé tel quel, sans garantie de disponibilité permanente ni d’absence d’erreurs.'],
+      ['Notre contenu', 'Les jeux, illustrations, icônes et cadres appartiennent à CORTEX. Vous pouvez partager des captures d’écran, mais pas les copier pour les réutiliser ailleurs.'],
+      ['Aucune garantie', 'CORTEX est proposé tel quel, sans garantie de disponibilité permanente ni d’absence d’erreurs.'],
       ['Contact', `Questions sur ces conditions : ${mail()}.`],
     ],
   }),
   ES: () => ({
     title: 'Términos de uso',
-    intro: 'Al usar MINDORA aceptas estas normas sencillas.',
+    intro: 'Al usar CORTEX aceptas estas normas sencillas.',
     sections: [
-      ['El servicio', 'MINDORA es gratuito. Los juegos, niveles y la tienda pueden cambiar o mejorar en cualquier momento.'],
+      ['El servicio', 'CORTEX es gratuito. Los juegos, niveles y la tienda pueden cambiar o mejorar en cualquier momento.'],
       ['Tu cuenta', 'Una cuenta por persona. Conserva el acceso a tu correo: es tu forma de iniciar sesión.'],
-      ['MIND Coins y artículos', 'Las MIND Coins se ganan jugando. No tienen valor monetario, no se pueden comprar, vender ni intercambiar, y solo sirven para artículos de la tienda de MINDORA.'],
+      ['MIND Coins y artículos', 'Las MIND Coins se ganan jugando. No tienen valor monetario, no se pueden comprar, vender ni intercambiar, y solo sirven para artículos de la tienda de CORTEX.'],
       ['Juego limpio', 'Nada de trampas, bots, scripts ni puntuaciones modificadas. Los resultados obtenidos así pueden eliminarse y la cuenta suspenderse.'],
       ['Tu foto', 'Sube solo una imagen que tengas derecho a usar y nada ofensivo. Podemos retirar una foto que no cumpla esta norma.'],
-      ['Nuestro contenido', 'Los juegos, ilustraciones, iconos y marcos pertenecen a MINDORA. Puedes compartir capturas, pero no copiarlas para reutilizarlas en otro sitio.'],
-      ['Sin garantía', 'MINDORA se ofrece tal cual, sin garantía de estar siempre disponible ni libre de errores.'],
+      ['Nuestro contenido', 'Los juegos, ilustraciones, iconos y marcos pertenecen a CORTEX. Puedes compartir capturas, pero no copiarlas para reutilizarlas en otro sitio.'],
+      ['Sin garantía', 'CORTEX se ofrece tal cual, sin garantía de estar siempre disponible ni libre de errores.'],
       ['Contacto', `Preguntas sobre estos términos: ${mail()}.`],
     ],
   }),
   AR: () => ({
     title: 'شروط الاستخدام',
-    intro: 'باستعمالك MINDORA فإنك توافق على هذه القواعد البسيطة.',
+    intro: 'باستعمالك CORTEX فإنك توافق على هذه القواعد البسيطة.',
     sections: [
-      ['الخدمة', 'MINDORA مجاني. قد تتغيّر الألعاب والمستويات والمتجر أو تتحسّن في أي وقت.'],
+      ['الخدمة', 'CORTEX مجاني. قد تتغيّر الألعاب والمستويات والمتجر أو تتحسّن في أي وقت.'],
       ['حسابك', 'حساب واحد لكل شخص. حافظ على إمكانية الدخول إلى بريدك، فهو وسيلة تسجيل دخولك.'],
-      ['عملات مايند والعناصر', 'تُكسب عملات مايند باللعب. ليست لها قيمة مالية، ولا يمكن شراؤها أو بيعها أو تبادلها، وتُستعمل فقط لعناصر المتجر داخل MINDORA.'],
+      ['عملات مايند والعناصر', 'تُكسب عملات مايند باللعب. ليست لها قيمة مالية، ولا يمكن شراؤها أو بيعها أو تبادلها، وتُستعمل فقط لعناصر المتجر داخل CORTEX.'],
       ['اللعب النزيه', 'ممنوع الغش والبرامج الآلية والسكريبتات وتعديل النقاط. النتائج التي تُحقّق بهذه الطرق قد تُحذف، وقد يُعلّق الحساب.'],
       ['صورتك', 'لا ترفع إلا صورة يحق لك استعمالها، ولا شيء مسيئاً. يمكننا حذف أي صورة تخالف هذه القاعدة.'],
-      ['محتوانا', 'الألعاب والرسومات والأيقونات والإطارات ملك لـ MINDORA. يمكنك مشاركة لقطات الشاشة، لكن لا يجوز نسخها لإعادة استعمالها في مكان آخر.'],
-      ['بدون ضمان', 'يُقدَّم MINDORA كما هو، دون ضمان أن يكون متاحاً دائماً أو خالياً من الأخطاء.'],
+      ['محتوانا', 'الألعاب والرسومات والأيقونات والإطارات ملك لـ CORTEX. يمكنك مشاركة لقطات الشاشة، لكن لا يجوز نسخها لإعادة استعمالها في مكان آخر.'],
+      ['بدون ضمان', 'يُقدَّم CORTEX كما هو، دون ضمان أن يكون متاحاً دائماً أو خالياً من الأخطاء.'],
       ['التواصل', `لأي سؤال حول هذه الشروط: ${mail()}.`],
     ],
   }),
@@ -142,7 +142,7 @@ export function LegalPage({ kind, lang }: { kind: 'privacy' | 'terms'; lang: str
   const d = (kind === 'privacy' ? PRIVACY : TERMS)[L]()
   return (
     <article className="legal">
-      <div className="eyebrow">MINDORA · {UPDATED[L]} {LEGAL_UPDATED}</div>
+      <div className="eyebrow">CORTEX · {UPDATED[L]} {LEGAL_UPDATED}</div>
       <h1>{d.title}</h1>
       <p className="legal-intro">{d.intro}</p>
       {d.sections.map(([h, p]) => (

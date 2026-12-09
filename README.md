@@ -1,4 +1,4 @@
-# MINDORA — playable prototype
+# CORTEX — playable prototype
 
 A dark-premium brain-game platform prototype built with React, TypeScript and Vite.
 
@@ -33,7 +33,7 @@ Create a repository named `mindora`, then:
 ```bash
 git init
 git add .
-git commit -m "Initial MINDORA playable prototype"
+git commit -m "Initial CORTEX playable prototype"
 git branch -M main
 git remote add origin https://github.com/YOUR_USERNAME/mindora.git
 git push -u origin main
