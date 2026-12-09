@@ -34,11 +34,4 @@
 .sx-sub{display:flex;align-items:center;gap:10px;margin:22px 0 12px;font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#f5b94c}
 .sx-sub::before{content:'';width:18px;height:2px;border-radius:2px;background:#f5b94c;box-shadow:0 0 8px #f5b94c}
 .rtl .sx-title,.rtl .sx-sub{letter-spacing:0}
-/* Achievement frames: a glowing metal/neon ring with four small gems */
-.av-glow{border-radius:50%;box-shadow:0 0 14px var(--c0),0 0 30px color-mix(in srgb,var(--c2) 45%,transparent);pointer-events:none}
-.av-ach{border-radius:50%;pointer-events:none;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--t)),#000 calc(100% - var(--t) + 1px));mask:radial-gradient(farthest-side,transparent calc(100% - var(--t)),#000 calc(100% - var(--t) + 1px))}
-.av-gem{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);pointer-events:none;filter:drop-shadow(0 0 3px #fff)}
-.sx-item.locked .av{filter:grayscale(.85) brightness(.6)}
-.sx-item.locked button{font-size:9px;line-height:1.3;white-space:normal}
-.sx-ach-name{font-size:12px;color:#dce6fb}
 .sx-chip small{opacity:.7}

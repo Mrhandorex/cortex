@@ -4,14 +4,14 @@
 -- What it does:
 --  1. Score limits that fit the new, longer games (the old limits rejected high scores).
 --  2. A daily cap on submissions, and a count of the different days each player has played.
---  3. The free MINDORA avatar for everyone, and achievement frames checked on the server.
+--  3. Store prices checked on the server.
 --  4. Locks the tables: the browser can only read its own rows, never write them.
 --  5. Locks the "avatars" storage bucket: each player can only write their own small JPEG.
 
 -- 1+2. Profiles and scores -------------------------------------------------------------------
 alter table public.profiles add column if not exists days int not null default 0;
 alter table public.profiles add column if not exists last_day date;
-alter table public.profiles alter column avatar set default 'm-mindora';
+alter table public.profiles alter column avatar set default '';
 
 update public.profiles p set
   days     = coalesce((select count(distinct s.day) from public.scores s where s.user_id = p.id), 0),
@@ -51,41 +51,25 @@ begin
   return r;
 end $$;
 
--- 3. Store: prices and achievement rules live here, never in the browser ----------------------
+-- 3. Store: prices live here, never in the browser ----------------------------------------------
 create or replace function public.choose_item(p_kind text, p_value text) returns public.profiles
 language plpgsql security definer set search_path = public as $$
 declare
-  r public.profiles; price int; k text := p_kind || p_value; ok boolean;
+  r public.profiles; price int; k text := p_kind || p_value;
   signs text[] := array['aries','taurus','gemini','cancer','leo','virgo','libra','scorpio','sagittarius','capricorn','aquarius','pisces'];
   gods  text[] := array['anubis','horus','ra','thoth','bastet','sekhmet','set','wepwawet','bennu','khonsu','montu','wadjet'];
 begin
   if auth.uid() is null then raise exception 'not signed in'; end if;
   select * into r from public.profiles where id = auth.uid() for update;
 
-  if p_kind = 'avatar' and p_value = 'm-mindora' then price := 0;
-  elsif p_kind = 'avatar' and p_value = any (array['🦊','🐙','🚀','🧠','🐉','🦉']) then price := 50;
+  if p_kind = 'avatar' and p_value = any (array['🦊','🐙','🚀','🧠','🐉','🦉']) then price := 50;
   elsif p_kind = 'avatar' and left(p_value, 2) = 'z-' and substr(p_value, 3) = any (signs) then price := 60;
   elsif p_kind = 'avatar' and left(p_value, 2) = 'e-' and substr(p_value, 3) = any (gods) then price := 90;
   elsif p_kind = 'frame' and p_value = any (array['#35d6e8','#a78bfa','#f5b94c','#48d6a0']) then price := 80;
   elsif p_kind = 'frame' and left(p_value, 2) = 'f-' and substr(p_value, 3) = any (signs) then price := 120;
-  elsif p_kind = 'frame' and left(p_value, 2) = 'a-' then
-    price := 0;
-    ok := case p_value
-      when 'a-first'     then r.played >= 1
-      when 'a-regular'   then r.played >= 25
-      when 'a-veteran'   then r.played >= 100
-      when 'a-allround'  then (select bool_and(coalesce((r.best ->> g)::int, 0) > 0)
-                               from unnest(array['connect','odd-one-out','pattern-master','memory-flash','matchstick']) g)
-      when 'a-week'      then r.days >= 7
-      when 'a-brain'     then r.xp >= 5000
-      when 'a-collector' then coalesce(array_length(r.owned, 1), 0) >= 10
-      else null end;
-    if ok is null then raise exception 'unknown item'; end if;
-    if not ok then raise exception 'achievement locked'; end if;
   else raise exception 'unknown item'; end if;
 
-  -- Free items are never added to "owned", so they don't count for the Collector achievement.
-  if price > 0 and not (k = any (r.owned)) then
+  if not (k = any (r.owned)) then
     if r.coins < price then raise exception 'not enough coins'; end if;
     r.owned := array_append(r.owned, k);
     r.coins := r.coins - price;
@@ -100,12 +84,12 @@ begin
   return r;
 end $$;
 
--- New accounts start with the free MINDORA avatar.
+-- New accounts get a random player name.
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, username, avatar)
-  values (new.id, 'Player' || (floor(random() * 9000) + 1000)::int, 'm-mindora');
+  insert into public.profiles (id, username)
+  values (new.id, 'Player' || (floor(random() * 9000) + 1000)::int);
   return new;
 end $$;
 

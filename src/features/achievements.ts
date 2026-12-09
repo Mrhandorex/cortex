@@ -1,5 +1,4 @@
-// Achievement frames: free glowing rings that unlock with progress (they can't be bought).
-// The same rules are checked on the server in choose_item (supabase/harden.sql), so they can't be faked.
+// Achievements shown on the profile page (badges only).
 
 export type Stats = { played: number; xp: number; best: Record<string, number>; owned: string[]; days: number }
 type Text = Record<'EN' | 'FR' | 'ES' | 'AR', string>
