@@ -3,6 +3,7 @@ import { Brain, Trophy, Target, Store, UserRound, Sparkles, Play, ChevronRight, 
 import { GAMES, type Lang } from './games'
 import { useCloud } from './features/cloud'
 import { Avatar } from './features/Avatar'
+import { GameCover } from './features/GameCover'
 import { useSave, applyResult, EMPTY, GamesPage, CompetePage, StorePage, ProfilePage } from './features/Sections'
 
 type GameId = keyof typeof GAMES
@@ -119,7 +120,7 @@ function App() {
             <section className="section-heading"><div><div className="eyebrow">{t('featured')}</div><h2>{t('choose')}</h2></div><button className="text-button" onClick={() => setActiveTab('Games')}>View all <ChevronRight size={15}/></button></section>
             <section className="game-grid">
               <button className="game-card featured-game" onClick={() => setActiveGame('connect')}>
-                <div className="game-art connect-art"><div className="mini-grid">{Array.from({length: 9}, (_,i) => <span key={i} className={`mini-cell m${i}`}/>)}</div></div>
+                <div className="game-art connect-art"><div className="mini-grid">{Array.from({length: 9}, (_,i) => <span key={i} className={`mini-cell m${i}`}/>)}</div><GameCover id="connect" /></div>
                 <div className="game-info"><div><span className="game-tag">LOGIC</span><h3>Connect Logic</h3><p>Link matching colors</p></div><span className="arrow-circle"><ChevronRight size={17}/></span></div>
               </button>
               {([
@@ -128,7 +129,7 @@ function App() {
                 {id:'memory-flash', name:'Memory Flash', desc:'Remember the sequence', tag:'MEMORY', icon:'▦', color:'memory-art'},
                 {id:'matchstick', name:'Matchstick', desc:'Move. Think. Solve.', tag:'LOGIC', icon:'╱', color:'match-art'},
               ] as const).map(g => <button className="game-card" key={g.id} onClick={() => setActiveGame(g.id)}>
-                <div className={`game-art ${g.color}`}><span className="abstract-icon">{g.icon}</span></div>
+                <div className={`game-art ${g.color}`}><span className="abstract-icon">{g.icon}</span><GameCover id={g.id} /></div>
                 <div className="game-info"><div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{g.desc}</p></div><span className="arrow-circle"><ChevronRight size={17}/></span></div>
               </button>)}
             </section>

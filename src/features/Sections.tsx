@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Camera } from 'lucide-react'
 import { blobToDataUrl, squarePhoto } from './photo'
 import { Avatar, AVATARS, FRAMES } from './Avatar'
+import { GameCover } from './GameCover'
 import { AuthBox, type BoardRow, type Cloud } from './cloud'
 import './features.css'
 
@@ -66,7 +67,7 @@ export function GamesPage({ save, open, t, lang }: Ctx) {
           <div className="game-grid" style={{ marginTop: 12 }}>
             {META.filter(g => g.tag === tag).map(g => (
               <button key={g.id} className="game-card" onClick={() => open(g.id)}>
-                <div className={`game-art ${g.art}`}><span className="abstract-icon">{g.icon}</span></div>
+                <div className={`game-art ${g.art}`}><span className="abstract-icon">{g.icon}</span><GameCover id={g.id} /></div>
                 <div className="game-info">
                   <div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{`${x.best}: ${save.best[g.id] ?? 0}`}</p></div>
                   <span className="arrow-circle">›</span>
