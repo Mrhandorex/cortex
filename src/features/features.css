@@ -28,3 +28,9 @@
 .sx-photo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 20px;padding:14px;border:1px solid var(--line);border-radius:13px;background:#10182a;font-size:12px}
 .sx-photo p{margin:0;color:var(--muted);flex:1;min-width:180px}
 .sx-photo input{display:none}
+/* Store section titles: bold gradient headline + coloured sub-headings */
+.sx-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:3px;text-transform:uppercase;margin:34px 0 4px;background:linear-gradient(95deg,#35d6e8 0%,#a78bfa 55%,#f5b94c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(53,214,232,.25));display:inline-block}
+.sx-title::after{content:'';display:block;height:3px;width:64px;margin-top:8px;border-radius:3px;background:linear-gradient(90deg,#35d6e8,#a78bfa)}
+.sx-sub{display:flex;align-items:center;gap:10px;margin:22px 0 12px;font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#f5b94c}
+.sx-sub::before{content:'';width:18px;height:2px;border-radius:2px;background:#f5b94c;box-shadow:0 0 8px #f5b94c}
+.rtl .sx-title,.rtl .sx-sub{letter-spacing:0}
