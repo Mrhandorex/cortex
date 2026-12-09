@@ -52,7 +52,7 @@ function App() {
     <div className={`app-shell ${rtl ? 'rtl' : ''}`}>
       <aside className={`sidebar ${mobileMenu ? 'open' : ''}`}>
         <div className="brand">
-          <div className="brand-mark"><Brain size={24} strokeWidth={1.8}/><span /></div>
+          <img className="brand-logo" src={`${import.meta.env.BASE_URL ?? '/'}favicon.svg`} width={36} height={36} alt="" />
           <span className="brand-name">MINDORA</span>
           <button className="mobile-close icon-button" onClick={() => setMobileMenu(false)} aria-label="Close menu"><X size={18}/></button>
         </div>
