@@ -3,7 +3,7 @@ import { type GameProps, Shell, tr } from './shared'
 import { connected, doneCount, enter, filledCount, hint, initState, isDone, makeLevel, press, score, solved } from './connectLogic'
 
 const COLORS = ['#35d6e8', '#a78bfa', '#f5b94c', '#48d6a0', '#f472b6', '#60a5fa', '#fb923c', '#a3e635', '#e879f9']
-const KEY = 'mindora-connect-level'
+const KEY = 'cortex-connect-level'
 
 const readLevel = () => { try { return Math.max(1, parseInt(localStorage.getItem(KEY) || '1', 10) || 1) } catch { return 1 } }
 const saveLevel = (n: number) => { try { localStorage.setItem(KEY, String(n)) } catch { /* storage unavailable */ } }

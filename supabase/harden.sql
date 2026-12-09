@@ -1,4 +1,4 @@
--- MINDORA — server update + hardening. Run once in Supabase > SQL Editor > New query > Run.
+-- CORTEX — server update + hardening. Run once in Supabase > SQL Editor > New query > Run.
 -- Safe to run again. Replaces update_connect.sql and update_store_items.sql (no need to run those).
 --
 -- What it does:
@@ -114,11 +114,14 @@ update storage.buckets set file_size_limit = 524288, allowed_mime_types = array[
 drop policy if exists "mindora avatars: own file (insert)" on storage.objects;
 drop policy if exists "mindora avatars: own file (update)" on storage.objects;
 drop policy if exists "mindora avatars: own file (delete)" on storage.objects;
+drop policy if exists "cortex avatars: own file (insert)" on storage.objects;
+drop policy if exists "cortex avatars: own file (update)" on storage.objects;
+drop policy if exists "cortex avatars: own file (delete)" on storage.objects;
 -- "restrictive" = added on top of the existing rules: they can only make access narrower, never wider.
-create policy "mindora avatars: own file (insert)" on storage.objects as restrictive for insert to public
+create policy "cortex avatars: own file (insert)" on storage.objects as restrictive for insert to public
   with check (bucket_id <> 'avatars' or name = auth.uid()::text || '/avatar.jpg');
-create policy "mindora avatars: own file (update)" on storage.objects as restrictive for update to public
+create policy "cortex avatars: own file (update)" on storage.objects as restrictive for update to public
   using (bucket_id <> 'avatars' or name = auth.uid()::text || '/avatar.jpg')
   with check (bucket_id <> 'avatars' or name = auth.uid()::text || '/avatar.jpg');
-create policy "mindora avatars: own file (delete)" on storage.objects as restrictive for delete to public
+create policy "cortex avatars: own file (delete)" on storage.objects as restrictive for delete to public
   using (bucket_id <> 'avatars' or name = auth.uid()::text || '/avatar.jpg');

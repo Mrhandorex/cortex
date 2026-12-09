@@ -1,4 +1,4 @@
--- Run once in Supabase > SQL Editor (after harden.sql). Removes the free MINDORA avatar and the achievement frames.
+-- Run once in Supabase > SQL Editor (after harden.sql). Removes the free brain avatar and the achievement frames.
 -- Players who were using them go back to no avatar / no frame. Nothing else changes.
 
 alter table public.profiles alter column avatar set default '';

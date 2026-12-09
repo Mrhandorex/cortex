@@ -29,7 +29,7 @@ export const priceOf = (kind: 'avatar' | 'frame', id: string) =>
 // A private photo is stored as 'photo:<user id>:<version>' (signed in) or 'photo:local' (this browser only).
 export const isPhoto = (a?: string) => !!a && a.startsWith('photo:')
 const photoSrc = (a: string) => {
-  if (a === 'photo:local') { try { return localStorage.getItem('mindora-photo') || '' } catch { return '' } }
+  if (a === 'photo:local') { try { return localStorage.getItem('cortex-photo') || '' } catch { return '' } }
   const [, uid, v] = a.split(':')
   return supabaseUrl && uid ? `${supabaseUrl}/storage/v1/object/public/avatars/${uid}/avatar.jpg?v=${v}` : ''
 }

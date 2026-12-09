@@ -29,13 +29,13 @@ npm run preview
 ```
 
 ## GitHub
-Create a repository named `mindora`, then:
+Create a repository named `cortex`, then:
 ```bash
 git init
 git add .
 git commit -m "Initial CORTEX playable prototype"
 git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/mindora.git
+git remote add origin https://github.com/YOUR_USERNAME/cortex.git
 git push -u origin main
 ```
 

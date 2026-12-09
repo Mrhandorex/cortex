@@ -20,7 +20,7 @@ export type Ctx = {
   notify: (m: string) => void; open: (id: string) => void; cloud: Cloud
 }
 
-const KEY = 'mindora-save-v1'
+const KEY = 'cortex-save-v1'
 export const EMPTY: Save = { coins: 120, xp: 0, played: 0, best: {}, owned: [], avatar: '', frame: '', daily: { date: '', score: 0 }, days: 0, lastDay: '' }
 
 export function useSave(): [Save, Ctx['setSave']] {
@@ -171,7 +171,7 @@ export function ProfilePage({ save, setSave, t, lang, cloud, notify }: Ctx) {
         const err = await cloud.photo(jpeg)
         notify(err ?? x.photoOk)
       } else {
-        try { localStorage.setItem('mindora-photo', await blobToDataUrl(jpeg)) } catch { notify(x.photoBad); return }
+        try { localStorage.setItem('cortex-photo', await blobToDataUrl(jpeg)) } catch { notify(x.photoBad); return }
         setSave(s => ({ ...s, avatar: 'photo:local' }))
         notify(x.photoOk)
       }

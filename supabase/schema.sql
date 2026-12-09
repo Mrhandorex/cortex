@@ -1,4 +1,4 @@
--- MINDORA — Supabase schema. Run once: Dashboard > SQL Editor > New query > paste > Run.
+-- CORTEX — Supabase schema. Run once: Dashboard > SQL Editor > New query > paste > Run.
 -- New project: run this file first, then harden.sql (current prices, limits, achievements and locks).
 -- Rule: the browser may READ its own rows but can never WRITE coins or scores directly.
 -- Every write goes through the security-definer functions at the bottom.
