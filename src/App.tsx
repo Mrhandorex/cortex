@@ -1,27 +1,46 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Brain, Trophy, Target, Store, UserRound, Sparkles, Play, ChevronRight, Flame, Zap, Menu, X } from 'lucide-react'
 import { GAMES, type Lang } from './games'
 import { useCloud } from './features/cloud'
 import { Avatar } from './features/Avatar'
 import { GameCover } from './features/GameCover'
+import { LegalPage, LEGAL_LINKS, asLang } from './features/Legal'
 import { useSave, applyResult, EMPTY, GamesPage, CompetePage, StorePage, ProfilePage } from './features/Sections'
 
 type GameId = keyof typeof GAMES
+// Same limits as submit_score on the server (supabase/harden.sql): one round can never send more.
+const SCORE_CAP: Record<GameId, number> = { connect: 80, 'odd-one-out': 2000, 'pattern-master': 3000, 'memory-flash': 5000, matchstick: 3000 }
 const translations: Record<string, Record<string, string>> = {
-  EN: { play: 'Play now', daily: 'Daily challenge', games: 'Games', compete: 'Compete', store: 'Store', profile: 'Profile', connect: 'Connect Logic', subtitle: 'Connect matching colors. Fill the board with clear paths.', level: 'LEVEL 01', moves: 'MOVES', best: 'BEST TIME', hint: 'Hint', reset: 'Reset', completed: 'Puzzle solved!', completedSub: 'Beautiful thinking. Your mind is in motion.', next: 'Next level', choose: 'Choose a game', featured: 'FEATURED PUZZLE', welcome: 'Good afternoon, thinker.', streak: 'DAY STREAK', score: 'BRAIN SCORE', coins: 'MIND COINS', dailyTitle: 'A fresh challenge is waiting', dailySub: 'A new puzzle every day. Keep your streak alive.', how: 'HOW TO PLAY', howText: 'Tap a colored dot, then tap adjacent squares to draw a path to its matching dot. Paths cannot cross.', hintUsed: 'Hint used — follow the highlighted route.', resetDone: 'Board reset.', language: 'Language', menu: 'Menu', coming: 'Coming soon', locked: 'In development', progress: 'Your progress', shopText: 'Cosmetics and puzzle packs are coming in the next release.' },
-  FR: { play: 'Jouer', daily: 'Défi du jour', games: 'Jeux', compete: 'Compétition', store: 'Boutique', profile: 'Profil', connect: 'Connexion logique', subtitle: 'Reliez les couleurs identiques sans croiser les chemins.', level: 'NIVEAU 01', moves: 'COUPS', best: 'MEILLEUR TEMPS', hint: 'Indice', reset: 'Recommencer', completed: 'Énigme résolue !', completedSub: 'Bravo. Votre esprit est en mouvement.', next: 'Niveau suivant', choose: 'Choisir un jeu', featured: 'ÉNIGME À LA UNE', welcome: 'Bonjour, penseur.', streak: 'JOURS DE SUITE', score: 'SCORE CÉRÉBRAL', coins: 'MIND COINS', dailyTitle: 'Un nouveau défi vous attend', dailySub: 'Une nouvelle énigme chaque jour.', how: 'COMMENT JOUER', howText: 'Touchez un point coloré, puis les cases adjacentes pour rejoindre son point correspondant. Les chemins ne peuvent pas se croiser.', hintUsed: 'Indice utilisé.', resetDone: 'Plateau réinitialisé.', language: 'Langue', menu: 'Menu', coming: 'Bientôt disponible', locked: 'En développement', progress: 'Votre progression', shopText: 'Les éléments cosmétiques et packs arrivent bientôt.' },
-  ES: { play: 'Jugar', daily: 'Desafío diario', games: 'Juegos', compete: 'Competir', store: 'Tienda', profile: 'Perfil', connect: 'Conexión lógica', subtitle: 'Conecta los mismos colores sin cruzar los caminos.', level: 'NIVEL 01', moves: 'MOVIMIENTOS', best: 'MEJOR TIEMPO', hint: 'Pista', reset: 'Reiniciar', completed: '¡Puzzle resuelto!', completedSub: 'Excelente. Tu mente está en movimiento.', next: 'Siguiente nivel', choose: 'Elegir juego', featured: 'PUZZLE DESTACADO', welcome: 'Buenas tardes, pensador.', streak: 'DÍAS SEGUIDOS', score: 'PUNTUACIÓN MENTAL', coins: 'MIND COINS', dailyTitle: 'Te espera un nuevo desafío', dailySub: 'Un nuevo puzzle cada día.', how: 'CÓMO JUGAR', howText: 'Toca un punto de color y luego las casillas adyacentes para llegar al punto correspondiente. Los caminos no pueden cruzarse.', hintUsed: 'Pista utilizada.', resetDone: 'Tablero reiniciado.', language: 'Idioma', menu: 'Menú', coming: 'Próximamente', locked: 'En desarrollo', progress: 'Tu progreso', shopText: 'Los elementos cosméticos y paquetes llegarán pronto.' },
-  AR: { play: 'العب الآن', daily: 'تحدي اليوم', games: 'الألعاب', compete: 'المنافسة', store: 'المتجر', profile: 'الملف الشخصي', connect: 'الربط المنطقي', subtitle: 'اربط الألوان المتطابقة دون تقاطع المسارات.', level: 'المستوى 01', moves: 'الحركات', best: 'أفضل وقت', hint: 'تلميح', reset: 'إعادة', completed: 'تم حل اللغز!', completedSub: 'أحسنت. عقلك في حركة مستمرة.', next: 'المستوى التالي', choose: 'اختر لعبة', featured: 'لغز مميز', welcome: 'مرحباً أيها المفكر.', streak: 'أيام متتالية', score: 'نقاط الذكاء', coins: 'عملات مايند', dailyTitle: 'تحدٍ جديد بانتظارك', dailySub: 'لغز جديد كل يوم. حافظ على استمراريتك.', how: 'طريقة اللعب', howText: 'اضغط على نقطة ملونة، ثم على المربعات المتجاورة لرسم مسار نحو النقطة المطابقة. لا يمكن للمسارات أن تتقاطع.', hintUsed: 'تم استخدام التلميح.', resetDone: 'تمت إعادة اللوحة.', language: 'اللغة', menu: 'القائمة', coming: 'قريباً', locked: 'قيد التطوير', progress: 'تقدمك', shopText: 'ستتوفر العناصر التجميلية وحزم الألغاز في التحديث القادم.' }
+  EN: { play: 'Play now', daily: 'Daily challenge', games: 'Games', compete: 'Compete', store: 'Store', profile: 'Profile', connect: 'Connect Logic', subtitle: 'Connect matching colors. Fill the board with clear paths.', level: 'LEVEL 01', moves: 'MOVES', best: 'BEST TIME', hint: 'Hint', reset: 'Reset', completed: 'Puzzle solved!', completedSub: 'Beautiful thinking. Your mind is in motion.', next: 'Next level', choose: 'Choose a game', featured: 'FEATURED PUZZLE', welcome: 'Good afternoon, thinker.', streak: 'DAY STREAK', score: 'BRAIN SCORE', coins: 'MIND COINS', dailyTitle: 'A fresh challenge is waiting', dailySub: 'A new puzzle every day. Keep your streak alive.', how: 'HOW TO PLAY', howText: 'Tap a colored dot, then tap adjacent squares to draw a path to its matching dot. Paths cannot cross.', hintUsed: 'Hint used — follow the highlighted route.', resetDone: 'Board reset.', language: 'Language', menu: 'Menu', install: 'Install the app', coming: 'Coming soon', locked: 'In development', progress: 'Your progress', shopText: 'Cosmetics and puzzle packs are coming in the next release.' },
+  FR: { play: 'Jouer', daily: 'Défi du jour', games: 'Jeux', compete: 'Compétition', store: 'Boutique', profile: 'Profil', connect: 'Connexion logique', subtitle: 'Reliez les couleurs identiques sans croiser les chemins.', level: 'NIVEAU 01', moves: 'COUPS', best: 'MEILLEUR TEMPS', hint: 'Indice', reset: 'Recommencer', completed: 'Énigme résolue !', completedSub: 'Bravo. Votre esprit est en mouvement.', next: 'Niveau suivant', choose: 'Choisir un jeu', featured: 'ÉNIGME À LA UNE', welcome: 'Bonjour, penseur.', streak: 'JOURS DE SUITE', score: 'SCORE CÉRÉBRAL', coins: 'MIND COINS', dailyTitle: 'Un nouveau défi vous attend', dailySub: 'Une nouvelle énigme chaque jour.', how: 'COMMENT JOUER', howText: 'Touchez un point coloré, puis les cases adjacentes pour rejoindre son point correspondant. Les chemins ne peuvent pas se croiser.', hintUsed: 'Indice utilisé.', resetDone: 'Plateau réinitialisé.', language: 'Langue', menu: 'Menu', install: 'Installer l’application', coming: 'Bientôt disponible', locked: 'En développement', progress: 'Votre progression', shopText: 'Les éléments cosmétiques et packs arrivent bientôt.' },
+  ES: { play: 'Jugar', daily: 'Desafío diario', games: 'Juegos', compete: 'Competir', store: 'Tienda', profile: 'Perfil', connect: 'Conexión lógica', subtitle: 'Conecta los mismos colores sin cruzar los caminos.', level: 'NIVEL 01', moves: 'MOVIMIENTOS', best: 'MEJOR TIEMPO', hint: 'Pista', reset: 'Reiniciar', completed: '¡Puzzle resuelto!', completedSub: 'Excelente. Tu mente está en movimiento.', next: 'Siguiente nivel', choose: 'Elegir juego', featured: 'PUZZLE DESTACADO', welcome: 'Buenas tardes, pensador.', streak: 'DÍAS SEGUIDOS', score: 'PUNTUACIÓN MENTAL', coins: 'MIND COINS', dailyTitle: 'Te espera un nuevo desafío', dailySub: 'Un nuevo puzzle cada día.', how: 'CÓMO JUGAR', howText: 'Toca un punto de color y luego las casillas adyacentes para llegar al punto correspondiente. Los caminos no pueden cruzarse.', hintUsed: 'Pista utilizada.', resetDone: 'Tablero reiniciado.', language: 'Idioma', menu: 'Menú', install: 'Instalar la app', coming: 'Próximamente', locked: 'En desarrollo', progress: 'Tu progreso', shopText: 'Los elementos cosméticos y paquetes llegarán pronto.' },
+  AR: { play: 'العب الآن', daily: 'تحدي اليوم', games: 'الألعاب', compete: 'المنافسة', store: 'المتجر', profile: 'الملف الشخصي', connect: 'الربط المنطقي', subtitle: 'اربط الألوان المتطابقة دون تقاطع المسارات.', level: 'المستوى 01', moves: 'الحركات', best: 'أفضل وقت', hint: 'تلميح', reset: 'إعادة', completed: 'تم حل اللغز!', completedSub: 'أحسنت. عقلك في حركة مستمرة.', next: 'المستوى التالي', choose: 'اختر لعبة', featured: 'لغز مميز', welcome: 'مرحباً أيها المفكر.', streak: 'أيام متتالية', score: 'نقاط الذكاء', coins: 'عملات مايند', dailyTitle: 'تحدٍ جديد بانتظارك', dailySub: 'لغز جديد كل يوم. حافظ على استمراريتك.', how: 'طريقة اللعب', howText: 'اضغط على نقطة ملونة، ثم على المربعات المتجاورة لرسم مسار نحو النقطة المطابقة. لا يمكن للمسارات أن تتقاطع.', hintUsed: 'تم استخدام التلميح.', resetDone: 'تمت إعادة اللوحة.', language: 'اللغة', menu: 'القائمة', install: 'ثبّت التطبيق', coming: 'قريباً', locked: 'قيد التطوير', progress: 'تقدمك', shopText: 'ستتوفر العناصر التجميلية وحزم الألغاز في التحديث القادم.' }
 }
 
 function App() {
   const [lang, setLang] = useState('EN')
-  const [activeTab, setActiveTab] = useState('Home')
+  // Direct links: /#privacy and /#terms open the legal pages.
+  const tabFromHash = () => (location.hash === '#privacy' ? 'Privacy' : location.hash === '#terms' ? 'Terms' : 'Home')
+  const [activeTab, setActiveTab] = useState(tabFromHash)
+  useEffect(() => {
+    const on = () => { const t = tabFromHash(); if (t !== 'Home') { setActiveTab(t); setActiveGame(null); window.scrollTo(0, 0) } }
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
   const [mobileMenu, setMobileMenu] = useState(false)
   const [save, setSave] = useSave()
-  const cloud = useCloud(r => setSave(s => r ? { ...s, coins: r.coins, xp: r.xp, played: r.played, best: r.best, owned: r.owned, avatar: r.avatar, frame: r.frame } : EMPTY))
+  const cloud = useCloud(r => setSave(s => r ? { ...s, coins: r.coins, xp: r.xp, played: r.played, best: r.best, owned: r.owned, avatar: r.avatar, frame: r.frame, days: r.days ?? s.days } : EMPTY))
   const coins = save.coins
   const [toast, setToast] = useState('')
+  // "Install the app" button: shown when the browser offers to install MINDORA (Chrome, Edge, Android).
+  const [installEvt, setInstallEvt] = useState<(Event & { prompt: () => Promise<void> }) | null>(null)
+  useEffect(() => {
+    const on = (e: Event) => { e.preventDefault(); setInstallEvt(e as Event & { prompt: () => Promise<void> }) }
+    const done = () => setInstallEvt(null)
+    window.addEventListener('beforeinstallprompt', on)
+    window.addEventListener('appinstalled', done)
+    return () => { window.removeEventListener('beforeinstallprompt', on); window.removeEventListener('appinstalled', done) }
+  }, [])
   const [activeGame, setActiveGame] = useState<GameId | null>(null)
   const t = (id: string) => translations[lang][id] || id
   const rtl = lang === 'AR'
@@ -60,7 +79,7 @@ function App() {
         <nav>
           {navItems.map(item => {
             const Icon = item.icon
-            return <button key={item.id} className={`nav-item ${activeTab === item.id ? 'active' : ''}`} onClick={() => { setActiveTab(item.id); setActiveGame(null); setMobileMenu(false) }}>
+            return <button key={item.id} className={`nav-item ${activeTab === item.id ? 'active' : ''}`} onClick={() => { setActiveTab(item.id); setActiveGame(null); setMobileMenu(false); if (location.hash) history.replaceState(null, '', location.pathname) }}>
               <Icon size={18}/><span>{item.id === 'Home' ? 'Home' : item.label}</span>{item.id === 'Compete' && <span className="nav-live">LIVE</span>}
             </button>
           })}
@@ -70,6 +89,8 @@ function App() {
             <div className="streak-icon"><Flame size={18}/></div>
             <div><strong>3 day streak</strong><small>Keep your mind active</small></div>
           </div>
+          {installEvt && <button className="install-button" onClick={() => { installEvt.prompt().finally(() => setInstallEvt(null)) }}>⬇ {t('install')}</button>}
+          <div className="sidebar-legal" onClick={() => setMobileMenu(false)}><a href="#privacy">{LEGAL_LINKS[asLang(lang)].privacy}</a><span>·</span><a href="#terms">{LEGAL_LINKS[asLang(lang)].terms}</a></div>
           <div className="sidebar-footer"><span className="status-dot"/> MINDORA v0.1.0 <span>•</span> Preview</div>
         </div>
       </aside>
@@ -95,7 +116,7 @@ function App() {
               lang={lang.toLowerCase() as Lang}
               onExit={() => setActiveGame(null)}
               onComplete={({ score, coins: earned }) => {
-                if (cloud.email) cloud.submit(activeGame as GameId, score).then(err => { if (err) notify(err); else if (earned > 0) notify(`+${earned} MIND`) })
+                if (cloud.email) cloud.submit(activeGame as GameId, Math.min(score, SCORE_CAP[activeGame as GameId])).then(err => { if (err) notify(err); else if (earned > 0) notify(`+${earned} MIND`) })
                 else { setSave(s => applyResult(s, activeGame as GameId, score, earned)); if (earned > 0) notify(`+${earned} MIND`) }
               }}
             />
@@ -134,13 +155,15 @@ function App() {
               </button>)}
             </section>
 
-            <footer className="page-footer"><span>© 2026 MINDORA</span><span>THINK. SOLVE. COMPETE.</span><span>BUILT FOR CURIOUS MINDS</span></footer>
+            <footer className="page-footer"><span>© 2026 MINDORA · <a href="#privacy">{LEGAL_LINKS[asLang(lang)].privacy}</a> · <a href="#terms">{LEGAL_LINKS[asLang(lang)].terms}</a></span><span>THINK. SOLVE. COMPETE.</span><span>BUILT FOR CURIOUS MINDS</span></footer>
           </>}
 
           {activeTab === 'Games' && <GamesPage {...ctx} />}
           {activeTab === 'Compete' && <CompetePage {...ctx} />}
           {activeTab === 'Store' && <StorePage {...ctx} />}
           {activeTab === 'Profile' && <ProfilePage {...ctx} />}
+          {activeTab === 'Privacy' && <LegalPage kind="privacy" lang={lang} />}
+          {activeTab === 'Terms' && <LegalPage kind="terms" lang={lang} />}
         </div>
       </main>
       {toast && <div className="toast"><Sparkles size={15}/>{toast}</div>}
