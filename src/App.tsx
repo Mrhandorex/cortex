@@ -37,7 +37,7 @@ function App() {
   }, [])
   const [mobileMenu, setMobileMenu] = useState(false)
   const [save, setSave] = useSave()
-  const cloud = useCloud(r => setSave(s => r ? { ...s, coins: r.coins, xp: r.xp, played: r.played, best: r.best, owned: r.owned, avatar: r.avatar, frame: r.frame, days: r.days ?? s.days, streak: r.streak ?? s.streak, bestStreak: r.best_streak ?? s.bestStreak, lastDay: r.last_day ?? s.lastDay } : EMPTY))
+  const cloud = useCloud(r => setSave(s => r ? { ...s, coins: r.coins, xp: r.xp, played: r.played, best: r.best, owned: r.owned, avatar: r.avatar, frame: r.frame, days: r.days ?? s.days, streak: r.streak ?? s.streak, bestStreak: r.best_streak ?? s.bestStreak, lastDay: r.last_day ?? s.lastDay, progress: r.progress ?? s.progress } : EMPTY))
   const coins = save.coins
   const [toast, setToast] = useState('')
   const [activeGame, setActiveGame] = useState<GameId | null>(null)
@@ -142,6 +142,12 @@ function App() {
             <ActiveGame
               lang={lang.toLowerCase() as Lang}
               onExit={() => setActiveGame(null)}
+              progress={save.progress?.[activeGame as string] ?? 0}
+              onProgress={n => {
+                const id = activeGame as string
+                setSave(s => ({ ...s, progress: { ...s.progress, [id]: Math.max(s.progress?.[id] ?? 0, n) } }))
+                if (cloud.email) cloud.saveProgress(id, n)
+              }}
               onComplete={({ score, coins: earned }) => {
                 // Streak bonus is added on the first finished game of a new day (same rule on the server).
                 setActivity(recordActivity(score))
@@ -181,7 +187,7 @@ function App() {
                 {id:'memory-flash', name:'Memory Flash', desc:'Remember the sequence', tag:'MEMORY', icon:'▦', color:'memory-art'},
                 {id:'matchstick', name:'Matchstick', desc:'Move. Think. Solve.', tag:'LOGIC', icon:'╱', color:'match-art'},
                 {id:'water-pour', name:'Water Pour', desc:'Sort the colours', tag:'LOGIC', icon:'◍', color:'water-art'},
-                {id:'riddle-lab', name:'Riddle Lab', desc:'10 riddles, 4 choices', tag:'LOGIC', icon:'?', color:'riddle-art'},
+                {id:'riddle-lab', name:'Riddle Lab', desc:'30 levels of riddles', tag:'LOGIC', icon:'?', color:'riddle-art'},
               ] as const).map(g => <button className="game-card" key={g.id} onClick={() => setActiveGame(g.id)}>
                 <div className={`game-art ${g.color}`}><span className="abstract-icon">{g.icon}</span><GameCover id={g.id} /></div>
                 <div className="game-info"><div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{g.desc}</p></div><span className="arrow-circle"><ChevronRight size={17}/></span></div>

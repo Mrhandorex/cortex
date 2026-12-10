@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 
-export type Row = { username?: string; coins: number; xp: number; played: number; best: Record<string, number>; owned: string[]; avatar: string; frame: string; days?: number; streak?: number; best_streak?: number; last_day?: string | null }
+export type Row = { username?: string; coins: number; xp: number; played: number; best: Record<string, number>; owned: string[]; avatar: string; frame: string; days?: number; streak?: number; best_streak?: number; last_day?: string | null; progress?: Record<string, number> }
 export type DayStats = Record<string, { games: number; xp: number }>
 export type Ranks = { today: Record<string, { rank: number; players: number }>; best: { rank: number; game: string; day: string; players: number } | null }
 export type Invites = { count: number; coins: number }
@@ -33,6 +33,7 @@ export type Cloud = {
   claimReferral: (code: string) => Promise<string | null> // new account used a friend's link: 1 Gold coin each
   signOut: () => Promise<void>
   submit: (game: string, score: number) => Promise<string | null>
+  saveProgress: (game: string, cleared: number) => Promise<string | null> // levels cleared in a game with levels
   choose: (kind: 'avatar' | 'frame', v: string) => Promise<string | null>
   photo: (jpeg: Blob) => Promise<string | null>
   board: (game: string) => Promise<BoardRow[]>
@@ -153,6 +154,7 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
     },
     claimReferral: code => rpc('claim_referral', { p_code: code }),
     submit: (game, score) => rpc('submit_score', { p_game: game, p_score: score }),
+    saveProgress: (game, cleared) => rpc('save_progress', { p_key: game, p_val: cleared }),
     choose: (kind, v) => rpc('choose_item', { p_kind: kind, p_value: v }),
     photo: async jpeg => {
       const { error } = await supabase!.storage.from('avatars').upload(`${uid}/avatar.jpg`, jpeg, { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' })

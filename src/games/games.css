@@ -146,3 +146,23 @@
 .rl-opts button.good{background:rgba(74,222,128,.28);border-color:#4ade80}
 .rl-opts button.bad{background:rgba(251,113,133,.32);border-color:#fb7185}
 .rl-opts button.dim{opacity:.45}
+
+/* Riddle Lab: level map */
+.rl-top{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 10px;font-size:13px;color:#9fb2d4}
+.rl-prog{width:min(320px,80%);height:8px;border-radius:99px;background:rgba(160,190,240,.18);overflow:hidden}
+.rl-prog i{display:block;height:100%;background:linear-gradient(90deg,#35d6e8,#a78bfa);border-radius:99px;transition:width .4s}
+.rl-all{text-align:center;font-weight:700;color:#4ade80;margin:8px 0 12px}
+.rl-map{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:420px;margin:10px auto 6px}
+.rl-lv{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;aspect-ratio:1/1;border-radius:14px;border:1px solid rgba(120,160,230,.25);background:rgba(20,34,64,.7);color:#e8f0ff;font:inherit;cursor:pointer;padding:0}
+.rl-lv b{font-size:1.05rem}
+.rl-lv span{font-size:.7rem;line-height:1}
+.rl-lv.ok{background:rgba(74,222,128,.16);border-color:rgba(74,222,128,.55)}
+.rl-lv.ok span{color:#4ade80}
+.rl-lv.cur{background:rgba(53,214,232,.18);border-color:#35d6e8;box-shadow:0 0 14px rgba(53,214,232,.45);animation:rlpulse 1.8s ease-in-out infinite}
+.rl-lv.lock{opacity:.55}
+.rl-lv.lock b{opacity:.7}
+.reduce-motion .rl-lv.cur{animation:none}
+@keyframes rlpulse{50%{box-shadow:0 0 22px rgba(53,214,232,.75)}}
+.rl-note{min-height:22px;text-align:center;font-size:13px;color:#fbbf24;margin-top:6px}
+.rl-unl{color:#4ade80;font-weight:700;margin:4px 0}
+.rl-sub{max-width:320px;margin:0 auto;color:#9fb2d4;line-height:1.5}

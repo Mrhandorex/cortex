@@ -16,6 +16,7 @@ export type Save = {
   days: number; lastDay: string // number of different days with at least one finished game
   streak: number; bestStreak: number // consecutive days with at least one finished game
   favs: string[]; time: Record<string, number> // favourite games, seconds spent in each game (this device)
+  progress?: Record<string, number> // levels cleared in games that have levels (also kept on the account)
 }
 export type Ctx = {
   save: Save; setSave: (f: (s: Save) => Save) => void
@@ -41,7 +42,7 @@ export const META = [
   { id: 'memory-flash', name: 'Memory Flash', desc: 'Remember the sequence', tag: 'MEMORY', icon: '▦', art: 'memory-art' },
   { id: 'matchstick', name: 'Matchstick', desc: 'Move. Think. Solve.', tag: 'LOGIC', icon: '╱', art: 'match-art' },
   { id: 'water-pour', name: 'Water Pour', desc: 'Sort the colours', tag: 'LOGIC', icon: '◍', art: 'water-art' },
-  { id: 'riddle-lab', name: 'Riddle Lab', desc: '10 riddles, 4 choices', tag: 'LOGIC', icon: '?', art: 'riddle-art' },
+  { id: 'riddle-lab', name: 'Riddle Lab', desc: '30 levels of riddles', tag: 'LOGIC', icon: '?', art: 'riddle-art' },
 ]
 const DAILY = META.slice(1)
 export const dayKey = () => new Date().toISOString().slice(0, 10)
