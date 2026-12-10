@@ -11,15 +11,16 @@ export type Save = {
   avatar: string; frame: string; daily: { date: string; score: number }
   days: number; lastDay: string // number of different days with at least one finished game
   streak: number; bestStreak: number // consecutive days with at least one finished game
+  favs: string[]; time: Record<string, number> // favourite games, seconds spent in each game (this device)
 }
 export type Ctx = {
   save: Save; setSave: (f: (s: Save) => Save) => void
   t: (k: string) => string; lang: string
-  notify: (m: string) => void; open: (id: string) => void; cloud: Cloud
+  notify: (m: string) => void; open: (id: string) => void; go: (tab: string) => void; cloud: Cloud
 }
 
 const KEY = 'cortex-save-v1'
-export const EMPTY: Save = { coins: 120, xp: 0, played: 0, best: {}, owned: [], avatar: '', frame: '', daily: { date: '', score: 0 }, days: 0, lastDay: '', streak: 0, bestStreak: 0 }
+export const EMPTY: Save = { coins: 120, xp: 0, played: 0, best: {}, owned: [], avatar: '', frame: '', daily: { date: '', score: 0 }, days: 0, lastDay: '', streak: 0, bestStreak: 0, favs: [], time: {} }
 
 export function useSave(): [Save, Ctx['setSave']] {
   const [s, set] = useState<Save>(() => {
@@ -63,7 +64,7 @@ const X: Record<string, Record<string, string>> = {
   AR: { photo: 'ارفع صورتي', photoOk: 'تم تحديث صورة الملف الشخصي', photoBad: 'تعذّر استعمال هذه الصورة. جرّب JPG أو PNG أقل من 12 ميغابايت.', buy: 'اشترِ', equip: 'استخدم', on: 'مُفعّل', played: 'الألعاب الملعوبة', daily: 'تحدي اليوم', you: 'أنت', play: 'العب', demo: 'ترتيب تجريبي. سيظهر الترتيب العالمي الحقيقي عند تفعيل الحسابات عبر الإنترنت.', poor: 'عملات مايند غير كافية', best: 'الأفضل', allAvatars: 'الصور الرمزية', avatars: 'الأبراج', gods: 'آلهة مصر', frames: 'الإطارات', zodiacFrames: 'إطارات الأبراج' },
 }
 
-function Head({ eyebrow, title }: { eyebrow?: string; title: string }) {
+export function Head({ eyebrow, title }: { eyebrow?: string; title: string }) {
   return <section className="section-heading"><div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h2>{title}</h2></div></section>
 }
 

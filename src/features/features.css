@@ -71,3 +71,50 @@
 .auth-card p.auth-legal a{color:#8fd8e6}
 .auth-x{position:absolute;top:10px;inset-inline-end:10px;width:30px;height:30px;border-radius:8px;border:0;background:transparent;color:#8a99b5;font-size:14px;cursor:pointer}
 .auth-x:hover{background:rgba(255,255,255,.06);color:#fff}
+
+/* Settings page */
+.st-tabs{display:flex;gap:8px;overflow-x:auto;margin:4px 0 20px;padding-bottom:4px;scrollbar-width:none}
+.st-tabs::-webkit-scrollbar{display:none}
+.st-tab{flex:none;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:#9fb0cc;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.st-tab.on{background:rgba(53,214,232,.12);border-color:rgba(53,214,232,.5);color:#eef3ff}
+.st-card{border:1px solid var(--line);border-radius:14px;background:#10182a;padding:18px;margin-bottom:14px;display:grid;gap:12px;justify-items:start}
+.st-card.st-line{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.st-card.st-coins{display:flex;align-items:center;gap:16px}
+.st-card.danger{border-color:rgba(248,113,113,.35)}
+.st-card h3{margin:0;font-family:'Space Grotesk',sans-serif;font-size:16px;display:flex;align-items:baseline;gap:8px}
+.st-card h3 small{color:var(--muted);font-size:11px;font-weight:500}
+.st-note{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.st-grid label,.st-confirm label{display:grid;gap:6px}
+.st-grid .wide{grid-column:1/-1}
+.st-grid label span,.st-confirm label span{font-size:11px;color:#9fb0cc;font-weight:600}
+.st-card input,.st-card select{padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0b1224;color:#eef3ff;font:inherit;font-size:14px;width:100%;min-width:0}
+.st-card input:focus,.st-card select:focus{outline:2px solid rgba(53,214,232,.5);outline-offset:1px}
+.st-card input[readonly]{opacity:.7}
+.st-card button:disabled{opacity:.5;cursor:not-allowed}
+.danger-button{padding:11px 18px;border-radius:10px;border:1px solid rgba(248,113,113,.5);background:rgba(220,38,38,.16);color:#fecaca;font-weight:700;font-size:12px;cursor:pointer}
+.danger-button:hover:not(:disabled){background:rgba(220,38,38,.3)}
+.st-confirm{display:grid;gap:12px;width:100%}
+.st-btns{display:flex;gap:10px;flex-wrap:wrap}
+.st-ok{margin:0;color:#b4f4d8;font-size:13px}
+.st-empty{color:var(--muted);padding:26px;border:1px dashed var(--line);border-radius:14px;text-align:center}
+.st-row{display:flex;align-items:center;gap:12px;width:100%;padding:9px 0;border-top:1px solid rgba(155,180,220,.1)}
+.st-orb{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:#131e3a;border:1px solid var(--line);flex:none}
+.st-grow{flex:1;min-width:0;display:grid;gap:5px}
+.st-grow strong{font-size:13px}
+.st-grow small{color:var(--muted);font-size:11px}
+.st-bar{height:6px;border-radius:6px;background:rgba(155,180,220,.12);overflow:hidden}
+.st-bar span{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#35cfe0,#a78bfa)}
+.st-val{min-width:64px;text-align:end;font-family:'Space Grotesk',sans-serif;font-size:14px;white-space:nowrap}
+.st-total{margin:0;color:var(--muted);font-size:12px}
+.st-star{background:none;border:0;font-size:24px;color:#6f7fa0;cursor:pointer;padding:4px 8px;line-height:1}
+.st-star.on{color:#f5b94c}
+.st-coin{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:28px;color:#f5b94c;background:rgba(245,185,76,.1);border:1px solid rgba(245,185,76,.4);flex:none}
+.st-big{margin:0;font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700}
+.st-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;width:100%}
+.st-item{display:grid;justify-items:center;gap:6px;padding:12px 6px;border-radius:12px;border:1px solid var(--line);background:#0b1224}
+.st-item.on{border-color:rgba(53,214,232,.5);background:rgba(53,214,232,.07)}
+.st-item small{font-size:10px;color:#8fd8e6}
+@media(max-width:640px){.st-grid{grid-template-columns:1fr}.st-card{padding:15px}}
+/* the flame glow of a framed avatar at the right edge of the top bar must not make the page scroll sideways */
+.main-area{overflow-x:clip}

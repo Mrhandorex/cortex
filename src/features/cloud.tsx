@@ -7,7 +7,15 @@ export type BoardRow = { username: string; score: number; is_me: boolean }
 export type Cloud = {
   enabled: boolean
   email: string | null
+  verified: boolean // the e-mail address was confirmed (by opening a link sent to it)
+  lastSignIn: string | null // ISO date of the last sign-in on this account
+  meta: Record<string, string> // optional account details (name, phone, birth, region)
   signIn: (email: string) => Promise<string | null>
+  signInPassword: (email: string, password: string) => Promise<string | null>
+  setPassword: (password: string) => Promise<string | null>
+  updateMeta: (m: Record<string, string>) => Promise<string | null>
+  signOutOthers: () => Promise<string | null>
+  deleteAccount: () => Promise<string | null>
   signOut: () => Promise<void>
   submit: (game: string, score: number) => Promise<string | null>
   choose: (kind: 'avatar' | 'frame', v: string) => Promise<string | null>
@@ -42,9 +50,38 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
   return {
     enabled: !!supabase,
     email: session?.user.email ?? null,
+    verified: !!session?.user.email_confirmed_at,
+    lastSignIn: session?.user.last_sign_in_at ?? null,
+    meta: Object.fromEntries(Object.entries(session?.user.user_metadata ?? {}).filter(([, v]) => typeof v === 'string')) as Record<string, string>,
     signIn: async email => {
       const { error } = await supabase!.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } })
       return error?.message ?? null
+    },
+    signInPassword: async (email, password) => {
+      const { error } = await supabase!.auth.signInWithPassword({ email, password })
+      return error?.message ?? null
+    },
+    setPassword: async password => {
+      const { error } = await supabase!.auth.updateUser({ password })
+      return error?.message ?? null
+    },
+    updateMeta: async m => {
+      const { error } = await supabase!.auth.updateUser({ data: m })
+      return error?.message ?? null
+    },
+    // "Sign out everywhere else": every other device loses its session, this one stays signed in.
+    signOutOthers: async () => {
+      const { error } = await supabase!.auth.signOut({ scope: 'others' })
+      return error?.message ?? null
+    },
+    // Removes the photo, then the account itself (profile and scores go with it, see supabase/delete_account.sql).
+    deleteAccount: async () => {
+      if (uid) await supabase!.storage.from('avatars').remove([`${uid}/avatar.jpg`]).catch(() => null)
+      const { error } = await supabase!.rpc('delete_my_account')
+      if (error) return error.message as string
+      await supabase!.auth.signOut().catch(() => null)
+      apply(null)
+      return null
     },
     signOut: async () => { await supabase!.auth.signOut(); apply(null) },
     submit: (game, score) => rpc('submit_score', { p_game: game, p_score: score }),
