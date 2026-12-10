@@ -207,6 +207,4 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .auth-or::before,.auth-or::after{content:'';flex:1;height:1px;background:rgba(155,180,220,.18)}
 .st-pref .st-select{width:auto;min-width:150px;flex:none}
 /* fallback backgrounds for the new game cards */
-.speed-art{background:linear-gradient(135deg,#16303d,#1f2447)}
-.math-art{background:linear-gradient(135deg,#2a2745,#14303f)}
 .water-art{background:linear-gradient(135deg,#142b45,#2a2347)}

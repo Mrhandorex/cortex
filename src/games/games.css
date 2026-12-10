@@ -121,24 +121,9 @@
 @keyframes mx-float{50%{transform:translate(0,-8px)}}
 .mx-hit{fill:transparent;cursor:pointer}
 
-/* Number Hunt */
-.nh-next{min-height:40px;text-align:center;font-size:1rem;opacity:.9;margin-bottom:8px}
-.nh-next b{font-size:1.8rem;color:#35d6e8;text-shadow:0 0 14px rgba(53,214,232,.7)}
-.nh-grid{display:grid;gap:clamp(6px,1.8vw,10px);direction:ltr;max-width:420px;margin:0 auto}
-.nh-cell{aspect-ratio:1;border-radius:14px;border:1px solid rgba(120,190,240,.35);background:linear-gradient(145deg,rgba(90,150,230,.22),rgba(140,110,240,.12));box-shadow:inset 0 0 14px rgba(120,190,255,.1);font-weight:800;font-size:clamp(1.1rem,6vw,1.9rem);padding:0;color:#e8f4ff;transition:opacity .15s,transform .08s}
-.nh-cell:hover:not(:disabled){border-color:rgba(53,214,232,.7);box-shadow:0 0 16px rgba(53,214,232,.25)}
-.nh-cell:active:not(:disabled){transform:scale(.94)}
-.nh-cell.done{opacity:.12;pointer-events:none}
-.nh-cell.bad{background:linear-gradient(145deg,#fecdd3,#fb7185);color:#450a0a;border-color:#fda4af}
-
-/* Mental Math Rush */
-.mm-meta{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.5px;color:#8fa2c4;margin-bottom:6px}
-.mm-q{direction:ltr;text-align:center;font-size:clamp(2rem,9vw,3rem);font-weight:800;margin:20px 0 24px;text-shadow:0 0 18px rgba(53,214,232,.45)}
-.mm-opts{direction:ltr}
-.mm-opts button.bad{background:rgba(251,113,133,.35);border-color:#fb7185}
-.mm-opts button.good{background:rgba(74,222,128,.3);border-color:#4ade80}
-
 /* Water Pour */
+.wp-meta{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.5px;color:#8fa2c4;margin-bottom:6px}
+
 .wp-board{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 12px;direction:ltr;margin:12px auto 4px;max-width:420px}
 .wp-tube{width:clamp(44px,12vw,62px);height:clamp(130px,36vw,184px);padding:5px 4px;border-radius:8px 8px 24px 24px;border:2px solid rgba(160,200,255,.4);background:rgba(160,200,255,.06);display:flex;flex-direction:column-reverse;gap:3px;transition:transform .15s,border-color .15s,box-shadow .15s}
 .wp-tube:hover:not(:disabled){border-color:rgba(53,214,232,.7)}

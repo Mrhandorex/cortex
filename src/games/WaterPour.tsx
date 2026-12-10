@@ -53,7 +53,7 @@ function Game({ lang, onComplete, onExit, again }: P) {
       ) : (
         <>
           <div className="oo-time"><i style={{ width: `${phase === 'idle' ? 100 : clock.pct}%` }} /></div>
-          <div className="mm-meta"><span>{t.level} {level}</span><span>{t.moves} {hist.length}</span></div>
+          <div className="wp-meta"><span>{t.level} {level}</span><span>{t.moves} {hist.length}</span></div>
           <div className="wp-board">
             {tubes.map((tube, i) => (
               <button key={i} aria-label={String(i + 1)} disabled={phase !== 'play'}

@@ -40,8 +40,6 @@ export const META = [
   { id: 'pattern-master', name: 'Pattern Master', desc: 'Find the hidden rule', tag: 'PATTERN', icon: '⌁', art: 'pattern-art' },
   { id: 'memory-flash', name: 'Memory Flash', desc: 'Remember the sequence', tag: 'MEMORY', icon: '▦', art: 'memory-art' },
   { id: 'matchstick', name: 'Matchstick', desc: 'Move. Think. Solve.', tag: 'LOGIC', icon: '╱', art: 'match-art' },
-  { id: 'number-hunt', name: 'Number Hunt', desc: 'Tap 1 to 25 fast', tag: 'SPEED', icon: '#', art: 'speed-art' },
-  { id: 'mental-math', name: 'Mental Math Rush', desc: 'Quick sums, big streaks', tag: 'MATH', icon: '±', art: 'math-art' },
   { id: 'water-pour', name: 'Water Pour', desc: 'Sort the colours', tag: 'LOGIC', icon: '◍', art: 'water-art' },
 ]
 const DAILY = META.slice(1)
@@ -80,7 +78,7 @@ export function GamesPage({ save, open, t, lang }: Ctx) {
   return (
     <>
       <Head eyebrow={`${META.length} ${t('games').toUpperCase()}`} title={t('games')} />
-      {['LOGIC', 'SPEED', 'MATH', 'MEMORY', 'VISUAL', 'PATTERN'].map(tag => (
+      {['LOGIC', 'MEMORY', 'VISUAL', 'PATTERN'].map(tag => (
         <div key={tag}>
           <div className="eyebrow">{tag}</div>
           <div className="game-grid" style={{ marginTop: 12 }}>
