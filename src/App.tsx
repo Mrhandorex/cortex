@@ -129,7 +129,7 @@ function App() {
           <button className="mobile-menu icon-button" onClick={() => setMobileMenu(true)} aria-label="Open menu"><Menu size={20}/></button>
           <div className="breadcrumb"><span>Workspace</span><ChevronRight size={14}/><strong>{activeTab}</strong></div>
           <div className="top-actions">
-            <div className="coin-pill"><CoinAmount n={coins} lang={lang} size={22} /><small>MIND</small></div>
+            <div className="coin-pill"><CoinAmount n={coins} lang={lang} size={22} /></div>
             <select value={lang} onChange={e => setLang(e.target.value)} aria-label={t('language')} className="language-select">
               <option value="EN">EN</option><option value="FR">FR</option><option value="ES">ES</option><option value="AR">عربي</option>
             </select>
