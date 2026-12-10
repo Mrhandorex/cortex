@@ -85,10 +85,10 @@ const S: Record<Lang4, Str> = {
 // ISO 3166 country / region codes; the names come from the browser in the page language.
 const REGIONS = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ')
 
-type Info = { name: string; phone: string; birth: string; region: string }
-const NO_INFO: Info = { name: '', phone: '', birth: '', region: '' }
+type Info = { name: string; aka: string; phone: string; birth: string; region: string }
+const NO_INFO: Info = { name: '', aka: '', phone: '', birth: '', region: '' }
 const INFO_KEY = 'cortex-info-v1' // details typed while signed out stay in this browser only
-const toInfo = (o: Record<string, unknown>): Info => ({ name: String(o.name ?? ''), phone: String(o.phone ?? ''), birth: String(o.birth ?? ''), region: String(o.region ?? '') })
+const toInfo = (o: Record<string, unknown>): Info => ({ name: String(o.name ?? ''), aka: String(o.aka ?? ''), phone: String(o.phone ?? ''), birth: String(o.birth ?? ''), region: String(o.region ?? '') })
 const readLocal = (): Info => { try { return toInfo(JSON.parse(localStorage.getItem(INFO_KEY) || '{}')) } catch { return NO_INFO } }
 
 type P = Ctx & { s: Str; L: Lang4 }
@@ -140,7 +140,7 @@ function AccountTab({ save, setSave, notify, cloud, s, L }: P) {
     const phone = d.phone.trim()
     if (phone && !/^\+?[0-9 ()\-.]{6,20}$/.test(phone)) return notify(s.badPhone)
     if (d.birth && (d.birth > today || d.birth < '1900-01-01')) return notify(s.badBirth)
-    const next: Info = { name: d.name.trim().slice(0, 40), phone, birth: d.birth, region: d.region }
+    const next: Info = { name: d.name.trim().slice(0, 40), aka: d.aka.trim().slice(0, 30), phone, birth: d.birth, region: d.region }
     setBusy(true)
     if (cloud.email) notify((await cloud.updateMeta(next)) ?? s.saved)
     else { try { localStorage.setItem(INFO_KEY, JSON.stringify(next)); notify(s.saved) } catch { notify(s.saveFail) } }
@@ -168,6 +168,7 @@ function AccountTab({ save, setSave, notify, cloud, s, L }: P) {
         <h3>{s.info}</h3>
         <div className="st-grid">
           <label><span>{s.name}</span><input value={d.name} maxLength={40} autoComplete="name" onChange={e => set('name')(e.target.value)} /></label>
+          <label><span>AKA</span><input value={d.aka} maxLength={30} autoComplete="nickname" onChange={e => set('aka')(e.target.value)} /></label>
           <label><span>{s.email}</span><input dir="ltr" readOnly value={cloud.email ?? ''} placeholder={s.noEmail} /></label>
           <label><span>{s.phone}</span><input dir="ltr" type="tel" value={d.phone} maxLength={20} autoComplete="tel" onChange={e => set('phone')(e.target.value)} /></label>
           <label><span>{s.birth}</span><input type="date" value={d.birth} min="1900-01-01" max={today} autoComplete="bday" onChange={e => set('birth')(e.target.value)} /></label>

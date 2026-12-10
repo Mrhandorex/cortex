@@ -188,6 +188,9 @@ export function ProfilePage({ save, setSave, t, lang, cloud, notify }: Ctx) {
     } catch { notify(x.photoBad) } finally { setBusy(false); if (pick.current) pick.current.value = '' }
   }
   const total = Object.values(save.best).reduce((a, b) => a + b, 0)
+  // optional "AKA" typed in Settings: account details when signed in, this browser otherwise
+  let aka = ''
+  try { aka = String((cloud.email ? cloud.meta?.aka : JSON.parse(localStorage.getItem('cortex-info-v1') || '{}').aka) ?? '').trim() } catch { /* none */ }
   return (
     <>
       <Head title={t('profile')} />
@@ -197,6 +200,7 @@ export function ProfilePage({ save, setSave, t, lang, cloud, notify }: Ctx) {
         <button className="sx-avatar" disabled={busy} onClick={() => pick.current?.click()} aria-label={x.photo} title={x.photo}>
           <Avatar size={210} avatar={save.avatar} frame={save.frame} />
         </button>
+        {aka && <div className="sx-aka">{aka}</div>}
       </div>
       <section className="stats-grid">
         <div className="stat-card"><div><small>{x.played.toUpperCase()}</small><strong>{save.played}</strong></div></div>
