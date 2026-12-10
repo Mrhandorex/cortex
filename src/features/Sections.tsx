@@ -41,7 +41,7 @@ export const META = [
   { id: 'memory-flash', name: 'Memory Flash', desc: 'Remember the sequence', tag: 'MEMORY', icon: '▦', art: 'memory-art' },
   { id: 'matchstick', name: 'Matchstick', desc: 'Move. Think. Solve.', tag: 'LOGIC', icon: '╱', art: 'match-art' },
   { id: 'water-pour', name: 'Water Pour', desc: 'Sort the colours', tag: 'LOGIC', icon: '◍', art: 'water-art' },
-  { id: 'logic-quiz', name: 'Logic Quiz', desc: '10 questions, 4 choices', tag: 'QUIZ', icon: '?', art: 'quiz-art' },
+  { id: 'riddle-lab', name: 'Riddle Lab', desc: '10 riddles, 4 choices', tag: 'LOGIC', icon: '?', art: 'riddle-art' },
 ]
 const DAILY = META.slice(1)
 export const dayKey = () => new Date().toISOString().slice(0, 10)
@@ -79,7 +79,7 @@ export function GamesPage({ save, open, t, lang }: Ctx) {
   return (
     <>
       <Head eyebrow={`${META.length} ${t('games').toUpperCase()}`} title={t('games')} />
-      {['LOGIC', 'QUIZ', 'MEMORY', 'VISUAL', 'PATTERN'].map(tag => (
+      {['LOGIC', 'MEMORY', 'VISUAL', 'PATTERN'].map(tag => (
         <div key={tag}>
           <div className="eyebrow">{tag}</div>
           <div className="game-grid" style={{ marginTop: 12 }}>

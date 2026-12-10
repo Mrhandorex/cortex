@@ -133,18 +133,16 @@
 .wp-seg:first-child{border-radius:5px 5px 16px 16px}
 @media (prefers-reduced-motion:reduce){.wp-tube{transition:none}}
 
-/* Logic Quiz */
-.lq-dots{display:flex;justify-content:center;gap:6px;margin:4px 0 8px}
-.lq-dots b{width:10px;height:10px;border-radius:50%;background:rgba(160,190,240,.22)}
-.lq-dots b.now{background:#35d6e8;box-shadow:0 0 10px rgba(53,214,232,.7)}
-.lq-dots b.ok{background:#4ade80}
-.lq-dots b.no{background:#fb7185}
-.lq-meta{display:flex;justify-content:center;font-size:12px;letter-spacing:.5px;color:#8fa2c4}
-.lq-head{text-align:center;font-size:13px;color:#9fb0cc;margin-top:14px}
-.lq-body{text-align:center;font-weight:800;font-size:clamp(1.5rem,7vw,2.3rem);margin:14px 4px 22px;line-height:1.35;text-shadow:0 0 16px rgba(53,214,232,.35);overflow-wrap:anywhere}
-.lq-body.verbal{font-size:clamp(1.05rem,4.4vw,1.35rem);font-weight:600;text-shadow:none;line-height:1.6;margin:18px 4px 20px}
-.lq-opts button{min-height:52px;font-weight:700}
-.lq-opts.wide{grid-template-columns:1fr}
-.lq-opts button.good{background:rgba(74,222,128,.28);border-color:#4ade80}
-.lq-opts button.bad{background:rgba(251,113,133,.32);border-color:#fb7185}
-.lq-opts button.dim{opacity:.45}
+/* Riddle Lab */
+.rl-dots{display:flex;justify-content:center;gap:6px;margin:4px 0 8px}
+.rl-dots b{width:10px;height:10px;border-radius:50%;background:rgba(160,190,240,.22)}
+.rl-dots b.now{background:#35d6e8;box-shadow:0 0 10px rgba(53,214,232,.7)}
+.rl-dots b.ok{background:#4ade80}
+.rl-dots b.no{background:#fb7185}
+.rl-meta{display:flex;justify-content:center;font-size:12px;letter-spacing:.5px;color:#8fa2c4}
+.rl-body{text-align:center;font-weight:600;font-size:clamp(1.05rem,4.4vw,1.35rem);line-height:1.6;margin:20px 4px 22px;overflow-wrap:anywhere}
+.rl-opts button{min-height:52px;font-weight:700}
+.rl-opts.wide{grid-template-columns:1fr}
+.rl-opts button.good{background:rgba(74,222,128,.28);border-color:#4ade80}
+.rl-opts button.bad{background:rgba(251,113,133,.32);border-color:#fb7185}
+.rl-opts button.dim{opacity:.45}
