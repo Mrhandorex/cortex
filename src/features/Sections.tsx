@@ -113,7 +113,7 @@ export function CompetePage({ save, open, t, lang, cloud }: Ctx) {
     <>
       <Head eyebrow={x.daily.toUpperCase()} title={t('compete')} />
       <div className="sx-item" style={{ marginBottom: 20 }}>
-        <div className="sx-orb">{g.icon}</div>
+        <div className="sx-orb">{g.icon}<GameCover id={g.id} /></div>
         <h3>{g.name}</h3>
         <button className="primary-button" onClick={() => open(g.id)}>{x.play}</button>
       </div>

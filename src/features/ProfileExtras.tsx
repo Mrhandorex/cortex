@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { META, type Ctx } from './Sections'
 import { Avatar, AVATARS, FRAMES, LEGACY_AVATARS } from './Avatar'
 import { asLang } from './Legal'
+import { GameCover } from './GameCover'
 import { Coin, coinName, coinText, UNIT, type Tier } from './Coin'
 
 // Profile page, below the statistics: Activity center and Wallet.
@@ -85,7 +86,7 @@ function ActivityTab({ save, setSave, s }: P) {
           const on = favs.includes(g.id)
           return (
             <div key={g.id} className="st-row">
-              <div className="st-orb">{g.icon}</div>
+              <div className="st-orb">{g.icon}<GameCover id={g.id} /></div>
               <div className="st-grow"><strong>{g.name}</strong><small>{g.tag}</small></div>
               <button className={'st-star' + (on ? ' on' : '')} aria-pressed={on} aria-label={g.name} onClick={() => toggle(g.id)}>{on ? '★' : '☆'}</button>
             </div>
@@ -100,7 +101,7 @@ function ActivityTab({ save, setSave, s }: P) {
           const v = time[g.id] ?? 0
           return (
             <div key={g.id} className="st-row">
-              <div className="st-orb">{g.icon}</div>
+              <div className="st-orb">{g.icon}<GameCover id={g.id} /></div>
               <div className="st-grow"><strong>{g.name}</strong><div className="st-bar"><span style={{ width: `${(v / maxT) * 100}%` }} /></div></div>
               <b className="st-val">{v ? fmtTime(v, s) : '—'}</b>
             </div>
@@ -113,7 +114,7 @@ function ActivityTab({ save, setSave, s }: P) {
         <h3>{s.bestT}</h3>
         {META.map(g => (
           <div key={g.id} className="st-row">
-            <div className="st-orb">{g.icon}</div>
+            <div className="st-orb">{g.icon}<GameCover id={g.id} /></div>
             <div className="st-grow"><strong>{g.name}</strong></div>
             <b className="st-val">{save.best[g.id] ?? '—'}</b>
           </div>
