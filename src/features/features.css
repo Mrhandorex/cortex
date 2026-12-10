@@ -108,6 +108,11 @@
 .st-card input,.st-card select{padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0b1224;color:#eef3ff;font:inherit;font-size:14px;width:100%;min-width:0}
 .st-card input:focus,.st-card select:focus{outline:2px solid rgba(53,214,232,.5);outline-offset:1px}
 .st-card input[readonly]{opacity:.7}
+/* iOS Safari draws date inputs wider and taller than text inputs and centres the value: make it match the others */
+.st-card input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;height:42px;line-height:1.2;text-align:start}
+.st-card input[type=date]::-webkit-date-and-time-value{text-align:start;min-height:1.2em;margin:0}
+.st-card input[type=date]::-webkit-datetime-edit{padding:0}
+.st-card input[type=date]::-webkit-calendar-picker-indicator{opacity:.7}
 .st-card button:disabled{opacity:.5;cursor:not-allowed}
 .danger-button{padding:11px 18px;border-radius:10px;border:1px solid rgba(248,113,113,.5);background:rgba(220,38,38,.16);color:#fecaca;font-weight:700;font-size:12px;cursor:pointer}
 .danger-button:hover:not(:disabled){background:rgba(220,38,38,.3)}
