@@ -3,11 +3,15 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 
 export type Row = { coins: number; xp: number; played: number; best: Record<string, number>; owned: string[]; avatar: string; frame: string; days?: number; streak?: number; best_streak?: number; last_day?: string | null }
+export type DayStats = Record<string, { games: number; xp: number }>
+export type Ranks = { today: Record<string, { rank: number; players: number }>; best: { rank: number; game: string; day: string; players: number } | null }
+export type Invites = { count: number; coins: number }
 export type BoardRow = { username: string; score: number; is_me: boolean }
 export type Cloud = {
   enabled: boolean
   email: string | null
   uid: string | null
+  createdAt: string | null // when the account was created
   verified: boolean // the e-mail address was confirmed (by opening a link sent to it)
   lastSignIn: string | null // ISO date of the last sign-in on this account
   meta: Record<string, string> // optional account details (name, phone, birth, region)
@@ -17,6 +21,9 @@ export type Cloud = {
   updateMeta: (m: Record<string, string>) => Promise<string | null>
   signOutOthers: () => Promise<string | null>
   deleteAccount: () => Promise<string | null>
+  week: () => Promise<DayStats> // finished games and points per day, last 7 days
+  ranks: () => Promise<Ranks | null> // today's rank per game and the best rank ever
+  invites: () => Promise<Invites | null> // friends who joined through the player's link
   refCode: () => Promise<string | null> // personal invite code (created on first use)
   claimReferral: (code: string) => Promise<string | null> // new account used a friend's link: 1 Gold coin each
   signOut: () => Promise<void>
@@ -65,6 +72,7 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
     enabled: !!supabase,
     email: session?.user.email ?? null,
     uid: uid ?? null,
+    createdAt: session?.user.created_at ?? null,
     verified: !!session?.user.email_confirmed_at,
     lastSignIn: session?.user.last_sign_in_at ?? null,
     meta: Object.fromEntries(Object.entries(session?.user.user_metadata ?? {}).filter(([, v]) => typeof v === 'string')) as Record<string, string>,
@@ -102,6 +110,21 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
       return null
     },
     signOut: async () => { await supabase!.auth.signOut(); apply(null) },
+    week: async () => {
+      const since = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10)
+      const { data } = await supabase!.from('scores').select('day,score').gte('day', since).limit(3000)
+      const out: DayStats = {}
+      for (const r of (data ?? []) as { day: string; score: number }[]) { const o = out[r.day] ?? { games: 0, xp: 0 }; o.games++; o.xp += r.score; out[r.day] = o }
+      return out
+    },
+    ranks: async () => {
+      const { data, error } = await supabase!.rpc('my_ranks')
+      return error ? null : (data as Ranks)
+    },
+    invites: async () => {
+      const { data, error } = await supabase!.rpc('my_referrals')
+      return error ? null : (data as Invites)
+    },
     refCode: async () => {
       const { data, error } = await supabase!.rpc('get_ref_code')
       return error ? null : (data as string)

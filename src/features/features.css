@@ -164,3 +164,17 @@
 /* the game picture fills the round icon (the glyph underneath only shows if the picture is missing) */
 .st-orb,.sx-orb{position:relative;overflow:hidden}
 .sx-orb{width:92px;height:92px;font-size:40px}
+
+/* profile: identity block under the photo */
+.sx-bio{margin:-4px 0 0;max-width:420px;padding:0 12px;text-align:center;color:#b9c7e2;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.sx-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;color:#8da0c2;font-size:12px}
+.stats-grid + .stats-grid{margin-top:14px}
+/* last 7 days chart */
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;width:100%;height:150px;margin-top:6px}
+.wk-col{display:grid;grid-template-rows:16px 1fr 16px;justify-items:center;gap:4px;height:100%;min-width:0}
+.wk-col b{font-size:10px;color:#9fb0cc;font-weight:600}
+.wk-col small{font-size:10px;color:var(--muted);white-space:nowrap}
+.wk-bar{display:flex;align-items:flex-end;width:100%;max-width:34px;height:100%;border-radius:8px;background:rgba(155,180,220,.08);overflow:hidden}
+.wk-bar i{display:block;width:100%;border-radius:8px;background:linear-gradient(180deg,#a78bfa,#35cfe0)}
+.st-purse.two{grid-template-columns:repeat(2,1fr)}
+.st-card .secondary-button{margin-top:10px;align-self:flex-start}

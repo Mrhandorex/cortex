@@ -1,14 +1,18 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { META, type Ctx } from './Sections'
 import { Avatar, AVATARS, FRAMES, LEGACY_AVATARS } from './Avatar'
 import { asLang } from './Legal'
 import { GameCover } from './GameCover'
+import { last7, readDays, type DayStat } from './activity'
+import type { Cloud, Invites, Ranks } from './cloud'
+import { LOCALE } from './info'
 import { Coin, coinName, coinText, UNIT, type Tier } from './Coin'
 
 // Profile page, below the statistics: Activity center and Wallet.
 const EN = {
   share: 'Share profile', shareText: 'Send your CORTEX score to your friends.', shareMsg: 'CORTEX: {coins} in my wallet and a total best score of {best}. Come and beat me!', copied: 'Message copied.',
   tabActivity: 'Activity center',
+  weekT: 'Last 7 days', weekSub: 'Points earned each day.', weekEmpty: 'Play a game to fill your chart.', gamesN: 'games', pts: 'pts', rankT: 'Compete ranking', rankToday: 'Today', rankBest: 'Best rank', rankOf: '#{r} of {n}', rankNone: 'No ranked game yet today.', rankSign: 'Sign in to see your ranking.', invT: 'Invited friends', invCount: 'Friends who joined', invGold: 'Gold earned', invSign: 'Sign in to invite friends and earn Gold coins.',
   tabWallet: 'Wallet',
   fav: 'Favourite games',
   favHint: 'Tap the star to add or remove a favourite.',
@@ -31,9 +35,9 @@ type Str = typeof EN
 type Lang4 = ReturnType<typeof asLang>
 const S: Record<Lang4, Str> = {
   EN,
-  FR: { share: 'Partager le profil', shareText: 'Envoyez votre score CORTEX à vos amis.', shareMsg: 'CORTEX : {coins} dans mon portefeuille et un total de meilleurs scores de {best}. Venez me battre !', copied: 'Message copié.', tabActivity: 'Centre d’activité', tabWallet: 'Portefeuille', fav: 'Jeux préférés', favHint: 'Touchez l’étoile pour ajouter ou retirer un jeu préféré.', timeT: 'Temps passé sur chaque jeu', noTime: 'Aucun temps de jeu enregistré pour l’instant.', total: 'Total', bestT: 'Meilleur score pour chaque jeu', coins: 'Coins', coinsSub: 'L’argent est la pièce de base : 1 Or = 1 000 Argent et 1 Platine = 1 000 Or.', icons: 'Icônes', frames: 'Cadres', none: 'Rien d’acheté pour l’instant.', equipped: 'Équipé', openStore: 'Ouvrir la boutique', uh: 'h', um: 'min', us: 's' },
-  ES: { share: 'Compartir perfil', shareText: 'Envía tu puntuación de CORTEX a tus amigos.', shareMsg: 'CORTEX: {coins} en mi cartera y una suma de mejores puntuaciones de {best}. ¡Ven a ganarme!', copied: 'Mensaje copiado.', tabActivity: 'Centro de actividad', tabWallet: 'Cartera', fav: 'Juegos favoritos', favHint: 'Toca la estrella para añadir o quitar un favorito.', timeT: 'Tiempo dedicado a cada juego', noTime: 'Aún no hay tiempo de juego registrado.', total: 'Total', bestT: 'Mejor puntuación de cada juego', coins: 'Monedas', coinsSub: 'La plata es la moneda base: 1 Oro = 1.000 Plata y 1 Platino = 1.000 Oro.', icons: 'Iconos', frames: 'Marcos', none: 'Aún no has comprado nada.', equipped: 'Equipado', openStore: 'Abrir la tienda', uh: 'h', um: 'min', us: 's' },
-  AR: { share: 'مشاركة الملف الشخصي', shareText: 'أرسل نتيجتك في CORTEX إلى أصدقائك.', shareMsg: 'CORTEX: {coins} في محفظتي ومجموع أفضل النتائج {best}. تعال وتحدَّني!', copied: 'تم نسخ الرسالة.', tabActivity: 'مركز النشاط', tabWallet: 'المحفظة', fav: 'الألعاب المفضلة', favHint: 'اضغط النجمة لإضافة لعبة إلى المفضلة أو إزالتها.', timeT: 'الوقت المقضي في كل لعبة', noTime: 'لا يوجد وقت لعب مسجّل بعد.', total: 'المجموع', bestT: 'أفضل نتيجة لكل لعبة', coins: 'العملات', coinsSub: 'الفضة هي العملة الأساسية: 1 ذهب = 1000 فضة و1 بلاتين = 1000 ذهب.', icons: 'الأيقونات', frames: 'الإطارات', none: 'لم تشترِ شيئًا بعد.', equipped: 'مُفعّل', openStore: 'افتح المتجر', uh: 'س', um: 'د', us: 'ث' },
+  FR: { weekT: '7 derniers jours', weekSub: 'Points gagnés chaque jour.', weekEmpty: 'Jouez une partie pour remplir votre graphique.', gamesN: 'parties', pts: 'pts', rankT: 'Classement Compétition', rankToday: 'Aujourd’hui', rankBest: 'Meilleur rang', rankOf: '#{r} sur {n}', rankNone: 'Aucune partie classée aujourd’hui.', rankSign: 'Connectez-vous pour voir votre classement.', invT: 'Amis invités', invCount: 'Amis inscrits', invGold: 'Or gagné', invSign: 'Connectez-vous pour inviter des amis et gagner des pièces d’Or.', share: 'Partager le profil', shareText: 'Envoyez votre score CORTEX à vos amis.', shareMsg: 'CORTEX : {coins} dans mon portefeuille et un total de meilleurs scores de {best}. Venez me battre !', copied: 'Message copié.', tabActivity: 'Centre d’activité', tabWallet: 'Portefeuille', fav: 'Jeux préférés', favHint: 'Touchez l’étoile pour ajouter ou retirer un jeu préféré.', timeT: 'Temps passé sur chaque jeu', noTime: 'Aucun temps de jeu enregistré pour l’instant.', total: 'Total', bestT: 'Meilleur score pour chaque jeu', coins: 'Coins', coinsSub: 'L’argent est la pièce de base : 1 Or = 1 000 Argent et 1 Platine = 1 000 Or.', icons: 'Icônes', frames: 'Cadres', none: 'Rien d’acheté pour l’instant.', equipped: 'Équipé', openStore: 'Ouvrir la boutique', uh: 'h', um: 'min', us: 's' },
+  ES: { weekT: 'Últimos 7 días', weekSub: 'Puntos ganados cada día.', weekEmpty: 'Juega una partida para llenar tu gráfico.', gamesN: 'partidas', pts: 'pts', rankT: 'Clasificación Competir', rankToday: 'Hoy', rankBest: 'Mejor puesto', rankOf: '#{r} de {n}', rankNone: 'Aún no hay partidas clasificadas hoy.', rankSign: 'Inicia sesión para ver tu clasificación.', invT: 'Amigos invitados', invCount: 'Amigos que se unieron', invGold: 'Oro ganado', invSign: 'Inicia sesión para invitar amigos y ganar monedas de Oro.', share: 'Compartir perfil', shareText: 'Envía tu puntuación de CORTEX a tus amigos.', shareMsg: 'CORTEX: {coins} en mi cartera y una suma de mejores puntuaciones de {best}. ¡Ven a ganarme!', copied: 'Mensaje copiado.', tabActivity: 'Centro de actividad', tabWallet: 'Cartera', fav: 'Juegos favoritos', favHint: 'Toca la estrella para añadir o quitar un favorito.', timeT: 'Tiempo dedicado a cada juego', noTime: 'Aún no hay tiempo de juego registrado.', total: 'Total', bestT: 'Mejor puntuación de cada juego', coins: 'Monedas', coinsSub: 'La plata es la moneda base: 1 Oro = 1.000 Plata y 1 Platino = 1.000 Oro.', icons: 'Iconos', frames: 'Marcos', none: 'Aún no has comprado nada.', equipped: 'Equipado', openStore: 'Abrir la tienda', uh: 'h', um: 'min', us: 's' },
+  AR: { weekT: 'آخر 7 أيام', weekSub: 'النقاط التي ربحتها كل يوم.', weekEmpty: 'العب لعبة لتمتلئ المخططات.', gamesN: 'ألعاب', pts: 'نقطة', rankT: 'ترتيبك في المنافسة', rankToday: 'اليوم', rankBest: 'أفضل مرتبة', rankOf: 'المرتبة {r} من {n}', rankNone: 'لا توجد لعبة مصنّفة اليوم.', rankSign: 'سجّل الدخول لترى ترتيبك.', invT: 'الأصدقاء المدعوّون', invCount: 'أصدقاء انضموا', invGold: 'الذهب المكتسب', invSign: 'سجّل الدخول لتدعو أصدقاءك وتربح عملات الذهب.', share: 'مشاركة الملف الشخصي', shareText: 'أرسل نتيجتك في CORTEX إلى أصدقائك.', shareMsg: 'CORTEX: {coins} في محفظتي ومجموع أفضل النتائج {best}. تعال وتحدَّني!', copied: 'تم نسخ الرسالة.', tabActivity: 'مركز النشاط', tabWallet: 'المحفظة', fav: 'الألعاب المفضلة', favHint: 'اضغط النجمة لإضافة لعبة إلى المفضلة أو إزالتها.', timeT: 'الوقت المقضي في كل لعبة', noTime: 'لا يوجد وقت لعب مسجّل بعد.', total: 'المجموع', bestT: 'أفضل نتيجة لكل لعبة', coins: 'العملات', coinsSub: 'الفضة هي العملة الأساسية: 1 ذهب = 1000 فضة و1 بلاتين = 1000 ذهب.', icons: 'الأيقونات', frames: 'الإطارات', none: 'لم تشترِ شيئًا بعد.', equipped: 'مُفعّل', openStore: 'افتح المتجر', uh: 'س', um: 'د', us: 'ث' },
 }
 
 type P = Ctx & { s: Str; L: Lang4 }
@@ -70,7 +74,7 @@ export function ProfileExtras(ctx: Ctx) {
   )
 }
 
-function ActivityTab({ save, setSave, s }: P) {
+function ActivityTab({ save, setSave, s, cloud, go, L }: P) {
   const favs = save.favs ?? []
   const time = save.time ?? {}
   const toggle = (id: string) => setSave(o => { const f = o.favs ?? []; return { ...o, favs: f.includes(id) ? f.filter(x => x !== id) : [...f, id] } })
@@ -79,6 +83,10 @@ function ActivityTab({ save, setSave, s }: P) {
   const sumT = META.reduce((a, g) => a + (time[g.id] ?? 0), 0)
   return (
     <>
+      <WeekCard cloud={cloud} save={save} s={s} L={L} />
+      <RankCard cloud={cloud} save={save} s={s} L={L} go={go} />
+      <InviteCard cloud={cloud} s={s} L={L} />
+
       <section className="st-card">
         <h3>{s.fav}</h3>
         <p className="st-note">{s.favHint}</p>
@@ -169,5 +177,95 @@ function WalletTab({ save, go, s, L }: P) {
 
       <button className="secondary-button" onClick={() => go('Store')}>{s.openStore}</button>
     </>
+  )
+}
+
+const fill = (t: string, v: Record<string, string | number>) => t.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''))
+
+// Points earned in each of the last 7 days (from the account when signed in, from this device otherwise).
+function WeekCard({ cloud, save, s, L }: { cloud: Cloud; save: P['save']; s: Str; L: Lang4 }) {
+  const [data, setData] = useState<Record<string, DayStat>>(readDays)
+  useEffect(() => {
+    if (cloud.email) cloud.week().then(setData)
+    else setData(readDays())
+  }, [cloud.email, save.played]) // eslint-disable-line react-hooks/exhaustive-deps
+  const days = last7()
+  const max = Math.max(1, ...days.map(d => data[d]?.xp ?? 0))
+  const xp = days.reduce((a, d) => a + (data[d]?.xp ?? 0), 0), games = days.reduce((a, d) => a + (data[d]?.games ?? 0), 0)
+  const wd = (d: string) => { try { return new Date(d + 'T00:00:00Z').toLocaleDateString(LOCALE[L], { weekday: 'short', timeZone: 'UTC' }) } catch { return d.slice(8) } }
+  return (
+    <section className="st-card">
+      <h3>{s.weekT}</h3>
+      <p className="st-note">{xp > 0 ? `${s.weekSub} ${xp} ${s.pts} · ${games} ${s.gamesN}` : s.weekEmpty}</p>
+      <div className="wk" role="img" aria-label={s.weekT}>
+        {days.map(d => {
+          const v = data[d]
+          return (
+            <div key={d} className="wk-col" title={v ? `${v.xp} ${s.pts} · ${v.games} ${s.gamesN}` : '—'}>
+              <b>{v ? v.xp : ''}</b>
+              <div className="wk-bar"><i style={{ height: v ? Math.max(6, Math.round((v.xp / max) * 100)) + '%' : '0%' }} /></div>
+              <small>{wd(d)}</small>
+            </div>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
+// Rank in each game played today and the best rank ever (needs an account: ranks are computed on the server).
+function RankCard({ cloud, save, s, L, go }: { cloud: Cloud; save: P['save']; s: Str; L: Lang4; go: (tab: string) => void }) {
+  const [r, setR] = useState<Ranks | null>(null)
+  useEffect(() => {
+    setR(null)
+    if (cloud.email) cloud.ranks().then(setR)
+  }, [cloud.email, save.played]) // eslint-disable-line react-hooks/exhaustive-deps
+  const name = (id: string) => META.find(g => g.id === id)?.name ?? id
+  const today = Object.entries(r?.today ?? {})
+  const dayText = (d: string) => { try { return new Date(d + 'T00:00:00Z').toLocaleDateString(LOCALE[L], { day: 'numeric', month: 'short', timeZone: 'UTC' }) } catch { return d } }
+  return (
+    <section className="st-card">
+      <h3>{s.rankT}</h3>
+      {!cloud.email ? <p className="st-note">{s.rankSign}</p> : (
+        <>
+          {today.length === 0 && <p className="st-note">{s.rankNone}</p>}
+          {today.map(([id, v]) => (
+            <div key={id} className="st-row">
+              <div className="st-orb">{META.find(g => g.id === id)?.icon}<GameCover id={id} /></div>
+              <div className="st-grow"><strong>{name(id)}</strong><small>{s.rankToday}</small></div>
+              <b className="st-val">{fill(s.rankOf, { r: v.rank, n: v.players })}</b>
+            </div>
+          ))}
+          {r?.best && (
+            <div className="st-row">
+              <div className="st-orb">🏆</div>
+              <div className="st-grow"><strong>{s.rankBest}</strong><small>{name(r.best.game)} · {dayText(r.best.day)}</small></div>
+              <b className="st-val">{fill(s.rankOf, { r: r.best.rank, n: r.best.players })}</b>
+            </div>
+          )}
+          <button className="secondary-button" onClick={() => go('Compete')}>{L === 'AR' ? 'المنافسة' : L === 'FR' ? 'Compétition' : L === 'ES' ? 'Competir' : 'Compete'}</button>
+        </>
+      )}
+    </section>
+  )
+}
+
+// Friends who joined through the player's link and the Gold coins earned that way.
+function InviteCard({ cloud, s, L }: { cloud: Cloud; s: Str; L: Lang4 }) {
+  const [i, setI] = useState<Invites | null>(null)
+  useEffect(() => {
+    setI(null)
+    if (cloud.email) cloud.invites().then(setI)
+  }, [cloud.email]) // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <section className="st-card">
+      <h3>{s.invT}</h3>
+      {!cloud.email ? <p className="st-note">{s.invSign}</p> : (
+        <div className="st-purse two">
+          <div className="st-purse-item"><b>{i?.count ?? '—'}</b><small>{s.invCount}</small></div>
+          <div className="st-purse-item"><Coin tier="gold" size={40} /><b>{i ? i.coins / 1000 : '—'}</b><small>{s.invGold} · {coinName(L, 'gold')}</small></div>
+        </div>
+      )}
+    </section>
   )
 }

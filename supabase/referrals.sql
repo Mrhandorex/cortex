@@ -64,3 +64,39 @@ revoke execute on function public.get_ref_code()           from public, anon;
 revoke execute on function public.claim_referral(text)     from public, anon;
 grant  execute on function public.get_ref_code()           to authenticated;
 grant  execute on function public.claim_referral(text)     to authenticated;
+
+-- Profile page: how many friends joined through my link (the inviter earned 1 Gold = 1,000 Silver for each one).
+create or replace function public.my_referrals() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('count', count(*), 'coins', count(*) * 1000)
+  from public.referrals where referrer = auth.uid();
+$$;
+
+-- Profile page: my rank today in each game I played, and my best rank ever (only days with at least 2 players count).
+-- Rank = 1 + the number of players whose best score that day was higher.
+create or replace function public.my_ranks() returns jsonb
+language sql stable security definer set search_path = public as $$
+  with mine as (
+    select day, game_id, max(score) s from public.scores where user_id = auth.uid() group by day, game_id
+  ), per as (
+    select sc.day, sc.game_id, sc.user_id, max(sc.score) s
+    from public.scores sc join mine m on m.day = sc.day and m.game_id = sc.game_id
+    group by sc.day, sc.game_id, sc.user_id
+  ), ranked as (
+    select m.day, m.game_id,
+      (select count(*) from per p where p.day = m.day and p.game_id = m.game_id and p.s > m.s) + 1 as rank,
+      (select count(*) from per p where p.day = m.day and p.game_id = m.game_id) as players
+    from mine m
+  )
+  select jsonb_build_object(
+    'today', coalesce((select jsonb_object_agg(game_id, jsonb_build_object('rank', rank, 'players', players))
+                       from ranked where day = (now() at time zone 'utc')::date), '{}'::jsonb),
+    'best', (select jsonb_build_object('rank', rank, 'game', game_id, 'day', day, 'players', players)
+             from ranked where players >= 2 order by rank asc, players desc, day desc limit 1)
+  );
+$$;
+
+revoke execute on function public.my_referrals() from public, anon;
+revoke execute on function public.my_ranks()     from public, anon;
+grant  execute on function public.my_referrals() to authenticated;
+grant  execute on function public.my_ranks()     to authenticated;

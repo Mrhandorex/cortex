@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Head, EMPTY, type Ctx } from './Sections'
 import { asLang } from './Legal'
-import { countryOfZone } from './tzCountry'
+import { type Info, INFO_KEY, LOCALE, REGIONS, detectRegion, readInfo } from './info'
 
 // Settings page: Account and Security.
 const EN = {
   tabAccount: 'Account', tabSecurity: 'Security',
-  info: 'Account information', name: 'Name', email: 'E-mail', phone: 'Phone number', birth: 'Date of birth', region: 'Account region', regionPick: 'Choose a region', searchPh: 'Search a country', noMatch: 'No country found', autoNote: 'Detected automatically from your device. You can change it.',
+  info: 'Account information', name: 'Name', bio: 'Bio', email: 'E-mail', phone: 'Phone number', birth: 'Date of birth', region: 'Account region', regionPick: 'Choose a region', searchPh: 'Search a country', noMatch: 'No country found', autoNote: 'Detected automatically from your device. You can change it.',
   save: 'Save', saved: 'Saved', saveFail: 'Could not save on this device.', badPhone: 'Enter a valid phone number.', badBirth: 'Enter a valid date of birth.',
   noEmail: 'Not signed in', noteCloud: 'These details are saved on your account.', noteLocal: 'You are not signed in: these details stay on this device only.',
   del: 'Delete the account', delCloud: 'This permanently erases your account, your results, your purchases and your photo. It cannot be undone.',
@@ -29,7 +29,7 @@ const S: Record<Lang4, Str> = {
   EN,
   FR: {
     tabAccount: 'Compte', tabSecurity: 'Sécurité',
-    info: 'Informations du compte', name: 'Nom', email: 'E-mail', phone: 'Numéro de téléphone', birth: 'Date de naissance', region: 'Région du compte', regionPick: 'Choisir une région', searchPh: 'Rechercher un pays', noMatch: 'Aucun pays trouvé', autoNote: 'Détectée automatiquement depuis votre appareil. Vous pouvez la modifier.',
+    info: 'Informations du compte', name: 'Nom', bio: 'Bio', email: 'E-mail', phone: 'Numéro de téléphone', birth: 'Date de naissance', region: 'Région du compte', regionPick: 'Choisir une région', searchPh: 'Rechercher un pays', noMatch: 'Aucun pays trouvé', autoNote: 'Détectée automatiquement depuis votre appareil. Vous pouvez la modifier.',
     save: 'Enregistrer', saved: 'Enregistré', saveFail: 'Impossible d’enregistrer sur cet appareil.', badPhone: 'Entrez un numéro de téléphone valide.', badBirth: 'Entrez une date de naissance valide.',
     noEmail: 'Non connecté', noteCloud: 'Ces informations sont enregistrées sur votre compte.', noteLocal: 'Vous n’êtes pas connecté : ces informations restent uniquement sur cet appareil.',
     del: 'Supprimer le compte', delCloud: 'Cela efface définitivement votre compte, vos résultats, vos achats et votre photo. Impossible d’annuler.',
@@ -47,7 +47,7 @@ const S: Record<Lang4, Str> = {
   },
   ES: {
     tabAccount: 'Cuenta', tabSecurity: 'Seguridad',
-    info: 'Información de la cuenta', name: 'Nombre', email: 'Correo', phone: 'Número de teléfono', birth: 'Fecha de nacimiento', region: 'Región de la cuenta', regionPick: 'Elige una región', searchPh: 'Buscar un país', noMatch: 'No se encontró ningún país', autoNote: 'Detectada automáticamente desde tu dispositivo. Puedes cambiarla.',
+    info: 'Información de la cuenta', name: 'Nombre', bio: 'Bio', email: 'Correo', phone: 'Número de teléfono', birth: 'Fecha de nacimiento', region: 'Región de la cuenta', regionPick: 'Elige una región', searchPh: 'Buscar un país', noMatch: 'No se encontró ningún país', autoNote: 'Detectada automáticamente desde tu dispositivo. Puedes cambiarla.',
     save: 'Guardar', saved: 'Guardado', saveFail: 'No se pudo guardar en este dispositivo.', badPhone: 'Introduce un teléfono válido.', badBirth: 'Introduce una fecha de nacimiento válida.',
     noEmail: 'Sin sesión', noteCloud: 'Estos datos se guardan en tu cuenta.', noteLocal: 'No has iniciado sesión: estos datos se quedan solo en este dispositivo.',
     del: 'Eliminar la cuenta', delCloud: 'Esto borra para siempre tu cuenta, tus resultados, tus compras y tu foto. No se puede deshacer.',
@@ -65,7 +65,7 @@ const S: Record<Lang4, Str> = {
   },
   AR: {
     tabAccount: 'الحساب', tabSecurity: 'الأمان',
-    info: 'معلومات الحساب', name: 'الاسم', email: 'البريد الإلكتروني', phone: 'رقم الهاتف', birth: 'تاريخ الميلاد', region: 'منطقة الحساب', regionPick: 'اختر منطقة', searchPh: 'ابحث عن دولة', noMatch: 'لم يتم العثور على دولة', autoNote: 'تم تحديدها تلقائيًا من جهازك. يمكنك تغييرها.',
+    info: 'معلومات الحساب', name: 'الاسم', bio: 'نبذة عنك', email: 'البريد الإلكتروني', phone: 'رقم الهاتف', birth: 'تاريخ الميلاد', region: 'منطقة الحساب', regionPick: 'اختر منطقة', searchPh: 'ابحث عن دولة', noMatch: 'لم يتم العثور على دولة', autoNote: 'تم تحديدها تلقائيًا من جهازك. يمكنك تغييرها.',
     save: 'حفظ', saved: 'تم الحفظ', saveFail: 'تعذّر الحفظ على هذا الجهاز.', badPhone: 'أدخل رقم هاتف صحيحًا.', badBirth: 'أدخل تاريخ ميلاد صحيحًا.',
     noEmail: 'غير مسجَّل الدخول', noteCloud: 'تُحفظ هذه المعلومات في حسابك.', noteLocal: 'لم تسجّل الدخول: تبقى هذه المعلومات على هذا الجهاز فقط.',
     del: 'حذف الحساب', delCloud: 'يمحو هذا حسابك ونتائجك ومشترياتك وصورتك نهائيًا. لا يمكن التراجع.',
@@ -83,26 +83,8 @@ const S: Record<Lang4, Str> = {
   },
 }
 
-// ISO 3166 country / region codes; the names come from the browser in the page language.
-const REGIONS = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ')
 
-type Info = { name: string; aka: string; phone: string; birth: string; region: string }
-const NO_INFO: Info = { name: '', aka: '', phone: '', birth: '', region: '' }
-const INFO_KEY = 'cortex-info-v1' // details typed while signed out stay in this browser only
-const toInfo = (o: Record<string, unknown>): Info => ({ name: String(o.name ?? ''), aka: String(o.aka ?? ''), phone: String(o.phone ?? ''), birth: String(o.birth ?? ''), region: String(o.region ?? '') })
-const readLocal = (): Info => { try { return toInfo(JSON.parse(localStorage.getItem(INFO_KEY) || '{}')) } catch { return NO_INFO } }
 
-// Best guess of the user's country with no network call: the device time zone first, then the region of the browser language.
-const detectRegion = (): string => {
-  const ok = (c: string) => (REGIONS.includes(c) ? c : '')
-  try { const c = ok(countryOfZone(Intl.DateTimeFormat().resolvedOptions().timeZone)); if (c) return c } catch { /* no Intl */ }
-  try {
-    for (const l of navigator.languages?.length ? navigator.languages : [navigator.language]) {
-      const c = ok(new Intl.Locale(l).region ?? ''); if (c) return c
-    }
-  } catch { /* no Intl.Locale */ }
-  return ''
-}
 const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
 
 // Country picker with a search box, so nobody has to scroll through ~250 countries.
@@ -153,7 +135,6 @@ function RegionPicker({ value, options, onPick, s }: { value: string; options: {
 }
 
 type P = Ctx & { s: Str; L: Lang4 }
-const LOCALE: Record<Lang4, string> = { EN: 'en', FR: 'fr', ES: 'es', AR: 'ar-u-nu-latn' }
 
 const deviceName = () => {
   const ua = navigator.userAgent
@@ -182,7 +163,7 @@ export function SettingsPage(ctx: Ctx) {
 
 function AccountTab({ save, setSave, notify, cloud, s, L }: P) {
   const [bump, setBump] = useState(0)
-  const raw: Info = cloud.email ? toInfo(cloud.meta) : readLocal()
+  const raw: Info = readInfo(cloud)
   const auto = useMemo(detectRegion, [])
   const stored: Info = { ...raw, region: raw.region || auto } // nothing chosen yet: use the detected country
   const key = (cloud.email ?? '') + JSON.stringify(stored) + bump
@@ -203,7 +184,7 @@ function AccountTab({ save, setSave, notify, cloud, s, L }: P) {
     const phone = d.phone.trim()
     if (phone && !/^\+?[0-9 ()\-.]{6,20}$/.test(phone)) return notify(s.badPhone)
     if (d.birth && (d.birth > today || d.birth < '1900-01-01')) return notify(s.badBirth)
-    const next: Info = { name: d.name.trim().slice(0, 40), aka: d.aka.trim().slice(0, 30), phone, birth: d.birth, region: d.region }
+    const next: Info = { name: d.name.trim().slice(0, 40), aka: d.aka.trim().slice(0, 30), bio: d.bio.trim().slice(0, 80), phone, birth: d.birth, region: d.region }
     setBusy(true)
     if (cloud.email) notify((await cloud.updateMeta(next)) ?? s.saved)
     else { try { localStorage.setItem(INFO_KEY, JSON.stringify(next)); notify(s.saved) } catch { notify(s.saveFail) } }
@@ -232,6 +213,7 @@ function AccountTab({ save, setSave, notify, cloud, s, L }: P) {
         <div className="st-grid">
           <label><span>{s.name}</span><input value={d.name} maxLength={40} autoComplete="name" onChange={e => set('name')(e.target.value)} /></label>
           <label><span>AKA</span><input value={d.aka} maxLength={30} autoComplete="nickname" onChange={e => set('aka')(e.target.value)} /></label>
+          <label className="wide"><span>{s.bio}</span><input value={d.bio} maxLength={80} onChange={e => set('bio')(e.target.value)} /></label>
           <label><span>{s.email}</span><input dir="ltr" readOnly value={cloud.email ?? ''} placeholder={s.noEmail} /></label>
           <label><span>{s.phone}</span><input dir="ltr" type="tel" value={d.phone} maxLength={20} autoComplete="tel" onChange={e => set('phone')(e.target.value)} /></label>
           <label><span>{s.birth}</span><input type="date" value={d.birth} min="1900-01-01" max={today} autoComplete="bday" onChange={e => set('birth')(e.target.value)} /></label>

@@ -10,7 +10,7 @@ import { ShareCard, captureRef, useReferralClaim } from './features/Referral'
 import { Coin, CoinAmount, coinAmount } from './features/Coin'
 import { Avatar, FRAMES } from './features/Avatar'
 import { GameCover } from './features/GameCover'
-import { DAILY_GOAL, readActivity, recordActivity } from './features/activity'
+import { DAILY_GOAL, readActivity, recordActivity, touchSince } from './features/activity'
 import { LegalPage, LEGAL_LINKS, asLang } from './features/Legal'
 import { useSave, applyResult, liveStreak, nextStreak, streakBonus, EMPTY, GamesPage, CompetePage, StorePage, ProfilePage } from './features/Sections'
 
@@ -63,6 +63,7 @@ function App() {
   }
 
   useEffect(captureRef, [])
+  useEffect(touchSince, [])
   useReferralClaim(cloud, lang, notify)
 
   const navItems = [
