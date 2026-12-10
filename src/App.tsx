@@ -98,12 +98,12 @@ function App() {
           })}
         </nav>
         <div className="sidebar-bottom">
+          <InstallButton lang={lang} />
           <SidebarAuth cloud={cloud} lang={lang} onOpen={() => setMobileMenu(false)} />
           <div className="streak-card">
             <div className="streak-icon"><Flame size={18}/></div>
             <div><strong>{liveStreak(save)} {t('streakDays')}</strong><small>{save.lastDay === new Date().toISOString().slice(0, 10) ? t('streakDone') : liveStreak(save) > 0 ? t('streakKeep') : t('streakStart')}</small></div>
           </div>
-          <InstallButton lang={lang} />
           {/* gradient shared by the Home icon: same colours as the CORTEX logo */}
           <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs>
             <linearGradient id="cortex-grad" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22">
