@@ -5,6 +5,7 @@ import { CoinAmount } from './Coin'
 import { GameCover } from './GameCover'
 import type { BoardRow, Cloud } from './cloud'
 import { readSince } from './activity'
+import { feedback } from './prefs'
 import { detectRegion, flagOf, readInfo, regionName } from './info'
 import './features.css'
 
@@ -18,7 +19,7 @@ export type Save = {
 }
 export type Ctx = {
   save: Save; setSave: (f: (s: Save) => Save) => void
-  t: (k: string) => string; lang: string
+  t: (k: string) => string; lang: string; setLang: (l: string) => void
   notify: (m: string) => void; open: (id: string) => void; go: (tab: string) => void; cloud: Cloud
 }
 
@@ -130,8 +131,10 @@ export function StorePage({ save, setSave, notify, t, lang, cloud }: Ctx) {
   const x = X[lang] ?? X.EN
   const choose = async (kind: 'avatar' | 'frame', v: string, price: number) => {
     if (cloud.email) {
+      const had = save.owned.includes(kind + v)
       const err = await cloud.choose(kind, v)
       if (err) notify(err === 'not enough coins' ? x.poor : err)
+      else if (!had) feedback('buy')
       return
     }
     const has = save.owned.includes(kind + v)
@@ -141,6 +144,7 @@ export function StorePage({ save, setSave, notify, t, lang, cloud }: Ctx) {
       owned: has ? s.owned : [...s.owned, kind + v],
       ...(kind === 'avatar' ? { avatar: v } : { frame: v }),
     }))
+    if (!has) feedback('buy')
   }
   const card = (kind: 'avatar' | 'frame', v: string, price: number) => {
     const on = save[kind] === v, has = save.owned.includes(kind + v)

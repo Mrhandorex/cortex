@@ -178,3 +178,31 @@
 .wk-bar i{display:block;width:100%;border-radius:8px;background:linear-gradient(180deg,#a78bfa,#35cfe0)}
 .st-purse.two{grid-template-columns:repeat(2,1fr)}
 .st-card .secondary-button{margin-top:10px;align-self:flex-start}
+
+/* settings extras */
+.st-actions{display:flex;flex-wrap:wrap;gap:10px}
+.st-actions a.secondary-button{display:inline-flex;align-items:center;text-decoration:none}
+.st-card .st-field{display:grid;gap:6px}
+.st-card .st-field>span{font-size:11px;color:#9fb0cc;font-weight:600}
+.st-pref{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:12px 0;border-top:1px solid rgba(155,180,220,.1)}
+.st-pref>div{display:grid;gap:3px;min-width:0}
+.st-pref strong{font-size:14px}
+.st-pref small{color:var(--muted);font-size:12px;line-height:1.5}
+.st-select{width:auto;min-width:130px}
+.st-switch{flex:none;width:46px;height:26px;border-radius:26px;border:1px solid var(--line);background:#0b1224;padding:2px;cursor:pointer;display:flex;align-items:center;transition:background .2s}
+.st-switch i{display:block;width:20px;height:20px;border-radius:50%;background:#7f8fb0;margin-inline-start:0;transition:margin .2s,background .2s}
+.st-switch.on{background:rgba(53,214,232,.25);border-color:rgba(53,214,232,.6)}
+.st-switch.on i{background:#35d6e8;margin-inline-start:20px}
+.st-switch:disabled{opacity:.4;cursor:not-allowed}
+.st-switch:focus-visible{outline:2px solid rgba(53,214,232,.6);outline-offset:2px}
+/* reduce motion: the switch in Settings, or the device setting */
+html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+
+/* sign in with Google / Apple */
+.auth-oauth{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--line);background:rgba(155,180,220,.08);color:var(--text,#eaf0ff);font:inherit;font-weight:600;cursor:pointer}
+.auth-oauth:hover{background:rgba(155,180,220,.16)}
+.auth-oauth:disabled{opacity:.5;cursor:not-allowed}
+.auth-or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
+.auth-or::before,.auth-or::after{content:'';flex:1;height:1px;background:rgba(155,180,220,.18)}
+.st-pref .st-select{width:auto;min-width:150px;flex:none}

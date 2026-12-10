@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 
-export type Row = { coins: number; xp: number; played: number; best: Record<string, number>; owned: string[]; avatar: string; frame: string; days?: number; streak?: number; best_streak?: number; last_day?: string | null }
+export type Row = { username?: string; coins: number; xp: number; played: number; best: Record<string, number>; owned: string[]; avatar: string; frame: string; days?: number; streak?: number; best_streak?: number; last_day?: string | null }
 export type DayStats = Record<string, { games: number; xp: number }>
 export type Ranks = { today: Record<string, { rank: number; players: number }>; best: { rank: number; game: string; day: string; players: number } | null }
 export type Invites = { count: number; coins: number }
@@ -11,6 +11,7 @@ export type Cloud = {
   enabled: boolean
   email: string | null
   uid: string | null
+  username: string | null // the name shown in the Compete ranking
   createdAt: string | null // when the account was created
   verified: boolean // the e-mail address was confirmed (by opening a link sent to it)
   lastSignIn: string | null // ISO date of the last sign-in on this account
@@ -19,6 +20,10 @@ export type Cloud = {
   signInPassword: (email: string, password: string) => Promise<string | null>
   setPassword: (password: string) => Promise<string | null>
   updateMeta: (m: Record<string, string>) => Promise<string | null>
+  signInOAuth: (provider: 'google' | 'apple') => Promise<string | null>
+  changeEmail: (email: string) => Promise<string | null> // sends a confirmation link to the new address
+  setUsername: (name: string) => Promise<string | null>
+  exportData: () => Promise<Record<string, unknown>> // everything the account holds, for the "download my data" button
   signOutOthers: () => Promise<string | null>
   deleteAccount: () => Promise<string | null>
   week: () => Promise<DayStats> // finished games and points per day, last 7 days
@@ -36,6 +41,8 @@ export type Cloud = {
 // apply(row) puts the server profile into the UI state; apply(null) resets it after sign-out.
 export function useCloud(apply: (r: Row | null) => void): Cloud {
   const [session, setSession] = useState<Session | null>(null)
+  const [username, setUsername] = useState<string | null>(null)
+  const take = (r: Row) => { if (r.username) setUsername(r.username); apply(r) }
 
   useEffect(() => {
     if (!supabase) return
@@ -47,7 +54,7 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
   const uid = session?.user.id
   useEffect(() => {
     if (!supabase || !uid) return
-    supabase.from('profiles').select('*').maybeSingle().then(({ data }: { data: Row | null }) => { if (data) apply(data) })
+    supabase.from('profiles').select('*').maybeSingle().then(({ data }: { data: Row | null }) => { if (data) take(data) })
   }, [uid]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Coming back to the tab: pick up changes made elsewhere (for example a friend's invite reward).
@@ -55,7 +62,7 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
     if (!supabase || !uid) return
     const back = () => {
       if (document.visibilityState !== 'visible') return
-      supabase!.from('profiles').select('*').maybeSingle().then(({ data }: { data: Row | null }) => { if (data) apply(data) })
+      supabase!.from('profiles').select('*').maybeSingle().then(({ data }: { data: Row | null }) => { if (data) take(data) })
     }
     document.addEventListener('visibilitychange', back)
     return () => document.removeEventListener('visibilitychange', back)
@@ -64,7 +71,7 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
   const rpc = async (fn: string, args: object) => {
     const { data, error } = await supabase!.rpc(fn, args)
     if (error) return error.message as string
-    apply(data as Row)
+    take(data as Row)
     return null
   }
 
@@ -72,6 +79,7 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
     enabled: !!supabase,
     email: session?.user.email ?? null,
     uid: uid ?? null,
+    username: uid ? username : null,
     createdAt: session?.user.created_at ?? null,
     verified: !!session?.user.email_confirmed_at,
     lastSignIn: session?.user.last_sign_in_at ?? null,
@@ -109,7 +117,7 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
       apply(null)
       return null
     },
-    signOut: async () => { await supabase!.auth.signOut(); apply(null) },
+    signOut: async () => { await supabase!.auth.signOut(); setUsername(null); apply(null) },
     week: async () => {
       const since = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10)
       const { data } = await supabase!.from('scores').select('day,score').gte('day', since).limit(3000)
@@ -124,6 +132,20 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
     invites: async () => {
       const { data, error } = await supabase!.rpc('my_referrals')
       return error ? null : (data as Invites)
+    },
+    signInOAuth: async provider => {
+      const { error } = await supabase!.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.origin } })
+      return error?.message ?? null
+    },
+    changeEmail: async email => {
+      const { error } = await supabase!.auth.updateUser({ email }, { emailRedirectTo: window.location.origin })
+      return error?.message ?? null
+    },
+    setUsername: name => rpc('set_username', { p_name: name }),
+    exportData: async () => {
+      const profile = (await supabase!.from('profiles').select('*').maybeSingle()).data
+      const scores = (await supabase!.from('scores').select('game_id,score,day,created_at').order('created_at', { ascending: true }).limit(5000)).data
+      return { profile, scores: scores ?? [] }
     },
     refCode: async () => {
       const { data, error } = await supabase!.rpc('get_ref_code')

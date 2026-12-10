@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Head, EMPTY, type Ctx } from './Sections'
 import { asLang } from './Legal'
+import { NameCard, EmailCard, DataCard, PreferencesTab, AboutTab } from './SettingsMore'
 import { type Info, INFO_KEY, LOCALE, REGIONS, detectRegion, readInfo } from './info'
 
 // Settings page: Account and Security.
 const EN = {
-  tabAccount: 'Account', tabSecurity: 'Security',
+  tabAccount: 'Account', tabSecurity: 'Security', tabPrefs: 'Preferences', tabAbout: 'About',
   info: 'Account information', name: 'Name', bio: 'Bio', email: 'E-mail', phone: 'Phone number', birth: 'Date of birth', region: 'Account region', regionPick: 'Choose a region', searchPh: 'Search a country', noMatch: 'No country found', autoNote: 'Detected automatically from your device. You can change it.',
   save: 'Save', saved: 'Saved', saveFail: 'Could not save on this device.', badPhone: 'Enter a valid phone number.', badBirth: 'Enter a valid date of birth.',
   noEmail: 'Not signed in', noteCloud: 'These details are saved on your account.', noteLocal: 'You are not signed in: these details stay on this device only.',
@@ -28,7 +29,7 @@ type Lang4 = ReturnType<typeof asLang>
 const S: Record<Lang4, Str> = {
   EN,
   FR: {
-    tabAccount: 'Compte', tabSecurity: 'Sécurité',
+    tabAccount: 'Compte', tabSecurity: 'Sécurité', tabPrefs: 'Préférences', tabAbout: 'À propos',
     info: 'Informations du compte', name: 'Nom', bio: 'Bio', email: 'E-mail', phone: 'Numéro de téléphone', birth: 'Date de naissance', region: 'Région du compte', regionPick: 'Choisir une région', searchPh: 'Rechercher un pays', noMatch: 'Aucun pays trouvé', autoNote: 'Détectée automatiquement depuis votre appareil. Vous pouvez la modifier.',
     save: 'Enregistrer', saved: 'Enregistré', saveFail: 'Impossible d’enregistrer sur cet appareil.', badPhone: 'Entrez un numéro de téléphone valide.', badBirth: 'Entrez une date de naissance valide.',
     noEmail: 'Non connecté', noteCloud: 'Ces informations sont enregistrées sur votre compte.', noteLocal: 'Vous n’êtes pas connecté : ces informations restent uniquement sur cet appareil.',
@@ -46,7 +47,7 @@ const S: Record<Lang4, Str> = {
    
   },
   ES: {
-    tabAccount: 'Cuenta', tabSecurity: 'Seguridad',
+    tabAccount: 'Cuenta', tabSecurity: 'Seguridad', tabPrefs: 'Preferencias', tabAbout: 'Acerca de',
     info: 'Información de la cuenta', name: 'Nombre', bio: 'Bio', email: 'Correo', phone: 'Número de teléfono', birth: 'Fecha de nacimiento', region: 'Región de la cuenta', regionPick: 'Elige una región', searchPh: 'Buscar un país', noMatch: 'No se encontró ningún país', autoNote: 'Detectada automáticamente desde tu dispositivo. Puedes cambiarla.',
     save: 'Guardar', saved: 'Guardado', saveFail: 'No se pudo guardar en este dispositivo.', badPhone: 'Introduce un teléfono válido.', badBirth: 'Introduce una fecha de nacimiento válida.',
     noEmail: 'Sin sesión', noteCloud: 'Estos datos se guardan en tu cuenta.', noteLocal: 'No has iniciado sesión: estos datos se quedan solo en este dispositivo.',
@@ -64,7 +65,7 @@ const S: Record<Lang4, Str> = {
    
   },
   AR: {
-    tabAccount: 'الحساب', tabSecurity: 'الأمان',
+    tabAccount: 'الحساب', tabSecurity: 'الأمان', tabPrefs: 'التفضيلات', tabAbout: 'حول',
     info: 'معلومات الحساب', name: 'الاسم', bio: 'نبذة عنك', email: 'البريد الإلكتروني', phone: 'رقم الهاتف', birth: 'تاريخ الميلاد', region: 'منطقة الحساب', regionPick: 'اختر منطقة', searchPh: 'ابحث عن دولة', noMatch: 'لم يتم العثور على دولة', autoNote: 'تم تحديدها تلقائيًا من جهازك. يمكنك تغييرها.',
     save: 'حفظ', saved: 'تم الحفظ', saveFail: 'تعذّر الحفظ على هذا الجهاز.', badPhone: 'أدخل رقم هاتف صحيحًا.', badBirth: 'أدخل تاريخ ميلاد صحيحًا.',
     noEmail: 'غير مسجَّل الدخول', noteCloud: 'تُحفظ هذه المعلومات في حسابك.', noteLocal: 'لم تسجّل الدخول: تبقى هذه المعلومات على هذا الجهاز فقط.',
@@ -146,8 +147,8 @@ const deviceName = () => {
 export function SettingsPage(ctx: Ctx) {
   const { t, lang } = ctx
   const L = asLang(lang), s = S[L]
-  const [tab, setTab] = useState<'account' | 'security'>('account')
-  const tabs = [['account', s.tabAccount], ['security', s.tabSecurity]] as const
+  const [tab, setTab] = useState<'account' | 'security' | 'prefs' | 'about'>('account')
+  const tabs = [['account', s.tabAccount], ['security', s.tabSecurity], ['prefs', s.tabPrefs], ['about', s.tabAbout]] as const
   const p: P = { ...ctx, s, L }
   return (
     <>
@@ -157,6 +158,8 @@ export function SettingsPage(ctx: Ctx) {
       </div>
       {tab === 'account' && <AccountTab {...p} />}
       {tab === 'security' && <SecurityTab {...p} />}
+      {tab === 'prefs' && <PreferencesTab lang={lang} setLang={ctx.setLang} L={L} />}
+      {tab === 'about' && <AboutTab lang={lang} L={L} />}
     </>
   )
 }
@@ -208,6 +211,8 @@ function AccountTab({ save, setSave, notify, cloud, s, L }: P) {
 
   return (
     <>
+      <NameCard cloud={cloud} notify={notify} L={L} />
+
       <section className="st-card">
         <h3>{s.info}</h3>
         <div className="st-grid">
@@ -225,6 +230,8 @@ function AccountTab({ save, setSave, notify, cloud, s, L }: P) {
         <p className="st-note">{cloud.email ? s.noteCloud : s.noteLocal}</p>
         <button className="primary-button" disabled={!dirty || busy} onClick={submit}>{s.save}</button>
       </section>
+
+      <DataCard cloud={cloud} notify={notify} L={L} />
 
       <section className="st-card danger">
         <h3>{s.del}</h3>
@@ -260,9 +267,10 @@ function SecurityTab({ notify, cloud, s, L }: P) {
   const outOthers = async () => { setBusy(true); notify((await cloud.signOutOthers()) ?? s.outDone); setBusy(false) }
   return (
     <>
+      <EmailCard cloud={cloud} notify={notify} L={L} />
+
       <section className="st-card">
         <h3>{s.verify}</h3>
-        <p className="st-note" dir="ltr">{cloud.email}</p>
         {cloud.verified
           ? <p className="st-ok">✓ {s.verified}</p>
           : <><p className="st-note">{s.notVerified}</p><button className="secondary-button" disabled={busy} onClick={sendLink}>{s.sendLink}</button></>}

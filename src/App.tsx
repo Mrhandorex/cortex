@@ -6,6 +6,7 @@ import { SidebarAuth } from './features/Auth'
 import { SettingsPage } from './features/Settings'
 import { ProfileExtras } from './features/ProfileExtras'
 import { InstallButton } from './features/Install'
+import { applyPrefs, feedback } from './features/prefs'
 import { ShareCard, captureRef, useReferralClaim } from './features/Referral'
 import { Coin, CoinAmount, coinAmount } from './features/Coin'
 import { Avatar, FRAMES } from './features/Avatar'
@@ -64,6 +65,7 @@ function App() {
 
   useEffect(captureRef, [])
   useEffect(touchSince, [])
+  useEffect(() => { applyPrefs() }, [])
   useReferralClaim(cloud, lang, notify)
 
   const navItems = [
@@ -77,7 +79,7 @@ function App() {
 
   const ActiveGame = activeGame ? GAMES[activeGame] : null
   const ctx = {
-    save, setSave, t, lang, notify, cloud,
+    save, setSave, t, lang, setLang, notify, cloud,
     go: (tab: string) => { setActiveTab(tab); setActiveGame(null); window.scrollTo(0, 0) },
     open: (id: string) => {
       setActiveTab('Home')
@@ -143,6 +145,7 @@ function App() {
               onComplete={({ score, coins: earned }) => {
                 // Streak bonus is added on the first finished game of a new day (same rule on the server).
                 setActivity(recordActivity(score))
+                feedback('done')
                 const bonus = streakBonus(save), msg = bonus ? `🔥 ${nextStreak(save)} ${t('streakDays')}! +${earned + bonus} MIND` : earned > 0 ? `+${earned} MIND` : ''
                 if (cloud.email) cloud.submit(activeGame as GameId, Math.min(score, SCORE_CAP[activeGame as GameId])).then(err => { if (err) notify(err); else if (msg) notify(msg) })
                 else { setSave(s => applyResult(s, activeGame as GameId, score, earned)); if (msg) notify(msg) }
