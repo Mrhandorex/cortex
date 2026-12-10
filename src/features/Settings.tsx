@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Head, EMPTY, type Ctx } from './Sections'
 import { asLang } from './Legal'
+import { countryOfZone } from './tzCountry'
 
 // Settings page: Account and Security.
 const EN = {
   tabAccount: 'Account', tabSecurity: 'Security',
-  info: 'Account information', name: 'Name', email: 'E-mail', phone: 'Phone number', birth: 'Date of birth', region: 'Account region', regionPick: 'Choose a region',
+  info: 'Account information', name: 'Name', email: 'E-mail', phone: 'Phone number', birth: 'Date of birth', region: 'Account region', regionPick: 'Choose a region', searchPh: 'Search a country', noMatch: 'No country found', autoNote: 'Detected automatically from your device. You can change it.',
   save: 'Save', saved: 'Saved', saveFail: 'Could not save on this device.', badPhone: 'Enter a valid phone number.', badBirth: 'Enter a valid date of birth.',
   noEmail: 'Not signed in', noteCloud: 'These details are saved on your account.', noteLocal: 'You are not signed in: these details stay on this device only.',
   del: 'Delete the account', delCloud: 'This permanently erases your account, your results, your purchases and your photo. It cannot be undone.',
@@ -28,7 +29,7 @@ const S: Record<Lang4, Str> = {
   EN,
   FR: {
     tabAccount: 'Compte', tabSecurity: 'Sécurité',
-    info: 'Informations du compte', name: 'Nom', email: 'E-mail', phone: 'Numéro de téléphone', birth: 'Date de naissance', region: 'Région du compte', regionPick: 'Choisir une région',
+    info: 'Informations du compte', name: 'Nom', email: 'E-mail', phone: 'Numéro de téléphone', birth: 'Date de naissance', region: 'Région du compte', regionPick: 'Choisir une région', searchPh: 'Rechercher un pays', noMatch: 'Aucun pays trouvé', autoNote: 'Détectée automatiquement depuis votre appareil. Vous pouvez la modifier.',
     save: 'Enregistrer', saved: 'Enregistré', saveFail: 'Impossible d’enregistrer sur cet appareil.', badPhone: 'Entrez un numéro de téléphone valide.', badBirth: 'Entrez une date de naissance valide.',
     noEmail: 'Non connecté', noteCloud: 'Ces informations sont enregistrées sur votre compte.', noteLocal: 'Vous n’êtes pas connecté : ces informations restent uniquement sur cet appareil.',
     del: 'Supprimer le compte', delCloud: 'Cela efface définitivement votre compte, vos résultats, vos achats et votre photo. Impossible d’annuler.',
@@ -46,7 +47,7 @@ const S: Record<Lang4, Str> = {
   },
   ES: {
     tabAccount: 'Cuenta', tabSecurity: 'Seguridad',
-    info: 'Información de la cuenta', name: 'Nombre', email: 'Correo', phone: 'Número de teléfono', birth: 'Fecha de nacimiento', region: 'Región de la cuenta', regionPick: 'Elige una región',
+    info: 'Información de la cuenta', name: 'Nombre', email: 'Correo', phone: 'Número de teléfono', birth: 'Fecha de nacimiento', region: 'Región de la cuenta', regionPick: 'Elige una región', searchPh: 'Buscar un país', noMatch: 'No se encontró ningún país', autoNote: 'Detectada automáticamente desde tu dispositivo. Puedes cambiarla.',
     save: 'Guardar', saved: 'Guardado', saveFail: 'No se pudo guardar en este dispositivo.', badPhone: 'Introduce un teléfono válido.', badBirth: 'Introduce una fecha de nacimiento válida.',
     noEmail: 'Sin sesión', noteCloud: 'Estos datos se guardan en tu cuenta.', noteLocal: 'No has iniciado sesión: estos datos se quedan solo en este dispositivo.',
     del: 'Eliminar la cuenta', delCloud: 'Esto borra para siempre tu cuenta, tus resultados, tus compras y tu foto. No se puede deshacer.',
@@ -64,7 +65,7 @@ const S: Record<Lang4, Str> = {
   },
   AR: {
     tabAccount: 'الحساب', tabSecurity: 'الأمان',
-    info: 'معلومات الحساب', name: 'الاسم', email: 'البريد الإلكتروني', phone: 'رقم الهاتف', birth: 'تاريخ الميلاد', region: 'منطقة الحساب', regionPick: 'اختر منطقة',
+    info: 'معلومات الحساب', name: 'الاسم', email: 'البريد الإلكتروني', phone: 'رقم الهاتف', birth: 'تاريخ الميلاد', region: 'منطقة الحساب', regionPick: 'اختر منطقة', searchPh: 'ابحث عن دولة', noMatch: 'لم يتم العثور على دولة', autoNote: 'تم تحديدها تلقائيًا من جهازك. يمكنك تغييرها.',
     save: 'حفظ', saved: 'تم الحفظ', saveFail: 'تعذّر الحفظ على هذا الجهاز.', badPhone: 'أدخل رقم هاتف صحيحًا.', badBirth: 'أدخل تاريخ ميلاد صحيحًا.',
     noEmail: 'غير مسجَّل الدخول', noteCloud: 'تُحفظ هذه المعلومات في حسابك.', noteLocal: 'لم تسجّل الدخول: تبقى هذه المعلومات على هذا الجهاز فقط.',
     del: 'حذف الحساب', delCloud: 'يمحو هذا حسابك ونتائجك ومشترياتك وصورتك نهائيًا. لا يمكن التراجع.',
@@ -90,6 +91,66 @@ const NO_INFO: Info = { name: '', aka: '', phone: '', birth: '', region: '' }
 const INFO_KEY = 'cortex-info-v1' // details typed while signed out stay in this browser only
 const toInfo = (o: Record<string, unknown>): Info => ({ name: String(o.name ?? ''), aka: String(o.aka ?? ''), phone: String(o.phone ?? ''), birth: String(o.birth ?? ''), region: String(o.region ?? '') })
 const readLocal = (): Info => { try { return toInfo(JSON.parse(localStorage.getItem(INFO_KEY) || '{}')) } catch { return NO_INFO } }
+
+// Best guess of the user's country with no network call: the device time zone first, then the region of the browser language.
+const detectRegion = (): string => {
+  const ok = (c: string) => (REGIONS.includes(c) ? c : '')
+  try { const c = ok(countryOfZone(Intl.DateTimeFormat().resolvedOptions().timeZone)); if (c) return c } catch { /* no Intl */ }
+  try {
+    for (const l of navigator.languages?.length ? navigator.languages : [navigator.language]) {
+      const c = ok(new Intl.Locale(l).region ?? ''); if (c) return c
+    }
+  } catch { /* no Intl.Locale */ }
+  return ''
+}
+const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+
+// Country picker with a search box, so nobody has to scroll through ~250 countries.
+function RegionPicker({ value, options, onPick, s }: { value: string; options: { c: string; n: string }[]; onPick: (c: string) => void; s: Str }) {
+  const [open, setOpen] = useState(false), [q, setQ] = useState(''), [act, setAct] = useState(0)
+  const box = useRef<HTMLDivElement | null>(null)
+  const list = useRef<HTMLUListElement | null>(null)
+  const f = fold(q)
+  const shown = f ? options.filter(o => fold(o.n).includes(f) || o.c.toLowerCase() === f) : options
+  const cur = options.find(o => o.c === value)
+  useEffect(() => {
+    if (!open) return
+    const away = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false) }
+    document.addEventListener('mousedown', away)
+    return () => document.removeEventListener('mousedown', away)
+  }, [open])
+  useEffect(() => { (list.current?.children[act] as HTMLElement | undefined)?.scrollIntoView?.({ block: 'nearest' }) }, [act, open])
+  const close = () => { setOpen(false); setQ('') }
+  const pick = (c: string) => { onPick(c); close() }
+  const choose = (c: string) => (e: { preventDefault(): void }) => { e.preventDefault(); pick(c) } // keeps focus, then picks
+  const key = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setAct(a => Math.min(a + 1, shown.length - 1)) }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setAct(a => Math.max(a - 1, 0)) }
+    else if (e.key === 'Enter') { e.preventDefault(); if (shown[act]) pick(shown[act].c) }
+    else if (e.key === 'Escape') { e.preventDefault(); close() }
+  }
+  return (
+    <div className="st-combo" ref={box}>
+      <button type="button" className="st-combo-btn" aria-haspopup="listbox" aria-expanded={open}
+        onClick={() => { setAct(Math.max(0, options.findIndex(o => o.c === value))); setOpen(o => !o) }}>
+        <span>{cur?.n ?? s.regionPick}</span><i aria-hidden>▾</i>
+      </button>
+      {open && (
+        <div className="st-combo-pop">
+          <input autoFocus className="st-combo-q" value={q} placeholder={s.searchPh} aria-label={s.searchPh} autoComplete="off"
+            onChange={e => { setQ(e.target.value); setAct(0) }} onKeyDown={key} />
+          <ul ref={list} role="listbox">
+            {shown.map((o, i) => (
+              <li key={o.c} role="option" aria-selected={o.c === value} className={(i === act ? 'act ' : '') + (o.c === value ? 'sel' : '')}
+                onMouseEnter={() => setAct(i)} onMouseDown={choose(o.c)}>{o.n}</li>
+            ))}
+            {!shown.length && <li className="none">{s.noMatch}</li>}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
 
 type P = Ctx & { s: Str; L: Lang4 }
 const LOCALE: Record<Lang4, string> = { EN: 'en', FR: 'fr', ES: 'es', AR: 'ar-u-nu-latn' }
@@ -121,7 +182,9 @@ export function SettingsPage(ctx: Ctx) {
 
 function AccountTab({ save, setSave, notify, cloud, s, L }: P) {
   const [bump, setBump] = useState(0)
-  const stored: Info = cloud.email ? toInfo(cloud.meta) : readLocal()
+  const raw: Info = cloud.email ? toInfo(cloud.meta) : readLocal()
+  const auto = useMemo(detectRegion, [])
+  const stored: Info = { ...raw, region: raw.region || auto } // nothing chosen yet: use the detected country
   const key = (cloud.email ?? '') + JSON.stringify(stored) + bump
   const [d, setD] = useState<Info>(stored)
   useEffect(() => { setD(stored) }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -172,12 +235,10 @@ function AccountTab({ save, setSave, notify, cloud, s, L }: P) {
           <label><span>{s.email}</span><input dir="ltr" readOnly value={cloud.email ?? ''} placeholder={s.noEmail} /></label>
           <label><span>{s.phone}</span><input dir="ltr" type="tel" value={d.phone} maxLength={20} autoComplete="tel" onChange={e => set('phone')(e.target.value)} /></label>
           <label><span>{s.birth}</span><input type="date" value={d.birth} min="1900-01-01" max={today} autoComplete="bday" onChange={e => set('birth')(e.target.value)} /></label>
-          <label className="wide"><span>{s.region}</span>
-            <select value={d.region} onChange={e => set('region')(e.target.value)}>
-              <option value="">{s.regionPick}</option>
-              {regions.map(r => <option key={r.c} value={r.c}>{r.n}</option>)}
-            </select>
-          </label>
+          <div className="wide st-field"><span>{s.region}</span>
+            <RegionPicker value={d.region} options={regions} onPick={set('region')} s={s} />
+            {!raw.region && !!auto && d.region === auto && <small className="st-note">{s.autoNote}</small>}
+          </div>
         </div>
         <p className="st-note">{cloud.email ? s.noteCloud : s.noteLocal}</p>
         <button className="primary-button" disabled={!dirty || busy} onClick={submit}>{s.save}</button>

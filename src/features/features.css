@@ -90,6 +90,20 @@
 .st-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
 .st-grid label,.st-confirm label{display:grid;gap:6px}
 .st-grid .wide{grid-column:1/-1}
+.st-field{display:grid;gap:6px}
+.st-grid .st-field>span{font-size:11px;color:#9fb0cc;font-weight:600}
+.st-combo{position:relative}
+.st-combo-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0b1224;color:#eef3ff;font:inherit;font-size:14px;text-align:start;cursor:pointer}
+.st-combo-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-combo-btn i{font-style:normal;opacity:.6}
+.st-combo-btn:focus-visible{outline:2px solid rgba(53,214,232,.5);outline-offset:1px}
+.st-combo-pop{position:absolute;inset-inline:0;top:calc(100% + 6px);z-index:30;background:#0b1224;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.55);padding:8px}
+.st-combo-pop input{margin-bottom:6px}
+.st-combo-pop ul{list-style:none;margin:0;padding:0;max-height:240px;overflow-y:auto;overscroll-behavior:contain}
+.st-combo-pop li{padding:9px 10px;border-radius:8px;font-size:14px;color:#dbe5fb;cursor:pointer}
+.st-combo-pop li.act{background:rgba(53,214,232,.14)}
+.st-combo-pop li.sel{color:#35d6e8;font-weight:700}
+.st-combo-pop li.none{color:#9fb0cc;cursor:default}
 .st-grid label span,.st-confirm label span{font-size:11px;color:#9fb0cc;font-weight:600}
 .st-card input,.st-card select{padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0b1224;color:#eef3ff;font:inherit;font-size:14px;width:100%;min-width:0}
 .st-card input:focus,.st-card select:focus{outline:2px solid rgba(53,214,232,.5);outline-offset:1px}
