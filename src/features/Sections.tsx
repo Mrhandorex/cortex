@@ -58,10 +58,10 @@ export const applyResult = (s: Save, id: string, score: number, coins: number): 
 })
 
 const X: Record<string, Record<string, string>> = {
-  EN: { photo: 'Upload my photo', photoOk: 'Profile photo updated', photoBad: 'Could not use this picture. Try a JPG or PNG under 12 MB.', buy: 'Buy', equip: 'Equip', on: 'Equipped', played: 'Games played', daily: 'Daily challenge', you: 'You', play: 'Play', demo: 'Demo ranking. The real global ranking arrives with online accounts.', poor: 'Not enough MIND Coins', best: 'Best', allAvatars: 'Avatars', avatars: 'Zodiac signs', gods: 'Gods of Egypt', frames: 'Frames', zodiacFrames: 'Zodiac frames' },
-  FR: { photo: 'Importer ma photo', photoOk: 'Photo de profil mise à jour', photoBad: 'Impossible d’utiliser cette image. Essayez un JPG ou PNG de moins de 12 Mo.', buy: 'Acheter', equip: 'Équiper', on: 'Équipé', played: 'Parties jouées', daily: 'Défi du jour', you: 'Vous', play: 'Jouer', demo: 'Classement de démonstration. Le vrai classement mondial arrivera avec les comptes en ligne.', poor: 'Pas assez de MIND Coins', best: 'Meilleur', allAvatars: 'Avatars', avatars: 'Signes du zodiaque', gods: 'Dieux d’Égypte', frames: 'Cadres', zodiacFrames: 'Cadres du zodiaque' },
-  ES: { photo: 'Subir mi foto', photoOk: 'Foto de perfil actualizada', photoBad: 'No se pudo usar esta imagen. Prueba con un JPG o PNG de menos de 12 MB.', buy: 'Comprar', equip: 'Equipar', on: 'Equipado', played: 'Partidas jugadas', daily: 'Desafío diario', you: 'Tú', play: 'Jugar', demo: 'Clasificación de demostración. La clasificación mundial real llegará con las cuentas en línea.', poor: 'MIND Coins insuficientes', best: 'Mejor', allAvatars: 'Avatares', avatars: 'Signos del zodiaco', gods: 'Dioses de Egipto', frames: 'Marcos', zodiacFrames: 'Marcos del zodiaco' },
-  AR: { photo: 'ارفع صورتي', photoOk: 'تم تحديث صورة الملف الشخصي', photoBad: 'تعذّر استعمال هذه الصورة. جرّب JPG أو PNG أقل من 12 ميغابايت.', buy: 'اشترِ', equip: 'استخدم', on: 'مُفعّل', played: 'الألعاب الملعوبة', daily: 'تحدي اليوم', you: 'أنت', play: 'العب', demo: 'ترتيب تجريبي. سيظهر الترتيب العالمي الحقيقي عند تفعيل الحسابات عبر الإنترنت.', poor: 'عملات مايند غير كافية', best: 'الأفضل', allAvatars: 'الصور الرمزية', avatars: 'الأبراج', gods: 'آلهة مصر', frames: 'الإطارات', zodiacFrames: 'إطارات الأبراج' },
+  EN: { photo: 'Upload my photo', photoOk: 'Profile photo updated', photoBad: 'Could not use this picture. Try a JPG or PNG under 12 MB.', buy: 'Buy', equip: 'Equip', on: 'Equipped', played: 'Games played', daily: 'Daily challenge', you: 'You', play: 'Play', demo: 'Demo ranking. The real global ranking arrives with online accounts.', poor: 'Not enough MIND Coins', best: 'Best', allAvatars: 'Avatars', avatars: 'Mythos', gods: 'Pantheon', frames: 'Frames', zodiacFrames: 'Aura' },
+  FR: { photo: 'Importer ma photo', photoOk: 'Photo de profil mise à jour', photoBad: 'Impossible d’utiliser cette image. Essayez un JPG ou PNG de moins de 12 Mo.', buy: 'Acheter', equip: 'Équiper', on: 'Équipé', played: 'Parties jouées', daily: 'Défi du jour', you: 'Vous', play: 'Jouer', demo: 'Classement de démonstration. Le vrai classement mondial arrivera avec les comptes en ligne.', poor: 'Pas assez de MIND Coins', best: 'Meilleur', allAvatars: 'Avatars', avatars: 'Mythos', gods: 'Pantheon', frames: 'Cadres', zodiacFrames: 'Aura' },
+  ES: { photo: 'Subir mi foto', photoOk: 'Foto de perfil actualizada', photoBad: 'No se pudo usar esta imagen. Prueba con un JPG o PNG de menos de 12 MB.', buy: 'Comprar', equip: 'Equipar', on: 'Equipado', played: 'Partidas jugadas', daily: 'Desafío diario', you: 'Tú', play: 'Jugar', demo: 'Clasificación de demostración. La clasificación mundial real llegará con las cuentas en línea.', poor: 'MIND Coins insuficientes', best: 'Mejor', allAvatars: 'Avatares', avatars: 'Mythos', gods: 'Pantheon', frames: 'Marcos', zodiacFrames: 'Aura' },
+  AR: { photo: 'ارفع صورتي', photoOk: 'تم تحديث صورة الملف الشخصي', photoBad: 'تعذّر استعمال هذه الصورة. جرّب JPG أو PNG أقل من 12 ميغابايت.', buy: 'اشترِ', equip: 'استخدم', on: 'مُفعّل', played: 'الألعاب الملعوبة', daily: 'تحدي اليوم', you: 'أنت', play: 'العب', demo: 'ترتيب تجريبي. سيظهر الترتيب العالمي الحقيقي عند تفعيل الحسابات عبر الإنترنت.', poor: 'عملات مايند غير كافية', best: 'الأفضل', allAvatars: 'الصور الرمزية', avatars: 'Mythos', gods: 'Pantheon', frames: 'الإطارات', zodiacFrames: 'Aura' },
 }
 
 export function Head({ eyebrow, title }: { eyebrow?: string; title: string }) {
@@ -141,13 +141,14 @@ export function StorePage({ save, setSave, notify, t, lang, cloud }: Ctx) {
   const card = (kind: 'avatar' | 'frame', v: string, price: number) => {
     const on = save[kind] === v, has = save.owned.includes(kind + v)
     return (
-      <div key={kind + v} className="sx-item">
+      <div key={kind + v} className={'sx-item' + (on ? ' on' : has ? ' owned' : '')} role="button" tabIndex={on ? -1 : 0} aria-disabled={on}
+        aria-label={on ? x.on : has ? x.equip : `${x.buy} ${price}`}
+        onClick={() => { if (!on) choose(kind, v, price) }}
+        onKeyDown={e => { if (!on && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choose(kind, v, price) } }}>
         {kind === 'frame'
           ? <Avatar size={132} frame={v} empty />
           : <Avatar size={132} avatar={v} />}
-        <button className={on ? 'ghost-button' : 'secondary-button'} disabled={on} onClick={() => choose(kind, v, price)}>
-          {on ? x.on : has ? x.equip : `${x.buy} · ${price} ✦`}
-        </button>
+        <span className="sx-tag">{on ? x.on : has ? x.equip : `${price} ✦`}</span>
       </div>
     )
   }

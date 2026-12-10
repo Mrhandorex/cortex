@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 :root{font-family:'DM Sans',sans-serif;color:#eef3ff;background:#080d1c;font-synthesis:none;text-rendering:optimizeLegibility;font-smooth:always;font-optical-sizing:auto;font-weight:400;--bg:#080d1c;--panel:#10182b;--panel2:#131e34;--line:rgba(155,180,220,.12);--muted:#8492ae;--cyan:#35d6e8;--violet:#a78bfa;--amber:#f5b94c}
 *{box-sizing:border-box}body{margin:0;min-width:320px;min-height:100vh;background:radial-gradient(ellipse at 80% -20%,rgba(51,82,160,.18),transparent 42%),var(--bg)}button,select{font:inherit}button{cursor:pointer}
