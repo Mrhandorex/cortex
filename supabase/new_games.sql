@@ -1,12 +1,12 @@
--- CORTEX — accept scores from the new game Water Pour (Number Hunt and Mental Math Rush were removed).
+-- CORTEX — accept scores from the new games Water Pour and Logic Quiz (Number Hunt and Mental Math Rush were removed).
 -- Run once: Supabase > SQL Editor > New query > paste > Run. Safe to run again.
--- It replaces the score function so it knows the current game ids (max score per game: 3000, same as the other long games).
+-- It replaces the score function so it knows the current game ids (max score: 3000 for Water Pour, 2000 for Logic Quiz).
 
 create or replace function public.submit_score(p_game text, p_score int) returns public.profiles
 language plpgsql security definer set search_path = public as $$
 declare
   -- Highest score one finished round can reach (Connect Logic: one level; the others: one whole game).
-  caps constant jsonb := '{"connect":80,"odd-one-out":2000,"pattern-master":3000,"memory-flash":5000,"matchstick":3000,"water-pour":3000}';
+  caps constant jsonb := '{"connect":80,"odd-one-out":2000,"pattern-master":3000,"memory-flash":5000,"matchstick":3000,"water-pour":3000,"logic-quiz":2000}';
   today date := (now() at time zone 'utc')::date;
   r public.profiles; new_streak int; bonus int := 0;
 begin

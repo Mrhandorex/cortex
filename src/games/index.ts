@@ -3,6 +3,7 @@ import ConnectLogic from './ConnectLogic'
 import Matchstick from './Matchstick'
 import MemoryFlash from './MemoryFlash'
 import OddOneOut from './OddOneOut'
+import LogicQuiz from './LogicQuiz'
 import PatternMaster from './PatternMaster'
 import WaterPour from './WaterPour'
 
@@ -16,4 +17,5 @@ export const GAMES = {
   'memory-flash': MemoryFlash,
   matchstick: Matchstick,
   'water-pour': WaterPour,
+  'logic-quiz': LogicQuiz,
 }
