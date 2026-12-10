@@ -154,3 +154,9 @@
 @media(max-width:640px){.st-purse-item .coin-img{width:54px;height:54px}.st-purse-item b{font-size:20px}}
 
 .inst-steps{margin:0;padding-inline-start:20px;display:grid;gap:10px;color:#c8d4eb;font-size:13px;line-height:1.6}
+.share-card{margin:28px 0 8px;gap:16px;flex-wrap:nowrap}
+.share-ico{flex:none;display:grid;place-items:center}
+.share-copy{flex:1;min-width:0}
+.share-copy h3{margin:0 0 4px}
+.share-hint{color:#f5b94c;margin-top:6px}
+@media(max-width:640px){.share-card{flex-wrap:wrap}.share-copy{flex-basis:calc(100% - 60px)}.share-card .primary-button{width:100%}}

@@ -7,6 +7,7 @@ export type BoardRow = { username: string; score: number; is_me: boolean }
 export type Cloud = {
   enabled: boolean
   email: string | null
+  uid: string | null
   verified: boolean // the e-mail address was confirmed (by opening a link sent to it)
   lastSignIn: string | null // ISO date of the last sign-in on this account
   meta: Record<string, string> // optional account details (name, phone, birth, region)
@@ -16,6 +17,8 @@ export type Cloud = {
   updateMeta: (m: Record<string, string>) => Promise<string | null>
   signOutOthers: () => Promise<string | null>
   deleteAccount: () => Promise<string | null>
+  refCode: () => Promise<string | null> // personal invite code (created on first use)
+  claimReferral: (code: string) => Promise<string | null> // new account used a friend's link: 1 Gold coin each
   signOut: () => Promise<void>
   submit: (game: string, score: number) => Promise<string | null>
   choose: (kind: 'avatar' | 'frame', v: string) => Promise<string | null>
@@ -40,6 +43,17 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
     supabase.from('profiles').select('*').maybeSingle().then(({ data }: { data: Row | null }) => { if (data) apply(data) })
   }, [uid]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Coming back to the tab: pick up changes made elsewhere (for example a friend's invite reward).
+  useEffect(() => {
+    if (!supabase || !uid) return
+    const back = () => {
+      if (document.visibilityState !== 'visible') return
+      supabase!.from('profiles').select('*').maybeSingle().then(({ data }: { data: Row | null }) => { if (data) apply(data) })
+    }
+    document.addEventListener('visibilitychange', back)
+    return () => document.removeEventListener('visibilitychange', back)
+  }, [uid]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const rpc = async (fn: string, args: object) => {
     const { data, error } = await supabase!.rpc(fn, args)
     if (error) return error.message as string
@@ -50,11 +64,15 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
   return {
     enabled: !!supabase,
     email: session?.user.email ?? null,
+    uid: uid ?? null,
     verified: !!session?.user.email_confirmed_at,
     lastSignIn: session?.user.last_sign_in_at ?? null,
     meta: Object.fromEntries(Object.entries(session?.user.user_metadata ?? {}).filter(([, v]) => typeof v === 'string')) as Record<string, string>,
     signIn: async email => {
-      const { error } = await supabase!.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } })
+      // a friend's invite code travels with the sign-up, so it survives opening the e-mail link in another browser
+      let ref = ''
+      try { ref = localStorage.getItem('cortex-ref') || '' } catch { /* storage unavailable */ }
+      const { error } = await supabase!.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin, ...(ref ? { data: { ref } } : {}) } })
       return error?.message ?? null
     },
     signInPassword: async (email, password) => {
@@ -84,6 +102,11 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
       return null
     },
     signOut: async () => { await supabase!.auth.signOut(); apply(null) },
+    refCode: async () => {
+      const { data, error } = await supabase!.rpc('get_ref_code')
+      return error ? null : (data as string)
+    },
+    claimReferral: code => rpc('claim_referral', { p_code: code }),
     submit: (game, score) => rpc('submit_score', { p_game: game, p_score: score }),
     choose: (kind, v) => rpc('choose_item', { p_kind: kind, p_value: v }),
     photo: async jpeg => {

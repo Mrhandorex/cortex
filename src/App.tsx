@@ -6,6 +6,7 @@ import { SidebarAuth } from './features/Auth'
 import { SettingsPage } from './features/Settings'
 import { ProfileExtras } from './features/ProfileExtras'
 import { InstallButton } from './features/Install'
+import { ShareCard, captureRef, useReferralClaim } from './features/Referral'
 import { Coin, CoinAmount, coinAmount } from './features/Coin'
 import { Avatar, FRAMES } from './features/Avatar'
 import { GameCover } from './features/GameCover'
@@ -60,6 +61,9 @@ function App() {
     setToast(message)
     window.setTimeout(() => setToast(''), 2300)
   }
+
+  useEffect(captureRef, [])
+  useReferralClaim(cloud, lang, notify)
 
   const navItems = [
     { id: 'Home', label: 'Home', icon: Brain },
@@ -177,6 +181,8 @@ function App() {
                 <div className="game-info"><div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{g.desc}</p></div><span className="arrow-circle"><ChevronRight size={17}/></span></div>
               </button>)}
             </section>
+
+            <ShareCard cloud={cloud} lang={lang} notify={notify} />
 
             <footer className="page-footer"><span>© 2026 CORTEX · <a href="#privacy">{LEGAL_LINKS[asLang(lang)].privacy}</a> · <a href="#terms">{LEGAL_LINKS[asLang(lang)].terms}</a></span><span>THINK. SOLVE. COMPETE.</span><span>BUILT FOR CURIOUS MINDS</span></footer>
           </>}
