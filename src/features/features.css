@@ -159,4 +159,5 @@
 .share-copy{flex:1;min-width:0}
 .share-copy h3{margin:0 0 4px}
 .share-hint{color:#f5b94c;margin-top:6px}
-@media(max-width:640px){.share-card{flex-wrap:wrap}.share-copy{flex-basis:calc(100% - 60px)}.share-card .primary-button{width:100%}}
+@media(max-width:640px){.share-card{flex-wrap:wrap}.share-copy{flex-basis:calc(100% - 60px)}}
+.share-card .primary-button{min-width:100px;justify-content:center} /* same size as the Play now button */
