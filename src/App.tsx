@@ -5,6 +5,7 @@ import { useCloud } from './features/cloud'
 import { SidebarAuth } from './features/Auth'
 import { SettingsPage } from './features/Settings'
 import { ProfileExtras } from './features/ProfileExtras'
+import { InstallButton } from './features/Install'
 import { Coin, CoinAmount, coinAmount } from './features/Coin'
 import { Avatar, FRAMES } from './features/Avatar'
 import { GameCover } from './features/GameCover'
@@ -37,15 +38,6 @@ function App() {
   const cloud = useCloud(r => setSave(s => r ? { ...s, coins: r.coins, xp: r.xp, played: r.played, best: r.best, owned: r.owned, avatar: r.avatar, frame: r.frame, days: r.days ?? s.days, streak: r.streak ?? s.streak, bestStreak: r.best_streak ?? s.bestStreak, lastDay: r.last_day ?? s.lastDay } : EMPTY))
   const coins = save.coins
   const [toast, setToast] = useState('')
-  // "Install the app" button: shown when the browser offers to install CORTEX (Chrome, Edge, Android).
-  const [installEvt, setInstallEvt] = useState<(Event & { prompt: () => Promise<void> }) | null>(null)
-  useEffect(() => {
-    const on = (e: Event) => { e.preventDefault(); setInstallEvt(e as Event & { prompt: () => Promise<void> }) }
-    const done = () => setInstallEvt(null)
-    window.addEventListener('beforeinstallprompt', on)
-    window.addEventListener('appinstalled', done)
-    return () => { window.removeEventListener('beforeinstallprompt', on); window.removeEventListener('appinstalled', done) }
-  }, [])
   const [activeGame, setActiveGame] = useState<GameId | null>(null)
   const t = (id: string) => translations[lang][id] || id
   // Time spent in each game: counted while a game is open and this tab is visible, saved every 10 seconds and when the game closes.
@@ -111,7 +103,7 @@ function App() {
             <div className="streak-icon"><Flame size={18}/></div>
             <div><strong>{liveStreak(save)} {t('streakDays')}</strong><small>{save.lastDay === new Date().toISOString().slice(0, 10) ? t('streakDone') : liveStreak(save) > 0 ? t('streakKeep') : t('streakStart')}</small></div>
           </div>
-          {installEvt && <button className="install-button" onClick={() => { installEvt.prompt().finally(() => setInstallEvt(null)) }}>⬇ {t('install')}</button>}
+          <InstallButton lang={lang} />
           {/* gradient shared by the Home icon: same colours as the CORTEX logo */}
           <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs>
             <linearGradient id="cortex-grad" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22">

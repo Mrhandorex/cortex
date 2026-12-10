@@ -152,3 +152,5 @@
 .st-purse-item.zero .coin-img{opacity:.35;filter:grayscale(.6)}
 .st-purse-item.zero b{color:#6f7fa0}
 @media(max-width:640px){.st-purse-item .coin-img{width:54px;height:54px}.st-purse-item b{font-size:20px}}
+
+.inst-steps{margin:0;padding-inline-start:20px;display:grid;gap:10px;color:#c8d4eb;font-size:13px;line-height:1.6}
