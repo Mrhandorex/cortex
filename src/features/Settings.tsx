@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Head, EMPTY, type Ctx } from './Sections'
 import { asLang } from './Legal'
-import { coinText } from './Coin'
 
 // Settings page: Account and Security.
 const EN = {
@@ -9,7 +8,6 @@ const EN = {
   info: 'Account information', name: 'Name', email: 'E-mail', phone: 'Phone number', birth: 'Date of birth', region: 'Account region', regionPick: 'Choose a region',
   save: 'Save', saved: 'Saved', saveFail: 'Could not save on this device.', badPhone: 'Enter a valid phone number.', badBirth: 'Enter a valid date of birth.',
   noEmail: 'Not signed in', noteCloud: 'These details are saved on your account.', noteLocal: 'You are not signed in: these details stay on this device only.',
-  share: 'Share profile', shareText: 'Send your CORTEX score to your friends.', shareMsg: 'CORTEX: {coins} in my wallet and a total best score of {best}. Come and beat me!', copied: 'Message copied.',
   del: 'Delete the account', delCloud: 'This permanently erases your account, your results, your purchases and your photo. It cannot be undone.',
   delLocal: 'You are not signed in: this erases the progress and details saved on this device. It cannot be undone.',
   delType: 'Type {word} to confirm', word: 'DELETE', delGo: 'Delete permanently', cancel: 'Cancel', delNoServer: 'Account deletion is not enabled on the server yet.',
@@ -33,7 +31,6 @@ const S: Record<Lang4, Str> = {
     info: 'Informations du compte', name: 'Nom', email: 'E-mail', phone: 'Numéro de téléphone', birth: 'Date de naissance', region: 'Région du compte', regionPick: 'Choisir une région',
     save: 'Enregistrer', saved: 'Enregistré', saveFail: 'Impossible d’enregistrer sur cet appareil.', badPhone: 'Entrez un numéro de téléphone valide.', badBirth: 'Entrez une date de naissance valide.',
     noEmail: 'Non connecté', noteCloud: 'Ces informations sont enregistrées sur votre compte.', noteLocal: 'Vous n’êtes pas connecté : ces informations restent uniquement sur cet appareil.',
-    share: 'Partager le profil', shareText: 'Envoyez votre score CORTEX à vos amis.', shareMsg: 'CORTEX : {coins} dans mon portefeuille et un total de meilleurs scores de {best}. Venez me battre !', copied: 'Message copié.',
     del: 'Supprimer le compte', delCloud: 'Cela efface définitivement votre compte, vos résultats, vos achats et votre photo. Impossible d’annuler.',
     delLocal: 'Vous n’êtes pas connecté : cela efface la progression et les informations enregistrées sur cet appareil. Impossible d’annuler.',
     delType: 'Tapez {word} pour confirmer', word: 'SUPPRIMER', delGo: 'Supprimer définitivement', cancel: 'Annuler', delNoServer: 'La suppression du compte n’est pas encore activée sur le serveur.',
@@ -52,7 +49,6 @@ const S: Record<Lang4, Str> = {
     info: 'Información de la cuenta', name: 'Nombre', email: 'Correo', phone: 'Número de teléfono', birth: 'Fecha de nacimiento', region: 'Región de la cuenta', regionPick: 'Elige una región',
     save: 'Guardar', saved: 'Guardado', saveFail: 'No se pudo guardar en este dispositivo.', badPhone: 'Introduce un teléfono válido.', badBirth: 'Introduce una fecha de nacimiento válida.',
     noEmail: 'Sin sesión', noteCloud: 'Estos datos se guardan en tu cuenta.', noteLocal: 'No has iniciado sesión: estos datos se quedan solo en este dispositivo.',
-    share: 'Compartir perfil', shareText: 'Envía tu puntuación de CORTEX a tus amigos.', shareMsg: 'CORTEX: {coins} en mi cartera y una suma de mejores puntuaciones de {best}. ¡Ven a ganarme!', copied: 'Mensaje copiado.',
     del: 'Eliminar la cuenta', delCloud: 'Esto borra para siempre tu cuenta, tus resultados, tus compras y tu foto. No se puede deshacer.',
     delLocal: 'No has iniciado sesión: esto borra el progreso y los datos guardados en este dispositivo. No se puede deshacer.',
     delType: 'Escribe {word} para confirmar', word: 'ELIMINAR', delGo: 'Eliminar para siempre', cancel: 'Cancelar', delNoServer: 'La eliminación de cuentas aún no está activada en el servidor.',
@@ -71,7 +67,6 @@ const S: Record<Lang4, Str> = {
     info: 'معلومات الحساب', name: 'الاسم', email: 'البريد الإلكتروني', phone: 'رقم الهاتف', birth: 'تاريخ الميلاد', region: 'منطقة الحساب', regionPick: 'اختر منطقة',
     save: 'حفظ', saved: 'تم الحفظ', saveFail: 'تعذّر الحفظ على هذا الجهاز.', badPhone: 'أدخل رقم هاتف صحيحًا.', badBirth: 'أدخل تاريخ ميلاد صحيحًا.',
     noEmail: 'غير مسجَّل الدخول', noteCloud: 'تُحفظ هذه المعلومات في حسابك.', noteLocal: 'لم تسجّل الدخول: تبقى هذه المعلومات على هذا الجهاز فقط.',
-    share: 'مشاركة الملف الشخصي', shareText: 'أرسل نتيجتك في CORTEX إلى أصدقائك.', shareMsg: 'CORTEX: {coins} في محفظتي ومجموع أفضل النتائج {best}. تعال وتحدَّني!', copied: 'تم نسخ الرسالة.',
     del: 'حذف الحساب', delCloud: 'يمحو هذا حسابك ونتائجك ومشترياتك وصورتك نهائيًا. لا يمكن التراجع.',
     delLocal: 'لم تسجّل الدخول: يمحو هذا التقدم والمعلومات المحفوظة على هذا الجهاز. لا يمكن التراجع.',
     delType: 'اكتب {word} للتأكيد', word: 'حذف', delGo: 'احذف نهائيًا', cancel: 'إلغاء', delNoServer: 'حذف الحساب غير مفعّل على الخادم بعد.',
@@ -153,15 +148,6 @@ function AccountTab({ save, setSave, notify, cloud, s, L }: P) {
     setBusy(false)
   }
 
-  const total = Object.values(save.best).reduce((a, b) => a + b, 0)
-  const share = async () => {
-    const who = stored.name.trim()
-    const text = (who ? who + ' — ' : '') + s.shareMsg.replace('{coins}', coinText(save.coins, L)).replace('{best}', String(total))
-    const url = location.origin
-    try { if (navigator.share) { await navigator.share({ title: 'CORTEX', text, url }); return } } catch (e) { if ((e as Error).name === 'AbortError') return }
-    try { await navigator.clipboard.writeText(`${text} ${url}`); notify(s.copied) } catch { notify(url) }
-  }
-
   const [askDel, setAskDel] = useState(false), [word, setWord] = useState(''), [deleting, setDeleting] = useState(false)
   const wipeAndReload = () => {
     try { Object.keys(localStorage).filter(k => k.startsWith('cortex-')).forEach(k => localStorage.removeItem(k)) } catch { /* storage unavailable */ }
@@ -194,11 +180,6 @@ function AccountTab({ save, setSave, notify, cloud, s, L }: P) {
         </div>
         <p className="st-note">{cloud.email ? s.noteCloud : s.noteLocal}</p>
         <button className="primary-button" disabled={!dirty || busy} onClick={submit}>{s.save}</button>
-      </section>
-
-      <section className="st-card st-line">
-        <div><h3>{s.share}</h3><p className="st-note">{s.shareText}</p></div>
-        <button className="secondary-button" onClick={share}>{s.share}</button>
       </section>
 
       <section className="st-card danger">
