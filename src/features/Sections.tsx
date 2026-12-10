@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { blobToDataUrl, squarePhoto } from './photo'
 import { Avatar, FRAMES, GOD_AVATARS, ZODIAC_AVATARS } from './Avatar'
+import { CoinAmount } from './Coin'
 import { GameCover } from './GameCover'
 import type { BoardRow, Cloud } from './cloud'
 import './features.css'
@@ -64,7 +65,7 @@ const X: Record<string, Record<string, string>> = {
   AR: { photo: 'ارفع صورتي', photoOk: 'تم تحديث صورة الملف الشخصي', photoBad: 'تعذّر استعمال هذه الصورة. جرّب JPG أو PNG أقل من 12 ميغابايت.', buy: 'اشترِ', equip: 'استخدم', on: 'مُفعّل', played: 'الألعاب الملعوبة', daily: 'تحدي اليوم', you: 'أنت', play: 'العب', demo: 'ترتيب تجريبي. سيظهر الترتيب العالمي الحقيقي عند تفعيل الحسابات عبر الإنترنت.', poor: 'عملات مايند غير كافية', best: 'الأفضل', allAvatars: 'الصور الرمزية', avatars: 'Mythos', gods: 'Pantheon', frames: 'الإطارات', zodiacFrames: 'Aura' },
 }
 
-export function Head({ eyebrow, title }: { eyebrow?: string; title: string }) {
+export function Head({ eyebrow, title }: { eyebrow?: ReactNode; title: string }) {
   return <section className="section-heading"><div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h2>{title}</h2></div></section>
 }
 
@@ -148,13 +149,13 @@ export function StorePage({ save, setSave, notify, t, lang, cloud }: Ctx) {
         {kind === 'frame'
           ? <Avatar size={132} frame={v} empty />
           : <Avatar size={132} avatar={v} />}
-        <span className="sx-tag">{on ? x.on : has ? x.equip : `${price} ✦`}</span>
+        <span className="sx-tag">{on ? x.on : has ? x.equip : <CoinAmount n={price} lang={lang} size={18} />}</span>
       </div>
     )
   }
   return (
     <>
-      <Head eyebrow={`${save.coins} ✦`} title={t('store')} />
+      <Head eyebrow={<CoinAmount n={save.coins} lang={lang} size={20} />} title={t('store')} />
       <h2 className="sx-title">{x.allAvatars}</h2>
       <div className="sx-sub">{x.avatars}</div>
       <div className="sx-grid">{ZODIAC_AVATARS.map(a => card('avatar', a.id, a.price))}</div>

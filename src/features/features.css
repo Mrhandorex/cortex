@@ -82,7 +82,6 @@
 .st-tab.on{background:rgba(53,214,232,.12);border-color:rgba(53,214,232,.5);color:#eef3ff}
 .st-card{border:1px solid var(--line);border-radius:14px;background:#10182a;padding:18px;margin-bottom:14px;display:grid;gap:12px;justify-items:start}
 .st-card.st-line{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.st-card.st-coins{display:flex;align-items:center;gap:16px}
 .st-card.danger{border-color:rgba(248,113,113,.35)}
 .st-card h3{margin:0;font-family:'Space Grotesk',sans-serif;font-size:16px;display:flex;align-items:baseline;gap:8px}
 .st-card h3 small{color:var(--muted);font-size:11px;font-weight:500}
@@ -112,8 +111,6 @@
 .st-total{margin:0;color:var(--muted);font-size:12px}
 .st-star{background:none;border:0;font-size:24px;color:#6f7fa0;cursor:pointer;padding:4px 8px;line-height:1}
 .st-star.on{color:#f5b94c}
-.st-coin{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:28px;color:#f5b94c;background:rgba(245,185,76,.1);border:1px solid rgba(245,185,76,.4);flex:none}
-.st-big{margin:0;font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700}
 .st-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;width:100%}
 .st-item{display:grid;justify-items:center;gap:6px;padding:12px 6px;border-radius:12px;border:1px solid var(--line);background:#0b1224}
 .st-item.on{border-color:rgba(53,214,232,.5);background:rgba(53,214,232,.07)}
@@ -121,3 +118,17 @@
 @media(max-width:640px){.st-grid{grid-template-columns:1fr}.st-card{padding:15px}}
 /* the flame glow of a framed avatar at the right edge of the top bar must not make the page scroll sideways */
 .main-area{overflow-x:clip}
+
+/* Silver / Gold / Platinum coins */
+.coin-amt{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+.coin-amt b{font-weight:inherit}
+.coin-img{display:block;flex:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+.coin-pill strong,.coin-pill .coin-amt{font-weight:700;font-size:13px;color:#eef3ff}
+.stat-icon.amber .coin-img{filter:drop-shadow(0 2px 5px rgba(0,0,0,.4))}
+.st-purse{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.st-purse-item{display:grid;justify-items:center;gap:6px;padding:14px 6px;border-radius:12px;background:#0b1224;border:1px solid var(--line)}
+.st-purse-item b{font-family:'Space Grotesk',sans-serif;font-size:24px}
+.st-purse-item small{color:var(--muted);font-size:11px;letter-spacing:.5px}
+.st-purse-item.zero .coin-img{opacity:.35;filter:grayscale(.6)}
+.st-purse-item.zero b{color:#6f7fa0}
+@media(max-width:640px){.st-purse-item .coin-img{width:54px;height:54px}.st-purse-item b{font-size:20px}}

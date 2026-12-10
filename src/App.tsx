@@ -4,6 +4,7 @@ import { GAMES, type Lang } from './games'
 import { useCloud } from './features/cloud'
 import { SidebarAuth } from './features/Auth'
 import { SettingsPage } from './features/Settings'
+import { Coin, CoinAmount, coinAmount } from './features/Coin'
 import { Avatar, FRAMES } from './features/Avatar'
 import { GameCover } from './features/GameCover'
 import { DAILY_GOAL, readActivity, recordActivity } from './features/activity'
@@ -128,7 +129,7 @@ function App() {
           <button className="mobile-menu icon-button" onClick={() => setMobileMenu(true)} aria-label="Open menu"><Menu size={20}/></button>
           <div className="breadcrumb"><span>Workspace</span><ChevronRight size={14}/><strong>{activeTab}</strong></div>
           <div className="top-actions">
-            <div className="coin-pill"><span className="coin-glyph">✦</span><strong>{coins}</strong><small>MIND</small></div>
+            <div className="coin-pill"><CoinAmount n={coins} lang={lang} size={22} /><small>MIND</small></div>
             <select value={lang} onChange={e => setLang(e.target.value)} aria-label={t('language')} className="language-select">
               <option value="EN">EN</option><option value="FR">FR</option><option value="ES">ES</option><option value="AR">عربي</option>
             </select>
@@ -159,7 +160,7 @@ function App() {
             <section className="stats-grid">
               <div className="stat-card"><div className="stat-icon cyan"><Zap size={18}/></div><div><small>{t('score')}</small><strong>{save.xp.toLocaleString('en-US')}</strong>{activity.weekXp > 0 ? <span className="stat-trend">↑ +{activity.weekXp.toLocaleString('en-US')} {t('thisWeek')}</span> : <span className="stat-muted">{t('noWeek')}</span>}</div></div>
               <div className="stat-card"><div className="stat-icon violet"><Flame size={18}/></div><div><small>{t('streak')}</small><strong>{String(liveStreak(save)).padStart(2, '0')} <em>{t('daysWord')}</em></strong><span className="stat-muted">{t('bestLbl')}: {save.bestStreak ?? 0} {t('daysWord')}</span></div></div>
-              <div className="stat-card"><div className="stat-icon amber"><span>✦</span></div><div><small>{t('coins')}</small><strong>{coins}</strong><span className="stat-muted">{t('earnMore')}</span></div></div>
+              <div className="stat-card"><div className="stat-icon amber"><Coin tier={coinAmount(coins).tier} size={30} /></div><div><small>{t('coins')}</small><strong>{coinAmount(coins).text}</strong><span className="stat-muted">{t('earnMore')}</span></div></div>
             </section>
 
             <section className="daily-banner">

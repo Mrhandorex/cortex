@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Head, META, EMPTY, type Ctx } from './Sections'
 import { Avatar, AVATARS, FRAMES, LEGACY_AVATARS } from './Avatar'
 import { asLang } from './Legal'
+import { Coin, coinName, coinText, UNIT, type Tier } from './Coin'
 
 // Settings page: Account, Security, Activity center and Wallet.
 const EN = {
@@ -9,7 +10,7 @@ const EN = {
   info: 'Account information', name: 'Name', email: 'E-mail', phone: 'Phone number', birth: 'Date of birth', region: 'Account region', regionPick: 'Choose a region',
   save: 'Save', saved: 'Saved', saveFail: 'Could not save on this device.', badPhone: 'Enter a valid phone number.', badBirth: 'Enter a valid date of birth.',
   noEmail: 'Not signed in', noteCloud: 'These details are saved on your account.', noteLocal: 'You are not signed in: these details stay on this device only.',
-  share: 'Share profile', shareText: 'Send your CORTEX score to your friends.', shareMsg: 'CORTEX: {coins} MIND coins and a total best score of {best}. Come and beat me!', copied: 'Message copied.',
+  share: 'Share profile', shareText: 'Send your CORTEX score to your friends.', shareMsg: 'CORTEX: {coins} in my wallet and a total best score of {best}. Come and beat me!', copied: 'Message copied.',
   del: 'Delete the account', delCloud: 'This permanently erases your account, your results, your purchases and your photo. It cannot be undone.',
   delLocal: 'You are not signed in: this erases the progress and details saved on this device. It cannot be undone.',
   delType: 'Type {word} to confirm', word: 'DELETE', delGo: 'Delete permanently', cancel: 'Cancel', delNoServer: 'Account deletion is not enabled on the server yet.',
@@ -20,7 +21,7 @@ const EN = {
   devices: 'Connected devices', thisDevice: 'This device', activeNow: 'Active now', lastSignIn: 'Last sign-in', outOthers: 'Sign out the other devices',
   outDone: 'The other devices were signed out.', devNote: 'Only this device is listed. The button signs out every other device at once.',
   fav: 'Favourite games', favHint: 'Tap the star to add or remove a favourite.', timeT: 'Time spent per game', noTime: 'No play time recorded yet.', total: 'Total', bestT: 'Best score per game',
-  coins: 'Coins', coinsSub: 'MIND Coins balance', icons: 'Icons', frames: 'Frames', none: 'Nothing bought yet.', equipped: 'Equipped', openStore: 'Open the store',
+  coins: 'Coins', coinsSub: 'Silver is the base coin: 1 Gold = 1,000 Silver and 1 Platinum = 1,000 Gold.', icons: 'Icons', frames: 'Frames', none: 'Nothing bought yet.', equipped: 'Equipped', openStore: 'Open the store',
   uh: 'h', um: 'min', us: 's',
 }
 type Str = typeof EN
@@ -33,7 +34,7 @@ const S: Record<Lang4, Str> = {
     info: 'Informations du compte', name: 'Nom', email: 'E-mail', phone: 'Numéro de téléphone', birth: 'Date de naissance', region: 'Région du compte', regionPick: 'Choisir une région',
     save: 'Enregistrer', saved: 'Enregistré', saveFail: 'Impossible d’enregistrer sur cet appareil.', badPhone: 'Entrez un numéro de téléphone valide.', badBirth: 'Entrez une date de naissance valide.',
     noEmail: 'Non connecté', noteCloud: 'Ces informations sont enregistrées sur votre compte.', noteLocal: 'Vous n’êtes pas connecté : ces informations restent uniquement sur cet appareil.',
-    share: 'Partager le profil', shareText: 'Envoyez votre score CORTEX à vos amis.', shareMsg: 'CORTEX : {coins} MIND Coins et un total de meilleurs scores de {best}. Venez me battre !', copied: 'Message copié.',
+    share: 'Partager le profil', shareText: 'Envoyez votre score CORTEX à vos amis.', shareMsg: 'CORTEX : {coins} dans mon portefeuille et un total de meilleurs scores de {best}. Venez me battre !', copied: 'Message copié.',
     del: 'Supprimer le compte', delCloud: 'Cela efface définitivement votre compte, vos résultats, vos achats et votre photo. Impossible d’annuler.',
     delLocal: 'Vous n’êtes pas connecté : cela efface la progression et les informations enregistrées sur cet appareil. Impossible d’annuler.',
     delType: 'Tapez {word} pour confirmer', word: 'SUPPRIMER', delGo: 'Supprimer définitivement', cancel: 'Annuler', delNoServer: 'La suppression du compte n’est pas encore activée sur le serveur.',
@@ -44,7 +45,7 @@ const S: Record<Lang4, Str> = {
     devices: 'Appareils connectés', thisDevice: 'Cet appareil', activeNow: 'Actif maintenant', lastSignIn: 'Dernière connexion', outOthers: 'Déconnecter les autres appareils',
     outDone: 'Les autres appareils ont été déconnectés.', devNote: 'Seul cet appareil est listé. Le bouton déconnecte d’un coup tous les autres appareils.',
     fav: 'Jeux préférés', favHint: 'Touchez l’étoile pour ajouter ou retirer un jeu préféré.', timeT: 'Temps passé sur chaque jeu', noTime: 'Aucun temps de jeu enregistré pour l’instant.', total: 'Total', bestT: 'Meilleur score pour chaque jeu',
-    coins: 'Coins', coinsSub: 'Solde de MIND Coins', icons: 'Icônes', frames: 'Cadres', none: 'Rien d’acheté pour l’instant.', equipped: 'Équipé', openStore: 'Ouvrir la boutique',
+    coins: 'Coins', coinsSub: 'L’argent est la pièce de base : 1 Or = 1 000 Argent et 1 Platine = 1 000 Or.', icons: 'Icônes', frames: 'Cadres', none: 'Rien d’acheté pour l’instant.', equipped: 'Équipé', openStore: 'Ouvrir la boutique',
     uh: 'h', um: 'min', us: 's',
   },
   ES: {
@@ -52,7 +53,7 @@ const S: Record<Lang4, Str> = {
     info: 'Información de la cuenta', name: 'Nombre', email: 'Correo', phone: 'Número de teléfono', birth: 'Fecha de nacimiento', region: 'Región de la cuenta', regionPick: 'Elige una región',
     save: 'Guardar', saved: 'Guardado', saveFail: 'No se pudo guardar en este dispositivo.', badPhone: 'Introduce un teléfono válido.', badBirth: 'Introduce una fecha de nacimiento válida.',
     noEmail: 'Sin sesión', noteCloud: 'Estos datos se guardan en tu cuenta.', noteLocal: 'No has iniciado sesión: estos datos se quedan solo en este dispositivo.',
-    share: 'Compartir perfil', shareText: 'Envía tu puntuación de CORTEX a tus amigos.', shareMsg: 'CORTEX: {coins} MIND Coins y una suma de mejores puntuaciones de {best}. ¡Ven a ganarme!', copied: 'Mensaje copiado.',
+    share: 'Compartir perfil', shareText: 'Envía tu puntuación de CORTEX a tus amigos.', shareMsg: 'CORTEX: {coins} en mi cartera y una suma de mejores puntuaciones de {best}. ¡Ven a ganarme!', copied: 'Mensaje copiado.',
     del: 'Eliminar la cuenta', delCloud: 'Esto borra para siempre tu cuenta, tus resultados, tus compras y tu foto. No se puede deshacer.',
     delLocal: 'No has iniciado sesión: esto borra el progreso y los datos guardados en este dispositivo. No se puede deshacer.',
     delType: 'Escribe {word} para confirmar', word: 'ELIMINAR', delGo: 'Eliminar para siempre', cancel: 'Cancelar', delNoServer: 'La eliminación de cuentas aún no está activada en el servidor.',
@@ -63,7 +64,7 @@ const S: Record<Lang4, Str> = {
     devices: 'Dispositivos conectados', thisDevice: 'Este dispositivo', activeNow: 'Activo ahora', lastSignIn: 'Último acceso', outOthers: 'Cerrar sesión en los demás dispositivos',
     outDone: 'Se cerró la sesión en los demás dispositivos.', devNote: 'Solo aparece este dispositivo. El botón cierra la sesión de todos los demás a la vez.',
     fav: 'Juegos favoritos', favHint: 'Toca la estrella para añadir o quitar un favorito.', timeT: 'Tiempo dedicado a cada juego', noTime: 'Aún no hay tiempo de juego registrado.', total: 'Total', bestT: 'Mejor puntuación de cada juego',
-    coins: 'Monedas', coinsSub: 'Saldo de MIND Coins', icons: 'Iconos', frames: 'Marcos', none: 'Aún no has comprado nada.', equipped: 'Equipado', openStore: 'Abrir la tienda',
+    coins: 'Monedas', coinsSub: 'La plata es la moneda base: 1 Oro = 1.000 Plata y 1 Platino = 1.000 Oro.', icons: 'Iconos', frames: 'Marcos', none: 'Aún no has comprado nada.', equipped: 'Equipado', openStore: 'Abrir la tienda',
     uh: 'h', um: 'min', us: 's',
   },
   AR: {
@@ -71,7 +72,7 @@ const S: Record<Lang4, Str> = {
     info: 'معلومات الحساب', name: 'الاسم', email: 'البريد الإلكتروني', phone: 'رقم الهاتف', birth: 'تاريخ الميلاد', region: 'منطقة الحساب', regionPick: 'اختر منطقة',
     save: 'حفظ', saved: 'تم الحفظ', saveFail: 'تعذّر الحفظ على هذا الجهاز.', badPhone: 'أدخل رقم هاتف صحيحًا.', badBirth: 'أدخل تاريخ ميلاد صحيحًا.',
     noEmail: 'غير مسجَّل الدخول', noteCloud: 'تُحفظ هذه المعلومات في حسابك.', noteLocal: 'لم تسجّل الدخول: تبقى هذه المعلومات على هذا الجهاز فقط.',
-    share: 'مشاركة الملف الشخصي', shareText: 'أرسل نتيجتك في CORTEX إلى أصدقائك.', shareMsg: 'CORTEX: {coins} عملة MIND ومجموع أفضل النتائج {best}. تعال وتحدَّني!', copied: 'تم نسخ الرسالة.',
+    share: 'مشاركة الملف الشخصي', shareText: 'أرسل نتيجتك في CORTEX إلى أصدقائك.', shareMsg: 'CORTEX: {coins} في محفظتي ومجموع أفضل النتائج {best}. تعال وتحدَّني!', copied: 'تم نسخ الرسالة.',
     del: 'حذف الحساب', delCloud: 'يمحو هذا حسابك ونتائجك ومشترياتك وصورتك نهائيًا. لا يمكن التراجع.',
     delLocal: 'لم تسجّل الدخول: يمحو هذا التقدم والمعلومات المحفوظة على هذا الجهاز. لا يمكن التراجع.',
     delType: 'اكتب {word} للتأكيد', word: 'حذف', delGo: 'احذف نهائيًا', cancel: 'إلغاء', delNoServer: 'حذف الحساب غير مفعّل على الخادم بعد.',
@@ -82,7 +83,7 @@ const S: Record<Lang4, Str> = {
     devices: 'الأجهزة المتصلة', thisDevice: 'هذا الجهاز', activeNow: 'نشط الآن', lastSignIn: 'آخر دخول', outOthers: 'تسجيل خروج الأجهزة الأخرى',
     outDone: 'تم تسجيل خروج الأجهزة الأخرى.', devNote: 'يظهر هذا الجهاز فقط. الزر يُخرج كل الأجهزة الأخرى دفعة واحدة.',
     fav: 'الألعاب المفضلة', favHint: 'اضغط النجمة لإضافة لعبة إلى المفضلة أو إزالتها.', timeT: 'الوقت المقضي في كل لعبة', noTime: 'لا يوجد وقت لعب مسجّل بعد.', total: 'المجموع', bestT: 'أفضل نتيجة لكل لعبة',
-    coins: 'العملات', coinsSub: 'رصيد عملات MIND', icons: 'الأيقونات', frames: 'الإطارات', none: 'لم تشترِ شيئًا بعد.', equipped: 'مُفعّل', openStore: 'افتح المتجر',
+    coins: 'العملات', coinsSub: 'الفضة هي العملة الأساسية: 1 ذهب = 1000 فضة و1 بلاتين = 1000 ذهب.', icons: 'الأيقونات', frames: 'الإطارات', none: 'لم تشترِ شيئًا بعد.', equipped: 'مُفعّل', openStore: 'افتح المتجر',
     uh: 'س', um: 'د', us: 'ث',
   },
 }
@@ -160,7 +161,7 @@ function AccountTab({ save, setSave, notify, cloud, s, L }: P) {
   const total = Object.values(save.best).reduce((a, b) => a + b, 0)
   const share = async () => {
     const who = stored.name.trim()
-    const text = (who ? who + ' — ' : '') + s.shareMsg.replace('{coins}', String(save.coins)).replace('{best}', String(total))
+    const text = (who ? who + ' — ' : '') + s.shareMsg.replace('{coins}', coinText(save.coins, L)).replace('{best}', String(total))
     const url = location.origin
     try { if (navigator.share) { await navigator.share({ title: 'CORTEX', text, url }); return } } catch (e) { if ((e as Error).name === 'AbortError') return }
     try { await navigator.clipboard.writeText(`${text} ${url}`); notify(s.copied) } catch { notify(url) }
@@ -324,14 +325,23 @@ function ActivityTab({ save, setSave, s }: P) {
   )
 }
 
-function WalletTab({ save, go, s }: P) {
+function WalletTab({ save, go, s, L }: P) {
   const icons = save.owned.filter(o => o.startsWith('avatar')).map(o => o.slice(6)).filter(id => AVATARS.some(a => a.id === id) || LEGACY_AVATARS.includes(id))
   const frames = save.owned.filter(o => o.startsWith('frame')).map(o => o.slice(5)).filter(id => FRAMES.some(f => f.id === id))
   return (
     <>
-      <section className="st-card st-coins">
-        <div className="st-coin">✦</div>
-        <div><h3>{s.coins}</h3><p className="st-big">{save.coins}</p><p className="st-note">{s.coinsSub}</p></div>
+      <section className="st-card">
+        <h3>{s.coins}</h3>
+        <div className="st-purse">
+          {([['platinum', Math.floor(save.coins / UNIT.platinum)], ['gold', Math.floor((save.coins % UNIT.platinum) / UNIT.gold)], ['silver', save.coins % UNIT.gold]] as [Tier, number][]).map(([tier, n]) => (
+            <div key={tier} className={'st-purse-item' + (n ? '' : ' zero')}>
+              <Coin tier={tier} size={72} />
+              <b>{n}</b>
+              <small>{coinName(L, tier)}</small>
+            </div>
+          ))}
+        </div>
+        <p className="st-note">{s.coinsSub}</p>
       </section>
 
       <section className="st-card">
