@@ -200,7 +200,7 @@ export function ProfilePage({ save, setSave, t, lang, cloud, notify }: Ctx) {
       </div>
       <section className="stats-grid">
         <div className="stat-card"><div><small>{x.played.toUpperCase()}</small><strong>{save.played}</strong></div></div>
-        <div className="stat-card"><div><small>{t('coins')}</small><strong>{save.coins}</strong></div></div>
+        <div className="stat-card"><div><small>{t('coins')}</small><strong><CoinAmount n={save.coins} lang={lang} size={26} /></strong></div></div>
         <div className="stat-card"><div><small>{x.best.toUpperCase()}</small><strong>{total}</strong></div></div>
       </section>
     </>

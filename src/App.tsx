@@ -4,6 +4,7 @@ import { GAMES, type Lang } from './games'
 import { useCloud } from './features/cloud'
 import { SidebarAuth } from './features/Auth'
 import { SettingsPage } from './features/Settings'
+import { ProfileExtras } from './features/ProfileExtras'
 import { Coin, CoinAmount, coinAmount } from './features/Coin'
 import { Avatar, FRAMES } from './features/Avatar'
 import { GameCover } from './features/GameCover'
@@ -191,7 +192,7 @@ function App() {
           {activeTab === 'Games' && <GamesPage {...ctx} />}
           {activeTab === 'Compete' && <CompetePage {...ctx} />}
           {activeTab === 'Store' && <StorePage {...ctx} />}
-          {activeTab === 'Profile' && <ProfilePage {...ctx} />}
+          {activeTab === 'Profile' && <><ProfilePage {...ctx} /><ProfileExtras {...ctx} /></>}
           {activeTab === 'Settings' && <SettingsPage {...ctx} />}
           {activeTab === 'Privacy' && <LegalPage kind="privacy" lang={lang} />}
           {activeTab === 'Terms' && <LegalPage kind="terms" lang={lang} />}
