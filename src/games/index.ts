@@ -3,7 +3,10 @@ import ConnectLogic from './ConnectLogic'
 import Matchstick from './Matchstick'
 import MemoryFlash from './MemoryFlash'
 import OddOneOut from './OddOneOut'
+import MentalMath from './MentalMath'
+import NumberHunt from './NumberHunt'
 import PatternMaster from './PatternMaster'
+import WaterPour from './WaterPour'
 
 export type { GameProps, Lang } from './shared'
 
@@ -14,4 +17,7 @@ export const GAMES = {
   'pattern-master': PatternMaster,
   'memory-flash': MemoryFlash,
   matchstick: Matchstick,
+  'number-hunt': NumberHunt,
+  'mental-math': MentalMath,
+  'water-pour': WaterPour,
 }
