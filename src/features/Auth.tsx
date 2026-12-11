@@ -2,17 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Cloud } from './cloud'
 import { LEGAL_LINKS, LegalPage, asLang } from './Legal'
+import { Social } from './Social'
 
 // Sign in / Sign up / Sign out, shown above the streak card in the side bar.
-// "Continue with Google / Apple" buttons appear only for the providers listed in VITE_OAUTH_PROVIDERS (e.g. "google,apple"),
-// so nothing shows before they are switched on in the Supabase dashboard.
-const OAUTH = (import.meta.env.VITE_OAUTH_PROVIDERS ?? '').toLowerCase().split(',').map((x: string) => x.trim()).filter((x: string) => x === 'google' || x === 'apple') as ('google' | 'apple')[]
-const WITH = {
-  EN: { google: 'Continue with Google', apple: 'Continue with Apple', or: 'or' },
-  FR: { google: 'Continuer avec Google', apple: 'Continuer avec Apple', or: 'ou' },
-  ES: { google: 'Continuar con Google', apple: 'Continuar con Apple', or: 'o' },
-  AR: { google: 'المتابعة عبر Google', apple: 'المتابعة عبر Apple', or: 'أو' },
-}
+// The "Continue with Google / Facebook / ..." buttons live in Social.tsx.
 // Both buttons use the same e-mail link (a new e-mail simply creates the account), only the title differs.
 const S = {
   EN: { signin: 'Sign in', signup: 'Sign up', signout: 'Sign out', titleIn: 'Welcome back', titleUp: 'Create your account', text: 'We email you a link. Open it and you are in, no password needed. Your progress is saved online and you join the real ranking.', email: 'Your email', send: 'Send me the link', sent: 'Check your email and open the link.', bad: 'Enter a valid email address.', close: 'Close', pass: 'Password (optional)', passHint: 'Leave it empty and we email you a sign-in link instead.', badPass: 'Wrong email or password.', rate: 'Too many e-mails were sent. Wait about an hour, or sign in with your password.' },
@@ -64,8 +57,7 @@ export function SidebarAuth({ cloud, lang, onOpen }: { cloud: Cloud; lang: strin
             <button className="auth-x" onClick={() => setMode(null)} aria-label={s.close}>✕</button>
             <h3>{mode === 'up' ? s.titleUp : s.titleIn}</h3>
             <p>{s.text}</p>
-            {OAUTH.map(pv => <button key={pv} className="auth-oauth" disabled={busy} onClick={async () => { setBusy(true); const err = await cloud.signInOAuth(pv); if (err) { setMsg(err); setBusy(false) } }}>{WITH[L][pv]}</button>)}
-            {OAUTH.length > 0 && <div className="auth-or"><span>{WITH[L].or}</span></div>}
+            <Social cloud={cloud} L={L} busy={busy} setBusy={setBusy} onError={setMsg} />
             <input ref={input} type="email" value={email} placeholder={s.email} autoComplete="email" onChange={e => setEmail(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send() }} />
             {mode === 'in' && <>
               <input type="password" value={pw} placeholder={s.pass} autoComplete="current-password" onChange={e => setPw(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send() }} />
@@ -117,8 +109,7 @@ export function AuthGate({ cloud, lang, setLang }: { cloud: Cloud; lang: string;
           <button className={'auth-btn ' + (mode === 'in' ? 'primary' : 'ghost')} onClick={() => { setMode('in'); setMsg('') }}>{s.signin}</button>
           <button className={'auth-btn ' + (mode === 'up' ? 'primary' : 'ghost')} onClick={() => { setMode('up'); setMsg('') }}>{s.signup}</button>
         </div>
-        {OAUTH.map(pv => <button key={pv} className="auth-oauth" disabled={busy} onClick={async () => { setBusy(true); const err = await cloud.signInOAuth(pv); if (err) { setMsg(err); setBusy(false) } }}>{WITH[L][pv]}</button>)}
-        {OAUTH.length > 0 && <div className="auth-or"><span>{WITH[L].or}</span></div>}
+        <Social cloud={cloud} L={L} busy={busy} setBusy={setBusy} onError={setMsg} />
         <input type="email" value={email} placeholder={s.email} autoComplete="email" onChange={e => setEmail(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send() }} />
         {mode === 'in' && <>
           <input type="password" value={pw} placeholder={s.pass} autoComplete="current-password" onChange={e => setPw(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send() }} />

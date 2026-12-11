@@ -21,7 +21,7 @@ export type Cloud = {
   signInPassword: (email: string, password: string) => Promise<string | null>
   setPassword: (password: string) => Promise<string | null>
   updateMeta: (m: Record<string, string>) => Promise<string | null>
-  signInOAuth: (provider: 'google' | 'apple') => Promise<string | null>
+  signInOAuth: (provider: string) => Promise<string | null>
   changeEmail: (email: string) => Promise<string | null> // sends a confirmation link to the new address
   setUsername: (name: string) => Promise<string | null>
   exportData: () => Promise<Record<string, unknown>> // everything the account holds, for the "download my data" button
@@ -141,7 +141,7 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
       return error ? null : (data as Invites)
     },
     signInOAuth: async provider => {
-      const { error } = await supabase!.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.origin } })
+      const { error } = await supabase!.auth.signInWithOAuth({ provider: provider as never, options: { redirectTo: window.location.origin } })
       return error?.message ?? null
     },
     changeEmail: async email => {
