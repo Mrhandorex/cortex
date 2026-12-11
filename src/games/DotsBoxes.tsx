@@ -42,7 +42,7 @@ function Game({ lang, onComplete, onExit }: P) {
     <Shell lang={lang} title={t.dT} hint={t.dH} stats="" onExit={() => setCfg(null)}>
       <div className="vs-chips">{points.map((v, i) => <span key={i} className={'vs-chip' + (!over && i === turn ? ' on' : '')} style={{ borderColor: PCOL[i], color: PCOL[i] }}>{PSYM[i]} {playerName(lang, cfg, i)} · {v}</span>)}</div>
       <div className="vs-turn" style={{ color: PCOL[turn] }}>{over ? ' ' : status}</div>
-      <svg className="db-board" viewBox={`0 0 ${W} ${H}`} dir="ltr" role="group">
+      <svg className="db-board" viewBox={`0 0 ${W} ${H}`} role="group">
         {st.boxes.map((o, b) => o ? <g key={b}><rect x={PAD + (b % DB_C) * S + 4} y={PAD + Math.floor(b / DB_C) * S + 4} width={S - 8} height={S - 8} rx="8" fill={PCOL[o - 1]} opacity=".22" />
           <text x={PAD + (b % DB_C) * S + S / 2} y={PAD + Math.floor(b / DB_C) * S + S / 2 + 8} textAnchor="middle" fontSize="24" fill={PCOL[o - 1]}>{PSYM[o - 1]}</text></g> : null)}
         {Array.from({ length: DB_E }, (_, e) => {
