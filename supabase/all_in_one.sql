@@ -502,6 +502,9 @@ end $$;
 -- Reward for a finished game, once per game and decided here, not by the browser:
 -- win 150, draw 75, loss 20. A game that ended by resignation or timeout before 8 discs were dropped pays nothing,
 -- and at most 20 rewarded online games count per day.
+alter table public.online_matches add column if not exists score1 int not null default 0;
+alter table public.online_matches add column if not exists score2 int not null default 0;
+
 create or replace function public.claim_online(p_id uuid) returns public.profiles
 language plpgsql security definer set search_path = public as $$
 declare m public.online_matches; me int; sc int; r public.profiles; n int;
@@ -518,8 +521,8 @@ begin
   sc := case when m.winner = me then 150 when m.winner = 0 then 75 else 20 end;
   if m.result in ('resign','timeout') and m.moves < 8 then sc := 0; end if;
   if n >= 20 then sc := 0; end if;
-  if me = 1 then update public.online_matches set claimed1 = true where id = m.id;
-  else update public.online_matches set claimed2 = true where id = m.id; end if;
+  if me = 1 then update public.online_matches set claimed1 = true, score1 = sc where id = m.id;
+  else update public.online_matches set claimed2 = true, score2 = sc where id = m.id; end if;
   if sc = 0 then
     select * into r from public.profiles where id = auth.uid();
     return r;
