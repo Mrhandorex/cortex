@@ -57,7 +57,7 @@ export function SidebarAuth({ cloud, lang, onOpen }: { cloud: Cloud; lang: strin
             <button className="auth-x" onClick={() => setMode(null)} aria-label={s.close}>✕</button>
             <h3>{mode === 'up' ? s.titleUp : s.titleIn}</h3>
             <p>{s.text}</p>
-            <Social cloud={cloud} L={L} busy={busy} setBusy={setBusy} onError={setMsg} />
+            <Social cloud={cloud} L={L} mode={mode} busy={busy} setBusy={setBusy} onError={setMsg} />
             <input ref={input} type="email" value={email} placeholder={s.email} autoComplete="email" onChange={e => setEmail(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send() }} />
             {mode === 'in' && <>
               <input type="password" value={pw} placeholder={s.pass} autoComplete="current-password" onChange={e => setPw(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send() }} />
@@ -109,7 +109,7 @@ export function AuthGate({ cloud, lang, setLang }: { cloud: Cloud; lang: string;
           <button className={'auth-btn ' + (mode === 'in' ? 'primary' : 'ghost')} onClick={() => { setMode('in'); setMsg('') }}>{s.signin}</button>
           <button className={'auth-btn ' + (mode === 'up' ? 'primary' : 'ghost')} onClick={() => { setMode('up'); setMsg('') }}>{s.signup}</button>
         </div>
-        <Social cloud={cloud} L={L} busy={busy} setBusy={setBusy} onError={setMsg} />
+        <Social cloud={cloud} L={L} mode={mode} busy={busy} setBusy={setBusy} onError={setMsg} />
         <input type="email" value={email} placeholder={s.email} autoComplete="email" onChange={e => setEmail(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send() }} />
         {mode === 'in' && <>
           <input type="password" value={pw} placeholder={s.pass} autoComplete="current-password" onChange={e => setPw(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send() }} />
