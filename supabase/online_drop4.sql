@@ -200,6 +200,8 @@ end $$;
 -- Reward for a finished game, once per game and decided here, not by the browser:
 -- win 150, draw 75, loss 20. A game that ended by resignation or timeout before 8 discs were dropped pays nothing,
 -- and at most 20 rewarded online games count per day.
+alter table public.profiles add column if not exists online_points int not null default 0;
+alter table public.profiles add column if not exists online_wins int not null default 0;
 alter table public.online_matches add column if not exists score1 int not null default 0;
 alter table public.online_matches add column if not exists score2 int not null default 0;
 
@@ -225,6 +227,7 @@ begin
     select * into r from public.profiles where id = auth.uid();
     return r;
   end if;
+  update public.profiles set online_points = online_points + sc, online_wins = online_wins + (case when m.winner = me then 1 else 0 end) where id = auth.uid();
   return public.submit_score('drop-four', sc);
 end $$;
 

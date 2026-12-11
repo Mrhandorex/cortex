@@ -40,7 +40,7 @@ export type Cloud = {
   photo: (jpeg: Blob) => Promise<string | null>
   board: (game: string) => Promise<BoardRow[]>
   boardOnline: (game: string) => Promise<BoardRow[]>
-  boardGlobal: (by: 'xp' | 'coins') => Promise<BoardRow[]>
+  boardGlobal: (kind: 'solo' | 'online') => Promise<BoardRow[]>
 }
 
 // apply(row) puts the server profile into the UI state; apply(null) resets it after sign-out.
@@ -172,8 +172,8 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
       const { data } = await supabase!.rpc('daily_leaderboard', { p_game: game })
       return (data ?? []) as BoardRow[]
     },
-    boardGlobal: async by => {
-      const { data } = await supabase!.rpc('global_leaderboard', { p_by: by })
+    boardGlobal: async kind => {
+      const { data } = await supabase!.rpc('global_leaderboard', { p_kind: kind })
       return (data ?? []) as BoardRow[]
     },
     boardOnline: async game => {
