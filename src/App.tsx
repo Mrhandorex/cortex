@@ -188,7 +188,7 @@ function App() {
             </section>
 
             <section className="daily-banner">
-              <div className="daily-copy"><div className="eyebrow"><span className="live-dot"/> {t('daily')}</div><h2>{t('dailyTitle')}</h2><p>{t('dailySub')}</p><button className="primary-button" onClick={() => setActiveGame('matchstick')}><Play size={15} fill="currentColor"/> {t('play')}</button></div>
+              <div className="daily-copy"><div className="eyebrow"><span className="live-dot"/> {t('daily')}</div><h2>{t('dailyTitle')}</h2><p>{t('dailySub')}</p><button className="primary-button" onClick={() => { setActiveTab('Compete'); window.scrollTo(0, 0) }}><Play size={15} fill="currentColor"/> {t('play')}</button></div>
               <img className="banner-cover" src={`${import.meta.env.BASE_URL ?? '/'}games/daily.webp`} alt="" decoding="async" draggable={false} />
             </section>
 
