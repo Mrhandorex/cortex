@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Cloud } from './cloud'
-import { LEGAL_LINKS, asLang } from './Legal'
+import { LEGAL_LINKS, LegalPage, asLang } from './Legal'
 
 // Sign in / Sign up / Sign out, shown above the streak card in the side bar.
 // "Continue with Google / Apple" buttons appear only for the providers listed in VITE_OAUTH_PROVIDERS (e.g. "google,apple"),
@@ -79,5 +79,58 @@ export function SidebarAuth({ cloud, lang, onOpen }: { cloud: Cloud; lang: strin
         document.body,
       )}
     </>
+  )
+}
+
+// Full-screen entrance: the app opens only for signed-in players. The sign-in is remembered on the device until "Sign out".
+const GATE = {
+  EN: { title: 'Sign in to play', sub: 'You sign in once. You stay signed in on this device until you press Sign out.', back: 'Back', lang: 'Language' },
+  FR: { title: 'Connectez-vous pour jouer', sub: 'Vous vous connectez une seule fois. Vous restez connecté sur cet appareil jusqu’à « Se déconnecter ».', back: 'Retour', lang: 'Langue' },
+  ES: { title: 'Inicia sesión para jugar', sub: 'Inicias sesión una sola vez. Sigues conectado en este dispositivo hasta pulsar «Cerrar sesión».', back: 'Volver', lang: 'Idioma' },
+  AR: { title: 'سجّل الدخول للّعب', sub: 'تسجّل مرة واحدة فقط، وتبقى داخل حسابك على هذا الجهاز حتى تضغط «تسجيل الخروج».', back: 'رجوع', lang: 'اللغة' },
+}
+export function AuthGate({ cloud, lang, setLang }: { cloud: Cloud; lang: string; setLang: (l: string) => void }) {
+  const L = asLang(lang), s = S[L], g = GATE[L]
+  const [mode, setMode] = useState<'in' | 'up'>('in')
+  const [email, setEmail] = useState(''), [pw, setPw] = useState(''), [msg, setMsg] = useState(''), [busy, setBusy] = useState(false)
+  const [legal, setLegal] = useState<'privacy' | 'terms' | null>(null)
+  const send = async () => {
+    const v = email.trim()
+    if (!/^\S+@\S+\.\S+$/.test(v)) { setMsg(s.bad); return }
+    setBusy(true); setMsg('')
+    if (mode === 'in' && pw) { const err = await cloud.signInPassword(v, pw); setMsg(err ? s.badPass : '') }
+    else setMsg((await cloud.signIn(v)) ?? s.sent)
+    setBusy(false)
+  }
+  const links = LEGAL_LINKS[L]
+  const rtl = L === 'AR' ? 'rtl' : 'ltr'
+  if (legal) return (
+    <div className="gate" dir={rtl}><div className="gate-legal"><button className="auth-btn ghost" onClick={() => setLegal(null)}>← {g.back}</button><LegalPage kind={legal} lang={lang} /></div></div>
+  )
+  return (
+    <div className="gate" dir={rtl}>
+      <div className="auth-card gate-card" role="main">
+        <div className="gate-brand"><img src={`${import.meta.env.BASE_URL ?? '/'}favicon.svg`} width={44} height={44} alt="" /><span>CORTEX</span></div>
+        <h3>{g.title}</h3>
+        <p>{g.sub}</p>
+        <div className="auth-row">
+          <button className={'auth-btn ' + (mode === 'in' ? 'primary' : 'ghost')} onClick={() => { setMode('in'); setMsg('') }}>{s.signin}</button>
+          <button className={'auth-btn ' + (mode === 'up' ? 'primary' : 'ghost')} onClick={() => { setMode('up'); setMsg('') }}>{s.signup}</button>
+        </div>
+        {OAUTH.map(pv => <button key={pv} className="auth-oauth" disabled={busy} onClick={async () => { setBusy(true); const err = await cloud.signInOAuth(pv); if (err) { setMsg(err); setBusy(false) } }}>{WITH[L][pv]}</button>)}
+        {OAUTH.length > 0 && <div className="auth-or"><span>{WITH[L].or}</span></div>}
+        <input type="email" value={email} placeholder={s.email} autoComplete="email" onChange={e => setEmail(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send() }} />
+        {mode === 'in' && <>
+          <input type="password" value={pw} placeholder={s.pass} autoComplete="current-password" onChange={e => setPw(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send() }} />
+          <p className="auth-hint">{s.passHint}</p>
+        </>}
+        <button className="primary-button" disabled={busy} onClick={send}>{mode === 'in' && pw ? s.signin : s.send}</button>
+        {msg && <p className="auth-msg">{msg}</p>}
+        <p className="auth-legal">{links.accept} <a href="#terms" onClick={e => { e.preventDefault(); setLegal('terms') }}>{links.terms}</a> · <a href="#privacy" onClick={e => { e.preventDefault(); setLegal('privacy') }}>{links.privacy}</a></p>
+        <select className="language-select gate-lang" value={lang} onChange={e => setLang(e.target.value)} aria-label={g.lang}>
+          <option value="EN">English</option><option value="FR">Français</option><option value="ES">Español</option><option value="AR">العربية</option>
+        </select>
+      </div>
+    </div>
   )
 }

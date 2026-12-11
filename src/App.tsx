@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Brain, Trophy, Target, Store, UserRound, Sparkles, Play, ChevronRight, Flame, Zap, Menu, X, Settings as SettingsIcon } from 'lucide-react'
 import { GAMES, type Lang } from './games'
 import { useCloud } from './features/cloud'
-import { SidebarAuth } from './features/Auth'
+import { SidebarAuth, AuthGate } from './features/Auth'
 import { SettingsPage } from './features/Settings'
 import { ProfileExtras } from './features/ProfileExtras'
 import { InstallButton } from './features/Install'
@@ -86,6 +86,10 @@ function App() {
       setActiveGame(id as GameId)
     },
   }
+
+  // The app opens only for signed-in players (when the online service is configured).
+  if (cloud.enabled && !cloud.ready) return <div className="gate" aria-busy="true"><img src={`${import.meta.env.BASE_URL ?? '/'}favicon.svg`} width={56} height={56} alt="" /></div>
+  if (cloud.enabled && !cloud.email) return <AuthGate cloud={cloud} lang={lang} setLang={setLang} />
 
   return (
     <div className={`app-shell ${rtl ? 'rtl' : ''}`}>

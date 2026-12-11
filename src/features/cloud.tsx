@@ -9,6 +9,7 @@ export type Invites = { count: number; coins: number }
 export type BoardRow = { username: string; score: number; is_me: boolean }
 export type Cloud = {
   enabled: boolean
+  ready: boolean // the saved sign-in has been looked up (before that, we do not know yet whether the player is signed in)
   email: string | null
   uid: string | null
   username: string | null // the name shown in the Compete ranking
@@ -43,13 +44,14 @@ export type Cloud = {
 // apply(row) puts the server profile into the UI state; apply(null) resets it after sign-out.
 export function useCloud(apply: (r: Row | null) => void): Cloud {
   const [session, setSession] = useState<Session | null>(null)
+  const [ready, setReady] = useState(!supabase)
   const [username, setUsername] = useState<string | null>(null)
   const take = (r: Row) => { if (r.username) setUsername(r.username); apply(r) }
 
   useEffect(() => {
     if (!supabase) return
-    supabase.auth.getSession().then(({ data }: { data: { session: Session | null } }) => setSession(data.session))
-    const { data } = supabase.auth.onAuthStateChange((_e: unknown, s: Session | null) => setSession(s))
+    supabase.auth.getSession().then(({ data }: { data: { session: Session | null } }) => { setSession(data.session); setReady(true) }, () => setReady(true))
+    const { data } = supabase.auth.onAuthStateChange((_e: unknown, s: Session | null) => { setSession(s); setReady(true) })
     return () => data.subscription.unsubscribe()
   }, [])
 
@@ -79,6 +81,7 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
 
   return {
     enabled: !!supabase,
+    ready,
     email: session?.user.email ?? null,
     uid: uid ?? null,
     username: uid ? username : null,
