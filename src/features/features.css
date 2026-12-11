@@ -252,3 +252,9 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .cp-row b{width:20px;flex:none}
 @media(max-width:560px){.cp-cards{grid-template-columns:1fr}.cp-card{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px}.cp-card .sx-orb{margin:0;flex:none}.cp-card-t{flex:1}.cp-card .primary-button{flex-basis:100%}}
 .cp-card{text-align:start}.cp-card .sx-orb{margin:0}
+
+/* Ranking page: switch between the four boards */
+.rk-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.rk-tab{padding:8px 13px;border-radius:99px;border:1px solid var(--line);background:#10182a;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer}
+.rk-tab.on{border-color:rgba(53,214,232,.55);background:rgba(53,214,232,.12);color:#fff}
+.cp-cards + .secondary-button{margin-top:4px}

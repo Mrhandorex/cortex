@@ -120,10 +120,10 @@ export function GamesPage({ save, open, t, lang }: Ctx) {
 
 // Texts of the two daily challenges and their rankings.
 const CX: Record<string, Record<string, string>> = {
-  EN: { soloTag: 'SOLO CHALLENGE', onlineTag: 'ONLINE CHALLENGE', soloHint: 'One player. Best score of the day.', onlineHint: 'Play a live match against another player.', playOnline: 'Play online', rankSolo: 'Solo ranking', rankOnline: 'Online ranking', pts: 'pts', wins: 'wins', none: 'No scores yet today. Be the first!' },
-  FR: { soloTag: 'DÉFI SOLO', onlineTag: 'DÉFI EN LIGNE', soloHint: 'Un seul joueur. Meilleur score du jour.', onlineHint: 'Jouez un match en direct contre un autre joueur.', playOnline: 'Jouer en ligne', rankSolo: 'Classement solo', rankOnline: 'Classement en ligne', pts: 'pts', wins: 'victoires', none: "Aucun score aujourd'hui. Soyez le premier !" },
-  ES: { soloTag: 'RETO INDIVIDUAL', onlineTag: 'RETO ONLINE', soloHint: 'Un jugador. Mejor puntuación del día.', onlineHint: 'Juega una partida en vivo contra otro jugador.', playOnline: 'Jugar online', rankSolo: 'Ranking individual', rankOnline: 'Ranking online', pts: 'pts', wins: 'victorias', none: 'Aún no hay puntuaciones hoy. ¡Sé el primero!' },
-  AR: { soloTag: 'تحدي فردي', onlineTag: 'تحدي أونلاين', soloHint: 'لاعب واحد. أفضل نتيجة في اليوم.', onlineHint: 'العب مباراة مباشرة ضد لاعب آخر.', playOnline: 'العب أونلاين', rankSolo: 'ترتيب الألعاب الفردية', rankOnline: 'ترتيب ألعاب الأونلاين', pts: 'نقطة', wins: 'فوز', none: 'لا توجد نتائج اليوم بعد. كن الأول!' },
+  EN: { viewRank: 'View the rankings', rkEye: 'LEADERBOARDS', rkSolo: 'Daily solo', rkOnline: 'Daily online', rkPoints: 'All-time points', rkCoins: 'All-time coins', rkToday: 'Resets every day (UTC).', rkAll: 'All players, since the beginning.', soloTag: 'SOLO CHALLENGE', onlineTag: 'ONLINE CHALLENGE', soloHint: 'One player. Best score of the day.', onlineHint: 'Play a live match against another player.', playOnline: 'Play online', rankSolo: 'Solo ranking', rankOnline: 'Online ranking', pts: 'pts', wins: 'wins', none: 'No scores yet today. Be the first!' },
+  FR: { viewRank: 'Voir les classements', rkEye: 'CLASSEMENTS', rkSolo: 'Solo du jour', rkOnline: 'En ligne du jour', rkPoints: 'Points (général)', rkCoins: 'Pièces (général)', rkToday: 'Remis à zéro chaque jour (UTC).', rkAll: 'Tous les joueurs, depuis le début.', soloTag: 'DÉFI SOLO', onlineTag: 'DÉFI EN LIGNE', soloHint: 'Un seul joueur. Meilleur score du jour.', onlineHint: 'Jouez un match en direct contre un autre joueur.', playOnline: 'Jouer en ligne', rankSolo: 'Classement solo', rankOnline: 'Classement en ligne', pts: 'pts', wins: 'victoires', none: "Aucun score aujourd'hui. Soyez le premier !" },
+  ES: { viewRank: 'Ver los rankings', rkEye: 'CLASIFICACIONES', rkSolo: 'Individual del día', rkOnline: 'Online del día', rkPoints: 'Puntos (general)', rkCoins: 'Monedas (general)', rkToday: 'Se reinicia cada día (UTC).', rkAll: 'Todos los jugadores, desde el principio.', soloTag: 'RETO INDIVIDUAL', onlineTag: 'RETO ONLINE', soloHint: 'Un jugador. Mejor puntuación del día.', onlineHint: 'Juega una partida en vivo contra otro jugador.', playOnline: 'Jugar online', rankSolo: 'Ranking individual', rankOnline: 'Ranking online', pts: 'pts', wins: 'victorias', none: 'Aún no hay puntuaciones hoy. ¡Sé el primero!' },
+  AR: { viewRank: 'عرض الترتيب', rkEye: 'لوحات الترتيب', rkSolo: 'فردي اليوم', rkOnline: 'أونلاين اليوم', rkPoints: 'النقاط (العام)', rkCoins: 'العملات (العام)', rkToday: 'يُعاد ضبطه كل يوم (UTC).', rkAll: 'كل اللاعبين منذ البداية.', soloTag: 'تحدي فردي', onlineTag: 'تحدي أونلاين', soloHint: 'لاعب واحد. أفضل نتيجة في اليوم.', onlineHint: 'العب مباراة مباشرة ضد لاعب آخر.', playOnline: 'العب أونلاين', rankSolo: 'ترتيب الألعاب الفردية', rankOnline: 'ترتيب ألعاب الأونلاين', pts: 'نقطة', wins: 'فوز', none: 'لا توجد نتائج اليوم بعد. كن الأول!' },
 }
 
 const LOC: Record<string, string> = { EN: 'en', FR: 'fr', ES: 'es', AR: 'ar-u-nu-latn' }
@@ -144,22 +144,8 @@ function Board({ rows, x, lang, empty }: { rows: Row[]; x: Record<string, string
   ))}</>
 }
 
-export function CompetePage({ save, open, t, lang, cloud }: Ctx) {
-  const x = { ...(X[lang] ?? X.EN), ...(CX[lang] ?? CX.EN) }, solo = todaySolo(), onl = todayOnline(), day = dayKey()
-  const [liveS, setLiveS] = useState<BoardRow[] | null>(null)
-  const [liveO, setLiveO] = useState<BoardRow[] | null>(null)
-  useEffect(() => {
-    if (cloud.email) { cloud.board(solo.id).then(setLiveS); cloud.boardOnline(onl.id).then(setLiveO) } else { setLiveS(null); setLiveO(null) }
-  }, [cloud.email, solo.id, onl.id, save.played]) // eslint-disable-line react-hooks/exhaustive-deps
-  const mine = save.daily.date === day ? save.daily.score : 0
-  const demo = (seed: string, withMe: boolean): Row[] => [
-    ...NAMES.map(n => ({ key: n, name: n, sub: '', score: 10 * Math.round((20 + (hash(n + seed + day) % 81)) / 10), coins: 40 + (hash(n + seed) % 900), me: false })),
-    ...(withMe ? [{ key: 'me', name: x.you, sub: '', score: mine, coins: save.coins, me: true }] : []),
-  ].sort((a, b) => b.score - a.score)
-  const live = (rows: BoardRow[]): Row[] => rows.map((r, i) => ({
-    key: r.username + i, name: r.aka || r.username, sub: [r.aka ? r.username : '', r.wins != null ? `${r.wins} ${x.wins}` : ''].filter(Boolean).join(' · '),
-    score: r.score, coins: r.coins, me: r.is_me,
-  }))
+export function CompetePage({ open, go, t, lang }: Ctx) {
+  const x = { ...(X[lang] ?? X.EN), ...(CX[lang] ?? CX.EN) }, solo = todaySolo(), onl = todayOnline()
   const card = (g: typeof solo, tag: string, label: string, hint: string) => (
     <div className="sx-item cp-card">
       <div className="sx-orb">{g.icon}<GameCover id={g.id} /></div>
@@ -174,11 +160,47 @@ export function CompetePage({ save, open, t, lang, cloud }: Ctx) {
         {card(solo, x.soloTag, x.play, x.soloHint)}
         {card(onl, x.onlineTag, x.playOnline, x.onlineHint)}
       </div>
-      <h3 className="cp-h">{x.rankSolo} · {solo.name}</h3>
-      <Board rows={liveS ? live(liveS) : demo('s', true)} x={x} lang={lang} empty={!!liveS && liveS.length === 0} />
-      <h3 className="cp-h">{x.rankOnline} · {onl.name}</h3>
-      <Board rows={liveO ? live(liveO) : demo('o', false)} x={x} lang={lang} empty={!!liveO && liveO.length === 0} />
-      {!liveS && <p className="sx-note">{x.demo}</p>}
+      <button className="secondary-button" onClick={() => go('Ranking')}>{x.viewRank}</button>
+    </>
+  )
+}
+
+// Rankings page: today's two daily rankings, plus the all-time rankings of every player.
+type RankId = 'solo' | 'online' | 'points' | 'coins'
+export function RankingPage({ save, t, lang, cloud }: Ctx) {
+  const x = { ...(X[lang] ?? X.EN), ...(CX[lang] ?? CX.EN) }, solo = todaySolo(), onl = todayOnline(), day = dayKey()
+  const [tab, setTab] = useState<RankId>('solo')
+  const [live, setLive] = useState<BoardRow[] | null>(null)
+  useEffect(() => {
+    setLive(null)
+    if (!cloud.email) return
+    let off = false
+    const q = tab === 'solo' ? cloud.board(solo.id) : tab === 'online' ? cloud.boardOnline(onl.id) : cloud.boardGlobal(tab === 'points' ? 'xp' : 'coins')
+    q.then(r => { if (!off) setLive(r) })
+    return () => { off = true }
+  }, [cloud.email, tab, solo.id, onl.id, save.played]) // eslint-disable-line react-hooks/exhaustive-deps
+  const mine = save.daily.date === day ? save.daily.score : 0
+  const demo = (): Row[] => [
+    ...NAMES.map(n => ({ key: n, name: n, sub: '', score: 10 * Math.round((20 + (hash(n + tab + day) % 81)) / 10), coins: 40 + (hash(n + tab) % 900), me: false })),
+    { key: 'me', name: x.you, sub: '', score: tab === 'solo' ? mine : save.xp, coins: save.coins, me: true },
+  ].sort((a, b) => (tab === 'coins' ? b.coins - a.coins : b.score - a.score))
+  const rows: Row[] = live ? live.map((r, i) => ({
+    key: r.username + i, name: r.aka || r.username, sub: [r.aka ? r.username : '', r.wins != null ? `${r.wins} ${x.wins}` : ''].filter(Boolean).join(' · '),
+    score: r.score, coins: r.coins, me: r.is_me,
+  })) : demo()
+  const tabs: [RankId, string][] = [['solo', x.rkSolo], ['online', x.rkOnline], ['points', x.rkPoints], ['coins', x.rkCoins]]
+  const title = tab === 'solo' ? `${x.rkSolo} · ${solo.name}` : tab === 'online' ? `${x.rkOnline} · ${onl.name}` : tab === 'points' ? x.rkPoints : x.rkCoins
+  const hint = tab === 'solo' || tab === 'online' ? x.rkToday : x.rkAll
+  return (
+    <>
+      <Head eyebrow={x.rkEye} title={t('ranking')} />
+      <div className="rk-tabs" role="tablist">
+        {tabs.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} className={'rk-tab' + (tab === id ? ' on' : '')} onClick={() => setTab(id)}>{label}</button>)}
+      </div>
+      <h3 className="cp-h">{title}</h3>
+      <p className="sx-note" style={{ marginTop: 0 }}>{hint}</p>
+      <Board rows={rows} x={x} lang={lang} empty={!!live && live.length === 0} />
+      {!cloud.email && <p className="sx-note">{x.demo}</p>}
     </>
   )
 }
