@@ -226,3 +226,9 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .st-fold-head{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;color:inherit}
 .st-fold-head:focus-visible{outline:2px solid rgba(53,214,232,.6);outline-offset:4px;border-radius:8px}
 .st-fold-head span{color:var(--muted);font-size:14px}
+.st-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.st-edit{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:9px;border:1px solid rgba(53,214,232,.35);background:rgba(53,214,232,.08);color:#a5eaf0;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.st-edit:hover{background:rgba(53,214,232,.16)}
+.st-card.locked .st-grid input,.st-card.locked .st-combo-btn{background:#0d1424;color:#7b88a1;border-color:rgba(155,180,220,.12);cursor:default;-webkit-text-fill-color:#7b88a1;opacity:1}
+.st-grid input:disabled{color:#7b88a1;-webkit-text-fill-color:#7b88a1;opacity:1}
+.st-card.locked .st-grid label span,.st-card.locked .st-field>span{color:#66738d}

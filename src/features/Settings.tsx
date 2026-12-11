@@ -8,6 +8,7 @@ import { type Info, INFO_KEY, LOCALE, REGIONS, detectRegion, readInfo } from './
 const EN = {
   tabAccount: 'Account', tabSecurity: 'Security', tabPrefs: 'Preferences', tabAbout: 'About',
   info: 'Account information', name: 'Name', bio: 'Bio', email: 'E-mail', phone: 'Phone number', birth: 'Date of birth', region: 'Account region', regionPick: 'Choose a region', searchPh: 'Search a country', noMatch: 'No country found', autoNote: 'Detected automatically from your device. You can change it.',
+  edit: 'Edit',
   save: 'Save', saved: 'Saved', saveFail: 'Could not save on this device.', badPhone: 'Enter a valid phone number.', badBirth: 'Enter a valid date of birth.',
   noEmail: 'Not signed in', noteCloud: 'These details are saved on your account.', noteLocal: 'You are not signed in: these details stay on this device only.',
   del: 'Delete the account', delCloud: 'This permanently erases your account, your results, your purchases and your photo. It cannot be undone.',
@@ -32,6 +33,7 @@ const S: Record<Lang4, Str> = {
   FR: {
     tabAccount: 'Compte', tabSecurity: 'Sécurité', tabPrefs: 'Préférences', tabAbout: 'À propos',
     info: 'Informations du compte', name: 'Nom', bio: 'Bio', email: 'E-mail', phone: 'Numéro de téléphone', birth: 'Date de naissance', region: 'Région du compte', regionPick: 'Choisir une région', searchPh: 'Rechercher un pays', noMatch: 'Aucun pays trouvé', autoNote: 'Détectée automatiquement depuis votre appareil. Vous pouvez la modifier.',
+    edit: 'Modifier',
     save: 'Enregistrer', saved: 'Enregistré', saveFail: 'Impossible d’enregistrer sur cet appareil.', badPhone: 'Entrez un numéro de téléphone valide.', badBirth: 'Entrez une date de naissance valide.',
     noEmail: 'Non connecté', noteCloud: 'Ces informations sont enregistrées sur votre compte.', noteLocal: 'Vous n’êtes pas connecté : ces informations restent uniquement sur cet appareil.',
     del: 'Supprimer le compte', delCloud: 'Cela efface définitivement votre compte, vos résultats, vos achats et votre photo. Impossible d’annuler.',
@@ -51,6 +53,7 @@ const S: Record<Lang4, Str> = {
   ES: {
     tabAccount: 'Cuenta', tabSecurity: 'Seguridad', tabPrefs: 'Preferencias', tabAbout: 'Acerca de',
     info: 'Información de la cuenta', name: 'Nombre', bio: 'Bio', email: 'Correo', phone: 'Número de teléfono', birth: 'Fecha de nacimiento', region: 'Región de la cuenta', regionPick: 'Elige una región', searchPh: 'Buscar un país', noMatch: 'No se encontró ningún país', autoNote: 'Detectada automáticamente desde tu dispositivo. Puedes cambiarla.',
+    edit: 'Editar',
     save: 'Guardar', saved: 'Guardado', saveFail: 'No se pudo guardar en este dispositivo.', badPhone: 'Introduce un teléfono válido.', badBirth: 'Introduce una fecha de nacimiento válida.',
     noEmail: 'Sin sesión', noteCloud: 'Estos datos se guardan en tu cuenta.', noteLocal: 'No has iniciado sesión: estos datos se quedan solo en este dispositivo.',
     del: 'Eliminar la cuenta', delCloud: 'Esto borra para siempre tu cuenta, tus resultados, tus compras y tu foto. No se puede deshacer.',
@@ -70,6 +73,7 @@ const S: Record<Lang4, Str> = {
   AR: {
     tabAccount: 'الحساب', tabSecurity: 'الأمان', tabPrefs: 'التفضيلات', tabAbout: 'حول',
     info: 'معلومات الحساب', name: 'الاسم', bio: 'نبذة عنك', email: 'البريد الإلكتروني', phone: 'رقم الهاتف', birth: 'تاريخ الميلاد', region: 'منطقة الحساب', regionPick: 'اختر منطقة', searchPh: 'ابحث عن دولة', noMatch: 'لم يتم العثور على دولة', autoNote: 'تم تحديدها تلقائيًا من جهازك. يمكنك تغييرها.',
+    edit: 'تعديل',
     save: 'حفظ', saved: 'تم الحفظ', saveFail: 'تعذّر الحفظ على هذا الجهاز.', badPhone: 'أدخل رقم هاتف صحيحًا.', badBirth: 'أدخل تاريخ ميلاد صحيحًا.',
     noEmail: 'غير مسجَّل الدخول', noteCloud: 'تُحفظ هذه المعلومات في حسابك.', noteLocal: 'لم تسجّل الدخول: تبقى هذه المعلومات على هذا الجهاز فقط.',
     del: 'حذف الحساب', delCloud: 'يمحو هذا حسابك ونتائجك ومشترياتك وصورتك نهائيًا. لا يمكن التراجع.',
@@ -93,7 +97,7 @@ const S: Record<Lang4, Str> = {
 const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
 
 // Country picker with a search box, so nobody has to scroll through ~250 countries.
-function RegionPicker({ value, options, onPick, s }: { value: string; options: { c: string; n: string }[]; onPick: (c: string) => void; s: Str }) {
+function RegionPicker({ value, options, onPick, s, disabled }: { value: string; options: { c: string; n: string }[]; onPick: (c: string) => void; s: Str; disabled?: boolean }) {
   const [open, setOpen] = useState(false), [q, setQ] = useState(''), [act, setAct] = useState(0)
   const box = useRef<HTMLDivElement | null>(null)
   const list = useRef<HTMLUListElement | null>(null)
@@ -118,7 +122,7 @@ function RegionPicker({ value, options, onPick, s }: { value: string; options: {
   }
   return (
     <div className="st-combo" ref={box}>
-      <button type="button" className="st-combo-btn" aria-haspopup="listbox" aria-expanded={open}
+      <button type="button" className="st-combo-btn" aria-haspopup="listbox" aria-expanded={open} disabled={disabled}
         onClick={() => { setAct(Math.max(0, options.findIndex(o => o.c === value))); setOpen(o => !o) }}>
         <span>{cur?.n ?? s.regionPick}</span><i aria-hidden>▾</i>
       </button>
@@ -176,7 +180,7 @@ function AccountTab({ save, setSave, notify, cloud, s, L }: P) {
   const key = (cloud.email ?? '') + JSON.stringify(stored) + bump
   const [d, setD] = useState<Info>(stored)
   useEffect(() => { setD(stored) }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState(false), [editing, setEditing] = useState(false)
   const dirty = JSON.stringify(d) !== JSON.stringify(stored)
   const today = new Date().toISOString().slice(0, 10)
   const set = (k: keyof Info) => (v: string) => setD(o => ({ ...o, [k]: v }))
@@ -196,8 +200,9 @@ function AccountTab({ save, setSave, notify, cloud, s, L }: P) {
     if (cloud.email) notify((await cloud.updateMeta(next)) ?? s.saved)
     else { try { localStorage.setItem(INFO_KEY, JSON.stringify(next)); notify(s.saved) } catch { notify(s.saveFail) } }
     setBump(b => b + 1)
-    setBusy(false)
+    setBusy(false); setEditing(false)
   }
+  const cancelEdit = () => { setD(stored); setEditing(false) }
 
   const [askDel, setAskDel] = useState(false), [word, setWord] = useState(''), [deleting, setDeleting] = useState(false)
   const wipeAndReload = () => {
@@ -216,22 +221,31 @@ function AccountTab({ save, setSave, notify, cloud, s, L }: P) {
   return (
     <>
 
-      <section className="st-card">
-        <h3>{s.info}</h3>
+      <section className={'st-card' + (editing ? '' : ' locked')}>
+        <div className="st-head">
+          <h3>{s.info}</h3>
+          {!editing && <button type="button" className="st-edit" onClick={() => setEditing(true)} aria-label={s.edit} title={s.edit}>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span>{s.edit}</span>
+          </button>}
+        </div>
         <div className="st-grid">
-          <label><span>{s.name}</span><input value={d.name} maxLength={40} autoComplete="name" onChange={e => set('name')(e.target.value)} /></label>
-          <label><span>AKA</span><input value={d.aka} maxLength={30} autoComplete="nickname" onChange={e => set('aka')(e.target.value)} /></label>
-          <label className="wide"><span>{s.bio}</span><input value={d.bio} maxLength={80} onChange={e => set('bio')(e.target.value)} /></label>
-          <label><span>{s.email}</span><input dir="ltr" readOnly value={cloud.email ?? ''} placeholder={s.noEmail} /></label>
-          <label><span>{s.phone}</span><input dir="ltr" type="tel" value={d.phone} maxLength={20} autoComplete="tel" onChange={e => set('phone')(e.target.value)} /></label>
-          <label><span>{s.birth}</span><input type="date" value={d.birth} min="1900-01-01" max={today} autoComplete="bday" onChange={e => set('birth')(e.target.value)} /></label>
+          <label><span>{s.name}</span><input disabled={!editing} value={d.name} maxLength={40} autoComplete="name" onChange={e => set('name')(e.target.value)} /></label>
+          <label><span>AKA</span><input disabled={!editing} value={d.aka} maxLength={30} autoComplete="nickname" onChange={e => set('aka')(e.target.value)} /></label>
+          <label className="wide"><span>{s.bio}</span><input disabled={!editing} value={d.bio} maxLength={80} onChange={e => set('bio')(e.target.value)} /></label>
+          <label><span>{s.email}</span><input dir="ltr" disabled readOnly value={cloud.email ?? ''} placeholder={s.noEmail} /></label>
+          <label><span>{s.phone}</span><input disabled={!editing} dir="ltr" type="tel" value={d.phone} maxLength={20} autoComplete="tel" onChange={e => set('phone')(e.target.value)} /></label>
+          <label><span>{s.birth}</span><input disabled={!editing} type="date" value={d.birth} min="1900-01-01" max={today} autoComplete="bday" onChange={e => set('birth')(e.target.value)} /></label>
           <div className="wide st-field"><span>{s.region}</span>
-            <RegionPicker value={d.region} options={regions} onPick={set('region')} s={s} />
-            {!raw.region && !!auto && d.region === auto && <small className="st-note">{s.autoNote}</small>}
+            <RegionPicker value={d.region} options={regions} onPick={set('region')} s={s} disabled={!editing} />
+            {editing && !raw.region && !!auto && d.region === auto && <small className="st-note">{s.autoNote}</small>}
           </div>
         </div>
         <p className="st-note">{cloud.email ? s.noteCloud : s.noteLocal}</p>
-        <button className="primary-button" disabled={!dirty || busy} onClick={submit}>{s.save}</button>
+        {editing && <div className="st-btns">
+          <button className="primary-button" disabled={!dirty || busy} onClick={submit}>{s.save}</button>
+          <button className="ghost-button" disabled={busy} onClick={cancelEdit}>{s.cancel}</button>
+        </div>}
       </section>
 
       <DataCard cloud={cloud} notify={notify} L={L} />
