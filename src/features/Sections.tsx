@@ -146,10 +146,13 @@ function Board({ rows, x, lang, empty }: { rows: Row[]; x: Record<string, string
 
 export function CompetePage({ open, go, t, lang }: Ctx) {
   const x = { ...(X[lang] ?? X.EN), ...(CX[lang] ?? CX.EN) }, solo = todaySolo(), onl = todayOnline()
+  // Same card as on the home page (cover on top, tag, name, short text), with a Play button under it.
   const card = (g: typeof solo, tag: string, label: string, hint: string) => (
-    <div className="sx-item cp-card">
-      <div className="sx-orb">{g.icon}<GameCover id={g.id} /></div>
-      <div className="cp-card-t"><span className="game-tag">{tag}</span><h3>{g.name}</h3><p>{hint}</p></div>
+    <div className="cp-card">
+      <button className="game-card" onClick={() => open(g.id)}>
+        <div className={`game-art ${g.art}`}><span className="abstract-icon">{g.icon}</span><GameCover id={g.id} /></div>
+        <div className="game-info"><div><span className="game-tag">{tag}</span><h3>{g.name}</h3><p>{hint}</p></div></div>
+      </button>
       <button className="primary-button" onClick={() => open(g.id)}>{label}</button>
     </div>
   )

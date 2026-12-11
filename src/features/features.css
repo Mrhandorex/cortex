@@ -233,13 +233,13 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .st-grid input:disabled{color:#7b88a1;-webkit-text-fill-color:#7b88a1;opacity:1}
 .st-card.locked .st-grid label span,.st-card.locked .st-field>span{color:#66738d}
 
-/* Compete: two daily challenges and two rankings */
-.cp-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
-.cp-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:0!important;min-width:0}
-.cp-card-t{min-width:0}
-.cp-card-t h3{margin:4px 0 2px}
-.cp-card-t p{margin:0;font-size:12px;color:var(--muted)}
-.cp-card .primary-button{margin-top:auto;width:100%}
+/* Compete: two daily challenges, shown with the same cards as the home page */
+.cp-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:18px}
+.cp-card{display:flex;flex-direction:column;gap:10px;min-width:0}
+.cp-card .game-card{width:100%;cursor:pointer}
+.cp-card .game-info{text-align:start}
+.cp-card .primary-button{width:100%}
+@media(max-width:760px){.cp-cards{grid-template-columns:repeat(2,1fr);gap:9px}}
 .cp-h{margin:22px 0 10px;font-size:15px}
 .cp-row{gap:10px}
 .cp-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -250,8 +250,6 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .cp-pts small{color:var(--muted);font-size:10px}
 .cp-coin{min-width:58px;display:flex;justify-content:flex-end;font-size:12px}
 .cp-row b{width:20px;flex:none}
-@media(max-width:560px){.cp-cards{grid-template-columns:1fr}.cp-card{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px}.cp-card .sx-orb{margin:0;flex:none}.cp-card-t{flex:1}.cp-card .primary-button{flex-basis:100%}}
-.cp-card{text-align:start}.cp-card .sx-orb{margin:0}
 
 /* Ranking page: switch between the four boards */
 .rk-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
