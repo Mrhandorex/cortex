@@ -6,7 +6,7 @@ export type Row = { username?: string; coins: number; xp: number; played: number
 export type DayStats = Record<string, { games: number; xp: number }>
 export type Ranks = { today: Record<string, { rank: number; players: number }>; best: { rank: number; game: string; day: string; players: number } | null }
 export type Invites = { count: number; coins: number }
-export type BoardRow = { username: string; score: number; is_me: boolean }
+export type BoardRow = { username: string; aka: string; score: number; coins: number; is_me: boolean; wins?: number }
 export type Cloud = {
   enabled: boolean
   ready: boolean // the saved sign-in has been looked up (before that, we do not know yet whether the player is signed in)
@@ -39,6 +39,7 @@ export type Cloud = {
   choose: (kind: 'avatar' | 'frame', v: string) => Promise<string | null>
   photo: (jpeg: Blob) => Promise<string | null>
   board: (game: string) => Promise<BoardRow[]>
+  boardOnline: (game: string) => Promise<BoardRow[]>
 }
 
 // apply(row) puts the server profile into the UI state; apply(null) resets it after sign-out.
@@ -168,6 +169,10 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
     },
     board: async game => {
       const { data } = await supabase!.rpc('daily_leaderboard', { p_game: game })
+      return (data ?? []) as BoardRow[]
+    },
+    boardOnline: async game => {
+      const { data } = await supabase!.rpc('daily_online_leaderboard', { p_game: game })
       return (data ?? []) as BoardRow[]
     },
   }

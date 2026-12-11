@@ -25,6 +25,12 @@ const translations: Record<string, Record<string, string>> = {
   AR: { play: 'العب الآن', daily: 'تحدي اليوم', games: 'الألعاب', compete: 'المنافسة', store: 'المتجر', profile: 'الملف الشخصي', settings: 'الإعدادات', connect: 'الربط المنطقي', subtitle: 'اربط الألوان المتطابقة دون تقاطع المسارات.', level: 'المستوى 01', moves: 'الحركات', best: 'أفضل وقت', hint: 'تلميح', reset: 'إعادة', completed: 'تم حل اللغز!', completedSub: 'أحسنت. عقلك في حركة مستمرة.', next: 'المستوى التالي', choose: 'اختر لعبة', featured: 'لغز مميز', welcome: 'مرحباً أيها المفكر.', streak: 'أيام متتالية', score: 'نقاط الذكاء', coins: 'عملات مايند', dailyTitle: 'تحدٍ جديد بانتظارك', dailySub: 'لغز جديد كل يوم. حافظ على استمراريتك.', how: 'طريقة اللعب', howText: 'اضغط على نقطة ملونة، ثم على المربعات المتجاورة لرسم مسار نحو النقطة المطابقة. لا يمكن للمسارات أن تتقاطع.', hintUsed: 'تم استخدام التلميح.', resetDone: 'تمت إعادة اللوحة.', language: 'اللغة', menu: 'القائمة', install: 'ثبّت التطبيق', streakDays: 'أيام متتالية', goal: 'هدف اليوم', thisWeek: 'هذا الأسبوع', noWeek: 'العب لترفعها هذا الأسبوع', earnMore: 'اكسب المزيد باللعب', streakDone: 'أنجزت يومك ✓', streakKeep: 'العب اليوم لتحافظ عليها', streakStart: 'أنهِ لعبة لتبدأ السلسلة', daysWord: 'أيام', bestLbl: 'أفضل سلسلة', coming: 'قريباً', locked: 'قيد التطوير', progress: 'تقدمك', shopText: 'ستتوفر العناصر التجميلية وحزم الألغاز في التحديث القادم.' }
 }
 
+// Headings of the two groups of games on the home page.
+const HG = {
+  multi: { eyebrow: { EN: 'MULTIPLAYER', FR: 'MULTIJOUEUR', ES: 'MULTIJUGADOR', AR: 'متعدد اللاعبين' }, title: { EN: 'Multiplayer games', FR: 'Jeux multijoueurs', ES: 'Juegos multijugador', AR: 'ألعاب متعددة اللاعبين' } },
+  solo: { eyebrow: { EN: 'SOLO', FR: 'SOLO', ES: 'INDIVIDUAL', AR: 'فردي' }, title: { EN: 'Single-player games', FR: 'Jeux en solo', ES: 'Juegos individuales', AR: 'ألعاب فردية' } },
+} as const
+
 function App() {
   const [lang, setLang] = useState('EN')
   // Direct links: /#privacy and /#terms open the legal pages.
@@ -42,6 +48,7 @@ function App() {
   const [toast, setToast] = useState('')
   const [activeGame, setActiveGame] = useState<GameId | null>(null)
   const t = (id: string) => translations[lang][id] || id
+  const L4 = asLang(lang)
   // Time spent in each game: counted while a game is open and this tab is visible, saved every 10 seconds and when the game closes.
   useEffect(() => {
     if (!activeGame) return
@@ -185,7 +192,19 @@ function App() {
               <img className="banner-cover" src={`${import.meta.env.BASE_URL ?? '/'}games/daily.webp`} alt="" decoding="async" draggable={false} />
             </section>
 
-            <section className="section-heading"><div><div className="eyebrow">{t('featured')}</div><h2>{t('choose')}</h2></div><button className="text-button" onClick={() => setActiveTab('Games')}>View all <ChevronRight size={15}/></button></section>
+            <section className="section-heading"><div><div className="eyebrow">{HG.multi.eyebrow[L4]}</div><h2>{HG.multi.title[L4]}</h2></div><button className="text-button" onClick={() => setActiveTab('Games')}>View all <ChevronRight size={15}/></button></section>
+            <section className="game-grid">
+              {([
+                {id:'drop-four', name:'Drop Four', desc:'Line up four, online or vs computer', tag:'ONLINE', icon:'●', color:'drop-art'},
+                {id:'dots-boxes', name:'Dots & Boxes', desc:'Close boxes, 2 to 4 players', tag:'VERSUS', icon:'▦', color:'dots-art'},
+                {id:'memory-duel', name:'Memory Duel', desc:'Match pairs, 2 to 4 players', tag:'VERSUS', icon:'◈', color:'duel-art'},
+              ] as const).map(g => <button className="game-card" key={g.id} onClick={() => setActiveGame(g.id)}>
+                <div className={`game-art ${g.color}`}><span className="abstract-icon">{g.icon}</span><GameCover id={g.id} /></div>
+                <div className="game-info"><div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{g.desc}</p></div><span className="arrow-circle"><ChevronRight size={17}/></span></div>
+              </button>)}
+            </section>
+
+            <section className="section-heading"><div><div className="eyebrow">{HG.solo.eyebrow[L4]}</div><h2>{HG.solo.title[L4]}</h2></div></section>
             <section className="game-grid">
               <button className="game-card featured-game" onClick={() => setActiveGame('connect')}>
                 <div className="game-art connect-art"><div className="mini-grid">{Array.from({length: 9}, (_,i) => <span key={i} className={`mini-cell m${i}`}/>)}</div><GameCover id="connect" /></div>
@@ -198,9 +217,6 @@ function App() {
                 {id:'matchstick', name:'Matchstick', desc:'Move. Think. Solve.', tag:'LOGIC', icon:'╱', color:'match-art'},
                 {id:'water-pour', name:'Water Pour', desc:'Sort the colours', tag:'LOGIC', icon:'◍', color:'water-art'},
                 {id:'riddle-lab', name:'Riddle Lab', desc:'30 levels of riddles', tag:'LOGIC', icon:'?', color:'riddle-art'},
-                {id:'drop-four', name:'Drop Four', desc:'Line up four, vs computer or friend', tag:'VERSUS', icon:'●', color:'drop-art'},
-                {id:'dots-boxes', name:'Dots & Boxes', desc:'Close boxes, 2 to 4 players', tag:'VERSUS', icon:'▦', color:'dots-art'},
-                {id:'memory-duel', name:'Memory Duel', desc:'Match pairs, 2 to 4 players', tag:'VERSUS', icon:'◈', color:'duel-art'},
               ] as const).map(g => <button className="game-card" key={g.id} onClick={() => setActiveGame(g.id)}>
                 <div className={`game-art ${g.color}`}><span className="abstract-icon">{g.icon}</span><GameCover id={g.id} /></div>
                 <div className="game-info"><div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{g.desc}</p></div><span className="arrow-circle"><ChevronRight size={17}/></span></div>

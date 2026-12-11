@@ -57,7 +57,22 @@ export const STREAK_BONUS: Record<number, number> = { 3: 20, 7: 50, 14: 100, 30:
 export const nextStreak = (s: Save) => (s.lastDay === dayKey() ? s.streak : s.lastDay === yesterdayKey() ? s.streak + 1 : 1)
 export const liveStreak = (s: Save) => (s.lastDay === dayKey() || s.lastDay === yesterdayKey() ? s.streak : 0)
 export const streakBonus = (s: Save) => (s.lastDay === dayKey() ? 0 : STREAK_BONUS[nextStreak(s)] ?? 0)
-export const todayGame = () => DAILY[Math.floor(Date.now() / 864e5) % DAILY.length]
+
+// Games that can be played against another person online (the pool of the online daily challenge). Add an id here when a game gets online play.
+export const ONLINE_GAMES = ['drop-four']
+// Two daily challenges, picked by the day (UTC, the same for everyone): one solo game and one online game.
+// A game is never picked two days in a row when the pool has a choice.
+const dayHash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
+const pickFor = (pool: typeof META, key: string, day: Date) => {
+  const at = (d: Date) => (Math.imul(dayHash(key + d.toISOString().slice(0, 10)), 2654435761) >>> 8) % pool.length
+  const prev = at(new Date(day.getTime() - 864e5)), now = at(day)
+  return pool[pool.length > 1 && now === prev ? (now + 1) % pool.length : now]
+}
+const SOLO_POOL = DAILY.filter(m => m.tag !== 'VERSUS')
+const ONLINE_POOL = META.filter(m => ONLINE_GAMES.includes(m.id))
+export const todaySolo = (day = new Date()) => pickFor(SOLO_POOL, 'solo', day)
+export const todayOnline = (day = new Date()) => pickFor(ONLINE_POOL, 'online', day)
+export const todayGame = todaySolo
 
 export const applyResult = (s: Save, id: string, score: number, coins: number): Save => ({
   ...s, coins: s.coins + coins + streakBonus(s), xp: s.xp + score, played: s.played + 1,
@@ -103,32 +118,67 @@ export function GamesPage({ save, open, t, lang }: Ctx) {
   )
 }
 
+// Texts of the two daily challenges and their rankings.
+const CX: Record<string, Record<string, string>> = {
+  EN: { soloTag: 'SOLO CHALLENGE', onlineTag: 'ONLINE CHALLENGE', soloHint: 'One player. Best score of the day.', onlineHint: 'Play a live match against another player.', playOnline: 'Play online', rankSolo: 'Solo ranking', rankOnline: 'Online ranking', pts: 'pts', wins: 'wins', none: 'No scores yet today. Be the first!' },
+  FR: { soloTag: 'DÉFI SOLO', onlineTag: 'DÉFI EN LIGNE', soloHint: 'Un seul joueur. Meilleur score du jour.', onlineHint: 'Jouez un match en direct contre un autre joueur.', playOnline: 'Jouer en ligne', rankSolo: 'Classement solo', rankOnline: 'Classement en ligne', pts: 'pts', wins: 'victoires', none: "Aucun score aujourd'hui. Soyez le premier !" },
+  ES: { soloTag: 'RETO INDIVIDUAL', onlineTag: 'RETO ONLINE', soloHint: 'Un jugador. Mejor puntuación del día.', onlineHint: 'Juega una partida en vivo contra otro jugador.', playOnline: 'Jugar online', rankSolo: 'Ranking individual', rankOnline: 'Ranking online', pts: 'pts', wins: 'victorias', none: 'Aún no hay puntuaciones hoy. ¡Sé el primero!' },
+  AR: { soloTag: 'تحدي فردي', onlineTag: 'تحدي أونلاين', soloHint: 'لاعب واحد. أفضل نتيجة في اليوم.', onlineHint: 'العب مباراة مباشرة ضد لاعب آخر.', playOnline: 'العب أونلاين', rankSolo: 'ترتيب الألعاب الفردية', rankOnline: 'ترتيب ألعاب الأونلاين', pts: 'نقطة', wins: 'فوز', none: 'لا توجد نتائج اليوم بعد. كن الأول!' },
+}
+
 const LOC: Record<string, string> = { EN: 'en', FR: 'fr', ES: 'es', AR: 'ar-u-nu-latn' }
 const NAMES = ['Nadia', 'Karim', 'Lucas', 'Sofía', 'Yuki', 'Omar', 'Emma', 'Diego']
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
 
+type Row = { key: string; name: string; sub: string; score: number; coins: number | null; me: boolean }
+
+function Board({ rows, x, lang, empty }: { rows: Row[]; x: Record<string, string>; lang: string; empty?: boolean }) {
+  if (empty) return <p className="sx-note">{x.none}</p>
+  return <>{rows.map((r, i) => (
+    <div key={r.key} className={'sx-row cp-row' + (r.me ? ' me' : '')}>
+      <b>{i + 1}</b>
+      <div className="cp-who"><strong>{r.name}{r.me && <em className="cp-you">{x.you}</em>}</strong>{r.sub && <small>{r.sub}</small>}</div>
+      <div className="cp-pts"><strong>{r.score}</strong><small>{x.pts}</small></div>
+      <div className="cp-coin">{r.coins === null ? '' : <CoinAmount n={r.coins} lang={lang} size={16} />}</div>
+    </div>
+  ))}</>
+}
+
 export function CompetePage({ save, open, t, lang, cloud }: Ctx) {
-  const x = X[lang] ?? X.EN, g = todayGame(), day = dayKey()
-  const [live, setLive] = useState<BoardRow[] | null>(null)
+  const x = { ...(X[lang] ?? X.EN), ...(CX[lang] ?? CX.EN) }, solo = todaySolo(), onl = todayOnline(), day = dayKey()
+  const [liveS, setLiveS] = useState<BoardRow[] | null>(null)
+  const [liveO, setLiveO] = useState<BoardRow[] | null>(null)
   useEffect(() => {
-    if (cloud.email) cloud.board(g.id).then(setLive); else setLive(null)
-  }, [cloud.email, g.id, save.played]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (cloud.email) { cloud.board(solo.id).then(setLiveS); cloud.boardOnline(onl.id).then(setLiveO) } else { setLiveS(null); setLiveO(null) }
+  }, [cloud.email, solo.id, onl.id, save.played]) // eslint-disable-line react-hooks/exhaustive-deps
   const mine = save.daily.date === day ? save.daily.score : 0
-  const demo = [
-    ...NAMES.map(n => ({ n, s: 10 * Math.round((20 + (hash(n + day) % 81)) / 10), me: false })),
-    { n: x.you, s: mine, me: true },
-  ].sort((a, b) => b.s - a.s)
-  const rows = live ? live.map(r => ({ n: r.is_me ? x.you : r.username, s: r.score, me: r.is_me })) : demo
+  const demo = (seed: string, withMe: boolean): Row[] => [
+    ...NAMES.map(n => ({ key: n, name: n, sub: '', score: 10 * Math.round((20 + (hash(n + seed + day) % 81)) / 10), coins: 40 + (hash(n + seed) % 900), me: false })),
+    ...(withMe ? [{ key: 'me', name: x.you, sub: '', score: mine, coins: save.coins, me: true }] : []),
+  ].sort((a, b) => b.score - a.score)
+  const live = (rows: BoardRow[]): Row[] => rows.map((r, i) => ({
+    key: r.username + i, name: r.aka || r.username, sub: [r.aka ? r.username : '', r.wins != null ? `${r.wins} ${x.wins}` : ''].filter(Boolean).join(' · '),
+    score: r.score, coins: r.coins, me: r.is_me,
+  }))
+  const card = (g: typeof solo, tag: string, label: string, hint: string) => (
+    <div className="sx-item cp-card">
+      <div className="sx-orb">{g.icon}<GameCover id={g.id} /></div>
+      <div className="cp-card-t"><span className="game-tag">{tag}</span><h3>{g.name}</h3><p>{hint}</p></div>
+      <button className="primary-button" onClick={() => open(g.id)}>{label}</button>
+    </div>
+  )
   return (
     <>
       <Head eyebrow={x.daily.toUpperCase()} title={t('compete')} />
-      <div className="sx-item" style={{ marginBottom: 20 }}>
-        <div className="sx-orb">{g.icon}<GameCover id={g.id} /></div>
-        <h3>{g.name}</h3>
-        <button className="primary-button" onClick={() => open(g.id)}>{x.play}</button>
+      <div className="cp-cards">
+        {card(solo, x.soloTag, x.play, x.soloHint)}
+        {card(onl, x.onlineTag, x.playOnline, x.onlineHint)}
       </div>
-      {rows.map((r, i) => <div key={r.n} className={'sx-row' + (r.me ? ' me' : '')}><b>{i + 1}</b><span>{r.n}</span><strong>{r.s}</strong></div>)}
-      {!live && <p className="sx-note">{x.demo}</p>}
+      <h3 className="cp-h">{x.rankSolo} · {solo.name}</h3>
+      <Board rows={liveS ? live(liveS) : demo('s', true)} x={x} lang={lang} empty={!!liveS && liveS.length === 0} />
+      <h3 className="cp-h">{x.rankOnline} · {onl.name}</h3>
+      <Board rows={liveO ? live(liveO) : demo('o', false)} x={x} lang={lang} empty={!!liveO && liveO.length === 0} />
+      {!liveS && <p className="sx-note">{x.demo}</p>}
     </>
   )
 }
