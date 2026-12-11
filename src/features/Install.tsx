@@ -43,9 +43,21 @@ const T = {
   },
 }
 
-const standalone = () => {
-  try { return window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true } catch { return false }
+// Is CORTEX running as an installed app? Any app-like display mode counts (standalone, fullscreen, minimal-ui, window controls), plus the iOS flag and the Android app referrer.
+const runsAsApp = () => {
+  try {
+    return ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some(m => window.matchMedia(`(display-mode: ${m})`).matches)
+      || (navigator as Navigator & { standalone?: boolean }).standalone === true
+      || document.referrer.startsWith('android-app://')
+  } catch { return false }
 }
+// Remembered on this device: once the app has been opened as an app (or the browser reported the install), the button stays hidden
+// in the browser too, on systems where the browser and the installed app share their storage (Chrome, Edge, Android).
+const FLAG = 'cortex-installed'
+const flag = (v?: boolean) => {
+  try { if (v === true) localStorage.setItem(FLAG, '1'); else if (v === false) localStorage.removeItem(FLAG); return localStorage.getItem(FLAG) === '1' } catch { return false }
+}
+const standalone = () => { if (runsAsApp()) { flag(true); return true } return flag() }
 
 const kindOf = (): Kind => {
   const ua = navigator.userAgent
@@ -62,11 +74,20 @@ export function InstallButton({ lang }: { lang: string }) {
   const [installed, setInstalled] = useState(standalone)
   const [help, setHelp] = useState(false)
   useEffect(() => {
-    const on = (e: Event) => { e.preventDefault(); setEvt(e as Evt) }
-    const done = () => { setEvt(null); setInstalled(true); setHelp(false) }
+    // The browser offers the install only while the app is NOT installed: forget an old "installed" mark.
+    const on = (e: Event) => { e.preventDefault(); setEvt(e as Evt); if (!runsAsApp()) { flag(false); setInstalled(false) } }
+    const done = () => { flag(true); setEvt(null); setInstalled(true); setHelp(false) }
+    const mq = window.matchMedia?.('(display-mode: standalone)')
+    const mode = () => { if (runsAsApp()) done() }
+    mq?.addEventListener?.('change', mode)
+    // Chrome and Edge can say whether CORTEX is installed on this device.
+    const nav = navigator as Navigator & { getInstalledRelatedApps?: () => Promise<{ platform: string }[]> }
+    nav.getInstalledRelatedApps?.().then(apps => {
+      if (apps.length) { flag(true); setInstalled(true) } // an empty answer proves nothing, so it never un-hides the button
+    }).catch(() => undefined)
     window.addEventListener('beforeinstallprompt', on)
     window.addEventListener('appinstalled', done)
-    return () => { window.removeEventListener('beforeinstallprompt', on); window.removeEventListener('appinstalled', done) }
+    return () => { window.removeEventListener('beforeinstallprompt', on); window.removeEventListener('appinstalled', done); mq?.removeEventListener?.('change', mode) }
   }, [])
   if (installed) return null
   const click = () => {
