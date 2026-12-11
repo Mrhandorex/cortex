@@ -35,6 +35,13 @@ export const WITH = {
   AR: { cont: 'المتابعة عبر', or: 'أو' },
 }
 
+// The official logo of the provider, from public/social/<id>.svg (supplied by the brand); until the file exists, a plain letter badge is shown.
+function Badge({ id, name, dot }: { id: string; name: string; dot: string }) {
+  const [bad, setBad] = useState(false)
+  if (bad) return <i className="auth-dot" style={{ background: dot }}>{name[0]}</i>
+  return <img className="auth-logo" src={`${import.meta.env.BASE_URL ?? '/'}social/${id}.svg`} width={20} height={20} alt="" onError={() => setBad(true)} />
+}
+
 export function Social({ cloud, L, busy, setBusy, onError }: { cloud: Cloud; L: Lang; busy: boolean; setBusy: (b: boolean) => void; onError: (m: string) => void }) {
   const [on, setOn] = useState<string[]>(FORCED)
   useEffect(() => { let off = false; enabled().then(a => { if (!off) setOn(o => [...new Set([...o, ...a])]) }); return () => { off = true } }, [])
@@ -46,7 +53,7 @@ export function Social({ cloud, L, busy, setBusy, onError }: { cloud: Cloud; L: 
         {shown.map(x => (
           <button key={x.id} className="auth-oauth" disabled={busy} aria-label={`${WITH[L].cont} ${x.name}`}
             onClick={async () => { setBusy(true); const err = await cloud.signInOAuth(x.id); if (err) { onError(err); setBusy(false) } }}>
-            <i className="auth-dot" style={{ background: x.dot }}>{x.name[0]}</i><span>{WITH[L].cont} {x.name}</span>
+            <Badge id={x.id} name={x.name} dot={x.dot} /><span>{WITH[L].cont} {x.name}</span>
           </button>
         ))}
       </div>
