@@ -3,14 +3,17 @@ import { Shell, withReplay, type P } from './shared'
 import { Menu, PCOL, PSYM, Result, isBot, playerName, useReport, type Cfg } from './VersusKit'
 import { C4C, C4R, c4Choose, c4Full, c4Line, c4New, c4Row } from './versusEngines'
 import { fmt, vt } from './versusText'
+import { supabase } from '../lib/supabase'
+import DropFourOnline from './DropFourOnline'
 
 // Drop Four: seven columns, six rows. Against the computer (three levels) or two people on one device.
-function Game({ lang, onComplete, onExit }: P) {
+function Game({ lang, onComplete, onExit, signedIn, claimOnline }: P) {
   const t = vt(lang)
   const [cfg, setCfg] = useState<Cfg | null>(null)
   const [board, setBoard] = useState(c4New), [turn, setTurn] = useState(0)
   const [line, setLine] = useState<number[] | null>(null), [last, setLast] = useState(-1), [done, setDone] = useState(false), [draw, setDraw] = useState(false)
   const { report, reset } = useReport(onComplete)
+  const [online, setOnline] = useState(0), [note, setNote] = useState('') // online: 0 = off, otherwise a counter that restarts the search
 
   const place = (col: number) => {
     if (!cfg || done) return
@@ -30,14 +33,19 @@ function Game({ lang, onComplete, onExit }: P) {
     return () => clearTimeout(id)
   }) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const start = (c: Cfg) => { reset(); setCfg(c); setBoard(c4New()); setTurn(0); setLine(null); setLast(-1); setDone(false); setDraw(false) }
-  if (!cfg) return <Menu lang={lang} title={t.cT} hint={t.cH} maxPlayers={2} onStart={start} onExit={onExit} />
+  const start = (c: Cfg) => { setNote(''); reset(); setCfg(c); setBoard(c4New()); setTurn(0); setLine(null); setLast(-1); setDone(false); setDraw(false) }
+  if (online) return (
+    <DropFourOnline key={online} lang={lang} claim={(id, est) => claimOnline?.(id, est)} onAgain={() => setOnline(o => o + 1)} onMenu={() => setOnline(0)}
+      onBot={() => { setOnline(0); start({ mode: 'bot', level: 1, n: 2 }); setNote(t.noOpp) }} />
+  )
+  if (!cfg) return <Menu lang={lang} title={t.cT} hint={t.cH} maxPlayers={2} onStart={start} onExit={onExit} online={supabase ? { signedIn: !!signedIn, start: () => setOnline(1) } : undefined} />
 
   const humanTurn = !done && !isBot(cfg, turn)
   const status = done ? '' : humanTurn && cfg.mode === 'bot' ? t.yourTurn : fmt(t.turnOf, { n: playerName(lang, cfg, turn) })
   const points = draw ? [0, 0] : turn === 0 ? [1, 0] : [0, 1]
   return (
     <Shell lang={lang} title={t.cT} hint={t.cH} stats="" onExit={() => setCfg(null)}>
+      {note && <p className="vs-note">{note}</p>}
       <div className="vs-turn" style={{ color: PCOL[turn] }}>{done ? ' ' : `${PSYM[turn]} ${status}`}</div>
       <div className="c4-board" dir="ltr">
         {Array.from({ length: C4C }, (_, col) => (

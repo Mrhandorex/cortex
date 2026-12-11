@@ -7,6 +7,8 @@ export interface GameProps {
   onExit: () => void
   progress?: number // levels cleared so far, from the account (games with levels)
   onProgress?: (cleared: number) => void // report a new "levels cleared" number so it is saved with the account
+  signedIn?: boolean // the player has an account (needed for online play)
+  claimOnline?: (matchId: string, estScore: number) => void // ask the server to pay for a finished online game
 }
 export type P = GameProps & { again: () => void }
 

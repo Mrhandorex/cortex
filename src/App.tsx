@@ -143,6 +143,12 @@ function App() {
               lang={lang.toLowerCase() as Lang}
               onExit={() => setActiveGame(null)}
               progress={save.progress?.[activeGame as string] ?? 0}
+              signedIn={!!cloud.email}
+              claimOnline={(id, est) => {
+                setActivity(recordActivity(est))
+                feedback('done')
+                cloud.claimOnline(id).then(err => { if (err) notify(err) })
+              }}
               onProgress={n => {
                 const id = activeGame as string
                 setSave(s => ({ ...s, progress: { ...s.progress, [id]: Math.max(s.progress?.[id] ?? 0, n) } }))

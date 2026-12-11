@@ -33,9 +33,9 @@ function Opt(o: { on: boolean; click: () => void; children: ReactNode }) {
   return <button className={'vs-opt' + (o.on ? ' on' : '')} onClick={o.click}>{o.children}</button>
 }
 
-export function Menu(p: { lang: Lang; title: string; hint: string; maxPlayers: number; onStart: (c: Cfg) => void; onExit: () => void }) {
+export function Menu(p: { lang: Lang; title: string; hint: string; maxPlayers: number; onStart: (c: Cfg) => void; onExit: () => void; online?: { signedIn: boolean; start: () => void } }) {
   const t = vt(p.lang)
-  const [mode, setMode] = useState<'bot' | 'local'>('bot'), [level, setLevel] = useState<Level>(1), [n, setN] = useState(2)
+  const [mode, setMode] = useState<'bot' | 'local'>('bot'), [level, setLevel] = useState<Level>(1), [n, setN] = useState(2), [need, setNeed] = useState(false)
   return (
     <Shell lang={p.lang} title={p.title} hint={p.hint} stats="" onExit={p.onExit}>
       <div className="vs-menu">
@@ -53,6 +53,12 @@ export function Menu(p: { lang: Lang; title: string; hint: string; maxPlayers: n
         )}
         <p className="vs-note">{mode === 'local' ? `${t.friendly}. ${t.local}` : ''}</p>
         <div className="mg-msg"><button className="mg-btn pri" onClick={() => p.onStart({ mode, level, n: p.maxPlayers > 2 ? n : 2 })}>{t.start}</button></div>
+        {p.online && (
+          <div className="mg-msg">
+            <button className="mg-btn" onClick={() => (p.online!.signedIn ? p.online!.start() : setNeed(true))}>🌐 {t.online}</button>
+            <p className="vs-note">{need ? t.onNeed : t.onNote}</p>
+          </div>
+        )}
       </div>
     </Shell>
   )
