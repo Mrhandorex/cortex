@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { META, type Ctx } from './Sections'
 import { Avatar, AVATARS, FRAMES, LEGACY_AVATARS } from './Avatar'
 import { asLang } from './Legal'
@@ -45,6 +45,17 @@ const fmtTime = (sec: number, s: Str) =>
   sec < 60 ? `${sec} ${s.us}` : sec < 3600 ? `${Math.floor(sec / 60)} ${s.um}` : `${Math.floor(sec / 3600)} ${s.uh} ${String(Math.floor((sec % 3600) / 60)).padStart(2, '0')} ${s.um}`
 
 
+// A card whose content stays hidden until its title is tapped.
+function Fold({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <section className="st-card st-fold">
+      <button type="button" className="st-fold-head" aria-expanded={open} onClick={() => setOpen(o => !o)}><h3>{title}</h3><span aria-hidden="true">{open ? '▴' : '▾'}</span></button>
+      {open && children}
+    </section>
+  )
+}
+
 export function ProfileExtras(ctx: Ctx) {
   const L = asLang(ctx.lang), s = S[L]
   const [tab, setTab] = useState<'activity' | 'wallet'>('activity')
@@ -87,8 +98,7 @@ function ActivityTab({ save, setSave, s, cloud, go, L }: P) {
       <RankCard cloud={cloud} save={save} s={s} L={L} go={go} />
       <InviteCard cloud={cloud} s={s} L={L} />
 
-      <section className="st-card">
-        <h3>{s.fav}</h3>
+      <Fold title={s.fav}>
         <p className="st-note">{s.favHint}</p>
         {byFav.map(g => {
           const on = favs.includes(g.id)
@@ -100,10 +110,9 @@ function ActivityTab({ save, setSave, s, cloud, go, L }: P) {
             </div>
           )
         })}
-      </section>
+      </Fold>
 
-      <section className="st-card">
-        <h3>{s.timeT}</h3>
+      <Fold title={s.timeT}>
         {sumT === 0 && <p className="st-note">{s.noTime}</p>}
         {META.map(g => {
           const v = time[g.id] ?? 0
@@ -116,10 +125,9 @@ function ActivityTab({ save, setSave, s, cloud, go, L }: P) {
           )
         })}
         {sumT > 0 && <p className="st-total">{s.total}: <b>{fmtTime(sumT, s)}</b></p>}
-      </section>
+      </Fold>
 
-      <section className="st-card">
-        <h3>{s.bestT}</h3>
+      <Fold title={s.bestT}>
         {META.map(g => (
           <div key={g.id} className="st-row">
             <div className="st-orb">{g.icon}<GameCover id={g.id} /></div>
@@ -127,7 +135,7 @@ function ActivityTab({ save, setSave, s, cloud, go, L }: P) {
             <b className="st-val">{save.best[g.id] ?? '—'}</b>
           </div>
         ))}
-      </section>
+      </Fold>
     </>
   )
 }

@@ -221,3 +221,8 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .pw-req{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
 .pw-req span:first-child{color:#c8d4eb;font-weight:600;margin-bottom:2px}
 .pw-req span.ok{color:#b4f4d8}
+.st-fold{gap:0}
+.st-fold[open],.st-fold:has(.st-fold-head[aria-expanded=true]){gap:12px}
+.st-fold-head{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;color:inherit}
+.st-fold-head:focus-visible{outline:2px solid rgba(53,214,232,.6);outline-offset:4px;border-radius:8px}
+.st-fold-head span{color:var(--muted);font-size:14px}
