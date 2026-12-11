@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Head, EMPTY, type Ctx } from './Sections'
 import { asLang } from './Legal'
-import { NameCard, EmailCard, DataCard, PreferencesTab, AboutTab } from './SettingsMore'
+import { EmailCard, DataCard, PreferencesTab, AboutTab } from './SettingsMore'
 import { type Info, INFO_KEY, LOCALE, REGIONS, detectRegion, readInfo } from './info'
 
 // Settings page: Account and Security.
@@ -16,6 +16,7 @@ const EN = {
   verify: 'Verify by e-mail', verified: 'Your e-mail address is verified.', notVerified: 'Your e-mail address is not verified yet.', sendLink: 'Send a verification link',
   linkSent: 'Check your email and open the link.', needSignin: 'Sign in from the menu to use this section.',
   pass: 'Password', passInfo: 'Optional. Once set, you can sign in with your e-mail and password. The e-mail link keeps working.', newPass: 'New password', confirmPass: 'Confirm the password',
+  reqT: 'The password must contain:', reqLen: 'At least 8 characters', reqLet: 'Letters (a-z)', reqNum: 'Numbers (0-9)', reqSym: 'Symbols (! @ # $ % …)', passWeak: 'The password must contain letters, numbers and symbols.',
   setPass: 'Save the password', passShort: 'Use at least 8 characters.', passMismatch: 'The two passwords do not match.', passOk: 'Password saved.',
   devices: 'Connected devices', thisDevice: 'This device', activeNow: 'Active now', lastSignIn: 'Last sign-in', outOthers: 'Sign out the other devices',
   outDone: 'The other devices were signed out.', devNote: 'Only this device is listed. The button signs out every other device at once.',
@@ -39,6 +40,7 @@ const S: Record<Lang4, Str> = {
     verify: 'Vérifier par e-mail', verified: 'Votre adresse e-mail est vérifiée.', notVerified: 'Votre adresse e-mail n’est pas encore vérifiée.', sendLink: 'Envoyer un lien de vérification',
     linkSent: 'Vérifiez votre e-mail et ouvrez le lien.', needSignin: 'Connectez-vous depuis le menu pour utiliser cette section.',
     pass: 'Mot de passe', passInfo: 'Facultatif. Une fois défini, vous pouvez vous connecter avec votre e-mail et ce mot de passe. Le lien e-mail continue de fonctionner.', newPass: 'Nouveau mot de passe', confirmPass: 'Confirmer le mot de passe',
+    reqT: 'Le mot de passe doit contenir :', reqLen: 'Au moins 8 caractères', reqLet: 'Des lettres (a-z)', reqNum: 'Des chiffres (0-9)', reqSym: 'Des symboles (! @ # $ % …)', passWeak: 'Le mot de passe doit contenir des lettres, des chiffres et des symboles.',
     setPass: 'Enregistrer le mot de passe', passShort: 'Utilisez au moins 8 caractères.', passMismatch: 'Les deux mots de passe ne correspondent pas.', passOk: 'Mot de passe enregistré.',
     devices: 'Appareils connectés', thisDevice: 'Cet appareil', activeNow: 'Actif maintenant', lastSignIn: 'Dernière connexion', outOthers: 'Déconnecter les autres appareils',
     outDone: 'Les autres appareils ont été déconnectés.', devNote: 'Seul cet appareil est listé. Le bouton déconnecte d’un coup tous les autres appareils.',
@@ -57,6 +59,7 @@ const S: Record<Lang4, Str> = {
     verify: 'Verificar por correo', verified: 'Tu correo está verificado.', notVerified: 'Tu correo aún no está verificado.', sendLink: 'Enviar enlace de verificación',
     linkSent: 'Revisa tu correo y abre el enlace.', needSignin: 'Inicia sesión desde el menú para usar esta sección.',
     pass: 'Contraseña', passInfo: 'Opcional. Una vez creada, podrás entrar con tu correo y contraseña. El enlace por correo sigue funcionando.', newPass: 'Nueva contraseña', confirmPass: 'Confirma la contraseña',
+    reqT: 'La contraseña debe contener:', reqLen: 'Al menos 8 caracteres', reqLet: 'Letras (a-z)', reqNum: 'Números (0-9)', reqSym: 'Símbolos (! @ # $ % …)', passWeak: 'La contraseña debe contener letras, números y símbolos.',
     setPass: 'Guardar la contraseña', passShort: 'Usa al menos 8 caracteres.', passMismatch: 'Las dos contraseñas no coinciden.', passOk: 'Contraseña guardada.',
     devices: 'Dispositivos conectados', thisDevice: 'Este dispositivo', activeNow: 'Activo ahora', lastSignIn: 'Último acceso', outOthers: 'Cerrar sesión en los demás dispositivos',
     outDone: 'Se cerró la sesión en los demás dispositivos.', devNote: 'Solo aparece este dispositivo. El botón cierra la sesión de todos los demás a la vez.',
@@ -75,6 +78,7 @@ const S: Record<Lang4, Str> = {
     verify: 'التحقق بالبريد الإلكتروني', verified: 'بريدك الإلكتروني موثّق.', notVerified: 'بريدك الإلكتروني غير موثّق بعد.', sendLink: 'أرسل رابط التحقق',
     linkSent: 'افحص بريدك وافتح الرابط.', needSignin: 'سجّل الدخول من القائمة لاستعمال هذا القسم.',
     pass: 'كلمة المرور', passInfo: 'اختيارية. بعد تعيينها يمكنك الدخول ببريدك وكلمة المرور، ويبقى رابط البريد يعمل.', newPass: 'كلمة مرور جديدة', confirmPass: 'أكّد كلمة المرور',
+    reqT: 'يجب أن تحتوي كلمة المرور على:', reqLen: '8 خانات على الأقل', reqLet: 'حروف (a-z)', reqNum: 'أرقام (0-9)', reqSym: 'رموز (! @ # $ % …)', passWeak: 'يجب أن تحتوي كلمة المرور على حروف وأرقام ورموز.',
     setPass: 'احفظ كلمة المرور', passShort: 'استعمل 8 أحرف على الأقل.', passMismatch: 'كلمتا المرور غير متطابقتين.', passOk: 'تم حفظ كلمة المرور.',
     devices: 'الأجهزة المتصلة', thisDevice: 'هذا الجهاز', activeNow: 'نشط الآن', lastSignIn: 'آخر دخول', outOthers: 'تسجيل خروج الأجهزة الأخرى',
     outDone: 'تم تسجيل خروج الأجهزة الأخرى.', devNote: 'يظهر هذا الجهاز فقط. الزر يُخرج كل الأجهزة الأخرى دفعة واحدة.',
@@ -211,7 +215,6 @@ function AccountTab({ save, setSave, notify, cloud, s, L }: P) {
 
   return (
     <>
-      <NameCard cloud={cloud} notify={notify} L={L} />
 
       <section className="st-card">
         <h3>{s.info}</h3>
@@ -252,11 +255,13 @@ function AccountTab({ save, setSave, notify, cloud, s, L }: P) {
 
 function SecurityTab({ notify, cloud, s, L }: P) {
   const [pw1, setPw1] = useState(''), [pw2, setPw2] = useState(''), [busy, setBusy] = useState(false)
+  const okLen = pw1.length >= 8, okLet = /\p{L}/u.test(pw1), okNum = /\d/.test(pw1), okSym = /[^\p{L}\d\s]/u.test(pw1)
   if (!cloud.email) return <p className="st-empty">{s.needSignin}</p>
   const when = cloud.lastSignIn ? new Date(cloud.lastSignIn).toLocaleString(LOCALE[L], { dateStyle: 'medium', timeStyle: 'short' }) : ''
   const sendLink = async () => { setBusy(true); notify((await cloud.signIn(cloud.email!)) ?? s.linkSent); setBusy(false) }
   const savePass = async () => {
     if (pw1.length < 8) return notify(s.passShort)
+    if (!(okLet && okNum && okSym)) return notify(s.passWeak)
     if (pw1 !== pw2) return notify(s.passMismatch)
     setBusy(true)
     const err = await cloud.setPassword(pw1)
@@ -283,7 +288,11 @@ function SecurityTab({ notify, cloud, s, L }: P) {
           <label><span>{s.newPass}</span><input type="password" autoComplete="new-password" value={pw1} onChange={e => setPw1(e.target.value)} /></label>
           <label><span>{s.confirmPass}</span><input type="password" autoComplete="new-password" value={pw2} onChange={e => setPw2(e.target.value)} /></label>
         </div>
-        <button className="primary-button" disabled={busy || !pw1} onClick={savePass}>{s.setPass}</button>
+        <div className="pw-req" aria-live="polite">
+          <span>{s.reqT}</span>
+          {([[okLen, s.reqLen], [okLet, s.reqLet], [okNum, s.reqNum], [okSym, s.reqSym]] as [boolean, string][]).map(([ok, label]) => <span key={label} className={ok ? 'ok' : ''}>{ok ? '✓' : '○'} {label}</span>)}
+        </div>
+        <button className="primary-button" disabled={busy || !(okLen && okLet && okNum && okSym)} onClick={savePass}>{s.setPass}</button>
       </section>
 
       <section className="st-card">
