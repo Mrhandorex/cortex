@@ -28,11 +28,12 @@ const S = {
 }
 export const tr = (l: Lang) => S[l] ?? S.en
 
-export function Shell(p: { lang: Lang; title: string; hint: string; stats: string; onExit: () => void; children: ReactNode }) {
+// swipe={false}: a swipe to the right does not go back here (a live online match, where going back means resigning)
+export function Shell(p: { lang: Lang; title: string; hint: string; stats: string; onExit: () => void; children: ReactNode; swipe?: boolean }) {
   return (
-    <div className="mg" dir={p.lang === 'ar' ? 'rtl' : 'ltr'}>
+    <div className="mg" dir={p.lang === 'ar' ? 'rtl' : 'ltr'} data-noswipe={p.swipe === false ? '' : undefined}>
       <div className="mg-bar">
-        <button onClick={p.onExit}>{tr(p.lang).back}</button>
+        <button data-back="1" onClick={p.onExit}>{tr(p.lang).back}</button>
         <h2>{p.title}</h2>
         <span>{p.stats}</span>
       </div>

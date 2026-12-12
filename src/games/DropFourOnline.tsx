@@ -147,7 +147,7 @@ export default function DropFourOnline(p: { lang: Lang; claim: (id: string, est:
   const why = m.result === 'timeout' ? (m.winner === me ? t.tOut2 : t.tOut1) : m.result === 'resign' ? (m.winner === me ? t.rs2 : t.rs1) : ''
   const line = new Set(m.line)
   return (
-    <Shell lang={p.lang} title={title} hint={t.cH} stats="" onExit={leave}>
+    <Shell lang={p.lang} title={title} hint={t.cH} stats="" onExit={leave} swipe={false}>
       <div className="vs-final" style={{ marginBottom: 4, display: 'flex', justifyContent: 'center', gap: 18 }}>
         <span style={{ color: PCOL[me - 1] }}>{PSYM[me - 1]} {t.you}</span>
         <span style={{ color: PCOL[2 - me] }}>{PSYM[2 - me]} {oppName}</span>

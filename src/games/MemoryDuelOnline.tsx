@@ -28,7 +28,7 @@ export default function MemoryDuelOnline(p: { lang: Lang; claim: (id: string, es
   const pairs = (k: number) => Array.from(m.aux).filter(c => Number(c) === k).length / 2
   const canFlip = !done && mine && !o.busy && !showingPair
   return (
-    <Shell lang={p.lang} title={t.mT} hint={t.mH} stats="" onExit={() => o.leave(p.onMenu)}>
+    <Shell lang={p.lang} title={t.mT} hint={t.mH} stats="" onExit={() => o.leave(p.onMenu)} swipe={false}>
       <div className="vs-chips">
         <span className={'vs-chip' + (!done && mine ? ' on' : '')} style={{ borderColor: PCOL[me - 1], color: PCOL[me - 1] }}>{PSYM[me - 1]} {t.you} · {pairs(me)}</span>
         <span className={'vs-chip' + (!done && !mine ? ' on' : '')} style={{ borderColor: PCOL[2 - me], color: PCOL[2 - me] }}>{PSYM[2 - me]} {oppName} · {pairs(3 - me)}</span>

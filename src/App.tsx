@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSwipeBack } from './lib/useSwipeBack'
 import { Brain, Trophy, Medal, Target, Store, UserRound, Sparkles, Play, ChevronRight, Zap, Menu, X, Settings as SettingsIcon } from 'lucide-react'
 import { GAMES, type Lang } from './games'
 import { useCloud } from './features/cloud'
@@ -47,6 +48,14 @@ function App() {
   const coins = save.coins
   const [toast, setToast] = useState('')
   const [activeGame, setActiveGame] = useState<GameId | null>(null)
+  // swipe right = back: close the menu, else the open game's own Back button, else return to Home (not while a dialog is open)
+  useSwipeBack(() => {
+    if (document.querySelector('[role="dialog"]')) return
+    if (mobileMenu) { setMobileMenu(false); return }
+    const b = document.querySelector<HTMLButtonElement>('.mg-bar button[data-back]')
+    if (b) { b.click(); return }
+    if (activeTab !== 'Home') { setActiveTab('Home'); setActiveGame(null); window.scrollTo(0, 0); if (location.hash) history.replaceState(null, '', location.pathname) }
+  })
   const t = (id: string) => translations[lang][id] || id
   const L4 = asLang(lang)
   // A round starts when a game opens and again after each result (replay or next level): the server checks every score against the time played.

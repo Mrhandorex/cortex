@@ -22,7 +22,7 @@ export default function DotsBoxesOnline(p: { lang: Lang; claim: (id: string, est
   const done = m.status === 'done', mine = m.turn === me, canDraw = !done && mine && !o.busy
   const mineCount = boxes.filter(b => b === me).length, oppCount = boxes.filter(b => b === 3 - me).length
   return (
-    <Shell lang={p.lang} title={t.dT} hint={t.dH} stats="" onExit={() => o.leave(p.onMenu)}>
+    <Shell lang={p.lang} title={t.dT} hint={t.dH} stats="" onExit={() => o.leave(p.onMenu)} swipe={false}>
       <div className="vs-chips">
         <span className={'vs-chip' + (!done && mine ? ' on' : '')} style={{ borderColor: PCOL[me - 1], color: PCOL[me - 1] }}>{PSYM[me - 1]} {t.you} · {mineCount}</span>
         <span className={'vs-chip' + (!done && !mine ? ' on' : '')} style={{ borderColor: PCOL[2 - me], color: PCOL[2 - me] }}>{PSYM[2 - me]} {oppName} · {oppCount}</span>

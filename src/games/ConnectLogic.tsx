@@ -63,6 +63,7 @@ export default function ConnectLogic({ lang, onComplete, onExit }: GameProps) {
         <div
           className={'cl-board' + (done ? ' won' : '')}
           role="grid"
+          data-noswipe=""
           aria-label={t.conT}
           style={{ gridTemplateColumns: `repeat(${size},1fr)` }}
           onPointerDown={e => {
