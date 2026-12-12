@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSwipeBack } from './lib/useSwipeBack'
 import { Brain, Trophy, Medal, Target, Store, UserRound, Sparkles, Play, ChevronRight, Zap, Menu, X, Settings as SettingsIcon } from 'lucide-react'
 import { GAMES, type Lang } from './games'
@@ -48,13 +48,34 @@ function App() {
   const coins = save.coins
   const [toast, setToast] = useState('')
   const [activeGame, setActiveGame] = useState<GameId | null>(null)
-  // swipe right = back: close the menu, else the open game's own Back button, else return to Home (not while a dialog is open)
+  // Back goes one page at a time. Every change of page (tab and open game) is remembered; going back returns to the page before.
+  // A move to the page that is on top of the memory counts as going back (so the on-screen Back buttons and menu clicks stay consistent).
+  type Page = { tab: string; game: GameId | null }
+  const trail = useRef<Page[]>([]), here = useRef<Page>({ tab: activeTab, game: activeGame }), backing = useRef(false)
+  useEffect(() => {
+    const prev = here.current
+    if (prev.tab === activeTab && prev.game === activeGame) return
+    here.current = { tab: activeTab, game: activeGame }
+    if (backing.current) { backing.current = false; return }
+    const top = trail.current[trail.current.length - 1]
+    if (top && top.tab === activeTab && top.game === activeGame) trail.current.pop()
+    else { trail.current.push(prev); if (trail.current.length > 40) trail.current.shift() }
+  }, [activeTab, activeGame])
+  const goBack = () => {
+    let prev = trail.current.pop()
+    while (prev && prev.tab === here.current.tab && prev.game === here.current.game) prev = trail.current.pop()
+    if (!prev) { if (here.current.tab !== 'Home' || here.current.game) prev = { tab: 'Home', game: null }; else return } // nothing before: the first page is Home
+    backing.current = true
+    setActiveTab(prev.tab); setActiveGame(prev.game); window.scrollTo(0, 0)
+    if (location.hash) history.replaceState(null, '', location.pathname)
+  }
+  // swipe right = back: close the menu, else the open game's own Back button (it steps back inside the game), else the previous page (not while a dialog is open)
   useSwipeBack(() => {
     if (document.querySelector('[role="dialog"]')) return
     if (mobileMenu) { setMobileMenu(false); return }
     const b = document.querySelector<HTMLButtonElement>('.mg-bar button[data-back]')
     if (b) { b.click(); return }
-    if (activeTab !== 'Home') { setActiveTab('Home'); setActiveGame(null); window.scrollTo(0, 0); if (location.hash) history.replaceState(null, '', location.pathname) }
+    goBack()
   })
   const t = (id: string) => translations[lang][id] || id
   const L4 = asLang(lang)
@@ -160,7 +181,7 @@ function App() {
           {activeTab === 'Home' && ActiveGame && <section className="game-panel">
             <ActiveGame
               lang={lang.toLowerCase() as Lang}
-              onExit={() => setActiveGame(null)}
+              onExit={goBack}
               progress={save.progress?.[activeGame as string] ?? 0}
               signedIn={!!cloud.email}
               claimOnline={(id, est) => {
