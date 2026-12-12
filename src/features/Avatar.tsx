@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { supabaseUrl } from '../lib/supabase'
 
 // Avatars = 12 zodiac artworks + 12 gods of Egypt, frames = 12 matching ornate rings (transparent WebP in /public).
@@ -61,7 +61,7 @@ type Props = { avatar?: string; frame?: string; size?: number; bare?: boolean; e
 // Pure CSS animation (transform + opacity), so it stays smooth; it is switched off for people who asked for less motion.
 const rnd = (i: number, k: number) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x) }
 function Fire({ src, size }: { src: string; size: number }) {
-  const n = size >= 180 ? 36 : size >= 110 ? 26 : 18
+  const n = size >= 180 ? 26 : size >= 110 ? 16 : 12
   const r = size * 0.35, step = (2 * Math.PI * r) / n
   return (
     <>
@@ -80,6 +80,21 @@ function Fire({ src, size }: { src: string; size: number }) {
 
 // size = the whole picture including the frame ornaments. bare = icon in a simple round badge (small spots).
 // empty = frame only, nothing drawn inside (store frame previews).
+// Flames are only built while the avatar is (nearly) on screen: the store lists 12 burning frames at once, and
+// hundreds of masked, animated layers made iPhone Safari glitch (stray magenta lines, frozen flames).
+function useOnScreen(on: boolean) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [seen, setSeen] = useState(true)
+  useEffect(() => {
+    const el = ref.current
+    if (!on || !el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { rootMargin: '120px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [on])
+  return [ref, seen] as const
+}
+
 export function Avatar({ avatar, frame, size = 120, bare = false, empty = false, fire = true }: Props) {
   const a = AVATARS.find(x => x.id === avatar)
   const f = FRAMES.find(x => x.id === frame)
@@ -91,9 +106,10 @@ export function Avatar({ avatar, frame, size = 120, bare = false, empty = false,
   const hole = bare ? size : Math.round(size * (f ? HOLE : god ? 1 : 0.8))
   const disc = { width: hole, height: hole } as CSSProperties
   const showFrame = !bare && !!f
+  const [fireRef, seen] = useOnScreen(showFrame && fire)
   return (
-    <span className={'av' + (bare ? ' bare' : '') + (god ? ' god' : '') + (showFrame && fire ? ' fire' : '')} style={{ width: size, height: size, '--ac': ring, '--s': `${size}px` } as CSSProperties}>
-      {showFrame && fire && <Fire src={f!.src} size={size} />}
+    <span ref={fireRef} className={'av' + (bare ? ' bare' : '') + (god ? ' god' : '') + (showFrame && fire && seen ? ' fire' : '')} style={{ width: size, height: size, '--ac': ring, '--s': `${size}px` } as CSSProperties}>
+      {showFrame && fire && seen && <Fire src={f!.src} size={size} />}
       <span className="av-bg" style={{ ...disc, ...(!bare && !f && ring ? { border: `3px solid ${ring}` } : {}) }} />
       {empty ? null : photo ? <img className="av-ph" style={disc} src={photo} alt="" draggable={false} />
         : a ? <img className="av-ic" style={{ width: hole * (bare || (god && !f) ? 1 : 1.04), height: hole * (bare || (god && !f) ? 1 : 1.04) }} src={a.src} alt="" loading="lazy" decoding="async" draggable={false} />
