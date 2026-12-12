@@ -1,15 +1,12 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
 import { supabaseUrl } from '../lib/supabase'
 
-// Avatars = 12 zodiac artworks + 12 gods of Egypt, frames = 12 matching ornate rings (transparent WebP in /public).
-// A frame image is centred on its hole, so the avatar is simply drawn inside it at HOLE * size.
+// Avatars = 12 zodiac artworks + 12 gods of Egypt, frames = 12 glowing rings (transparent WebP in /public).
+// A frame image is centred on its hole, so the avatar is simply drawn inside it at hole * size (hole is measured per frame).
 const BASE = (import.meta.env.BASE_URL as string | undefined) ?? '/'
-const SIGNS = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces']
-const ACCENT = ['#f97316', '#22c55e', '#7dd3fc', '#60a5fa', '#f5b94c', '#84cc16', '#a855f7', '#dc2626', '#3b82f6', '#14b8a6', '#22d3ee', '#818cf8']
-const HOLE = 0.566 // hole diameter / frame image size
 
 export type AvatarDef = { id: string; price: number; src: string }
-export type FrameDef = AvatarDef & { accent: string }
+export type FrameDef = AvatarDef & { hole: number } // hole = diameter of the empty middle / image size
 
 // Gods of Egypt: transparent cut-out portraits (no disc, no frame) in /public/avatars/gods, shown in this order.
 const GODS = ['khnum', 'anubis', 'thoth', 'bastet', 'horus', 'set', 'ra', 'osiris', 'isis', 'tefnut', 'bes', 'ptah']
@@ -29,6 +26,7 @@ const SIGN_NAMES: Record<string, string[]> = {
 export const avatarName = (id: string, lang: string) => {
   if (id.startsWith('e-')) { const i = GODS.indexOf(id.slice(2)); return i < 0 ? '' : (GOD_NAMES[lang] ?? GOD_NAMES.EN)[i] }
   if (id.startsWith('z-')) { const i = ZODIAC_ORDER.indexOf(id.slice(2)); return i < 0 ? '' : (SIGN_NAMES[lang] ?? SIGN_NAMES.EN)[i] }
+  if (id.startsWith('f-')) { const i = FRAME_LIST.findIndex(x => x[0] === id.slice(2)); return i < 0 ? '' : (FRAME_NAMES[lang] ?? FRAME_NAMES.EN)[i] }
   return ''
 }
 
@@ -38,7 +36,14 @@ const ZODIAC_ORDER = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'li
 export const ZODIAC_AVATARS: AvatarDef[] = ZODIAC_ORDER.map(s => ({ id: 'z-' + s, price: 60, src: `${BASE}avatars/${s}.webp` }))
 export const GOD_AVATARS: AvatarDef[] = GODS.map(g => ({ id: 'e-' + g, price: 90, src: `${BASE}avatars/gods/${g}.webp?v=2` }))
 export const AVATARS: AvatarDef[] = [...ZODIAC_AVATARS, ...GOD_AVATARS]
-export const FRAMES: FrameDef[] = SIGNS.map((s, i) => ({ id: 'f-' + s, price: 120, src: `${BASE}frames/${s}.webp`, accent: ACCENT[i] }))
+const FRAME_LIST: [string, number][] = [['etheric', 0.47], ['emotional', 0.49], ['mental', 0.45], ['astral', 0.32], ['etheric-template', 0.45], ['celestial', 0.42], ['ketheric', 0.39], ['golden', 0.47], ['rainbow', 0.47], ['white', 0.44], ['indigo', 0.46], ['pranic', 0.44]]
+export const FRAMES: FrameDef[] = FRAME_LIST.map(([n, hole]) => ({ id: 'f-' + n, price: 120, src: `${BASE}frames/${n}.webp?v=2`, hole }))
+const FRAME_NAMES: Record<string, string[]> = {
+  EN: ['Etheric', 'Emotional', 'Mental', 'Astral', 'Etheric Template', 'Celestial', 'Ketheric', 'Golden', 'Rainbow', 'White', 'Indigo', 'Pranic'],
+  FR: ['Éthérique', 'Émotionnel', 'Mental', 'Astral', 'Gabarit éthérique', 'Céleste', 'Kéthérique', 'Doré', 'Arc-en-ciel', 'Blanc', 'Indigo', 'Pranique'],
+  ES: ['Etérico', 'Emocional', 'Mental', 'Astral', 'Plantilla etérica', 'Celestial', 'Ketérico', 'Dorado', 'Arcoíris', 'Blanco', 'Índigo', 'Pránico'],
+  AR: ['الأثيرية', 'العاطفية', 'العقلية', 'النجمية', 'الأثيرية القالبية', 'السماوية', 'الكيتيرية', 'الذهبية', 'قوس قزح', 'البيضاء', 'النيلية', 'البرانية'],
+}
 
 // Items from the very first version of the store (emoji avatars, plain colour rings).
 export const LEGACY_AVATARS = ['🦊', '🐙', '🚀', '🧠', '🐉', '🦉']
@@ -55,62 +60,24 @@ const photoSrc = (a: string) => {
   return supabaseUrl && uid ? `${supabaseUrl}/storage/v1/object/public/avatars/${uid}/avatar.jpg?v=${v}` : ''
 }
 
-type Props = { avatar?: string; frame?: string; size?: number; bare?: boolean; empty?: boolean; fire?: boolean }
-
-// Burning ring: a soft glow under the frame plus flame tongues that lick out of it, tinted with the frame's colour.
-// Pure CSS animation (transform + opacity), so it stays smooth; it is switched off for people who asked for less motion.
-const rnd = (i: number, k: number) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x) }
-function Fire({ src, size }: { src: string; size: number }) {
-  const n = size >= 180 ? 26 : size >= 110 ? 16 : 12
-  const r = size * 0.35, step = (2 * Math.PI * r) / n
-  return (
-    <>
-      <img className="av-glow" src={src} alt="" aria-hidden draggable={false} />
-      <span className="av-fire" aria-hidden>
-        {Array.from({ length: n }, (_, i) => {
-          const a = (i * 360) / n + (rnd(i, 1) - 0.5) * 6, t = 2.4 + rnd(i, 3) * 2.5
-          const norm = a > 180 ? a - 360 : a                       // -180..180, 0 = straight up
-          const st = { '--a': `${a}deg`, '--k': `${-0.2 * norm}deg`, '--w': `${step * 1.6}px`, '--h': `${size * (0.07 + 0.09 * rnd(i, 2))}px`, '--r': `${r}px`, '--t': `${t}s`, '--d': `${-rnd(i, 4) * t}s` } as CSSProperties
-          return <span key={i} className="fl" style={st}><i /><b /></span>
-        })}
-      </span>
-    </>
-  )
-}
+type Props = { avatar?: string; frame?: string; size?: number; bare?: boolean; empty?: boolean }
 
 // size = the whole picture including the frame ornaments. bare = icon in a simple round badge (small spots).
 // empty = frame only, nothing drawn inside (store frame previews).
-// Flames are only built while the avatar is (nearly) on screen: the store lists 12 burning frames at once, and
-// hundreds of masked, animated layers made iPhone Safari glitch (stray magenta lines, frozen flames).
-function useOnScreen(on: boolean) {
-  const ref = useRef<HTMLSpanElement>(null)
-  const [seen, setSeen] = useState(true)
-  useEffect(() => {
-    const el = ref.current
-    if (!on || !el || typeof IntersectionObserver === 'undefined') return
-    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { rootMargin: '120px' })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [on])
-  return [ref, seen] as const
-}
-
-export function Avatar({ avatar, frame, size = 120, bare = false, empty = false, fire = true }: Props) {
+export function Avatar({ avatar, frame, size = 120, bare = false, empty = false }: Props) {
   const a = AVATARS.find(x => x.id === avatar)
   const f = FRAMES.find(x => x.id === frame)
-  const ring = f ? f.accent : frame?.startsWith('#') ? frame : undefined
+  const ring = frame?.startsWith('#') ? frame : undefined
   const photo = avatar && isPhoto(avatar) ? photoSrc(avatar) : ''
   // Old emoji avatars are drawn as text; ids of removed items (like "m-…" or "a-…") fall back to "M".
   const text = avatar && !isPhoto(avatar) && !/^[a-z]-/.test(avatar) ? avatar : 'M'
   const god = !!a && /^[ez]-/.test(a.id)   // transparent cut-outs: no disc behind them, drawn at full size
-  const hole = bare ? size : Math.round(size * (f ? HOLE : god ? 1 : 0.8))
+  const hole = bare ? size : Math.round(size * (f ? f.hole : god ? 1 : 0.8))
   const disc = { width: hole, height: hole } as CSSProperties
   const showFrame = !bare && !!f
-  const [fireRef, seen] = useOnScreen(showFrame && fire)
   return (
-    <span ref={fireRef} className={'av' + (bare ? ' bare' : '') + (god ? ' god' : '') + (showFrame && fire && seen ? ' fire' : '')} style={{ width: size, height: size, '--ac': ring, '--s': `${size}px` } as CSSProperties}>
-      {showFrame && fire && seen && <Fire src={f!.src} size={size} />}
-      <span className="av-bg" style={{ ...disc, ...(!bare && !f && ring ? { border: `3px solid ${ring}` } : {}) }} />
+    <span className={'av' + (bare ? ' bare' : '') + (god ? ' god' : '')} style={{ width: size, height: size, '--ac': ring, '--s': `${size}px` } as CSSProperties}>
+      {!empty && <span className="av-bg" style={{ ...disc, ...(!bare && !f && ring ? { border: `3px solid ${ring}` } : {}) }} />}
       {empty ? null : photo ? <img className="av-ph" style={disc} src={photo} alt="" draggable={false} />
         : a ? <img className="av-ic" style={{ width: hole * (bare || (god && !f) ? 1 : 1.04), height: hole * (bare || (god && !f) ? 1 : 1.04) }} src={a.src} alt="" loading="lazy" decoding="async" draggable={false} />
         : <span className="av-txt" style={{ ...disc, fontSize: hole * 0.5 }}>{text}</span>}

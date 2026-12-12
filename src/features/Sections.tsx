@@ -238,7 +238,7 @@ export function StorePage({ save, setSave, notify, t, lang, cloud }: Ctx) {
         {kind === 'frame'
           ? <Avatar size={132} frame={v} empty />
           : <Avatar size={132} avatar={v} />}
-        {kind === 'avatar' && /^[ez]-/.test(v) && <span className="sx-name">{avatarName(v, lang)}</span>}
+        {/^[efz]-/.test(v) && <span className="sx-name">{avatarName(v, lang)}</span>}
         <span className="sx-tag">{on ? x.on : has ? x.equip : <CoinAmount n={price} lang={lang} size={18} />}</span>
       </div>
     )
