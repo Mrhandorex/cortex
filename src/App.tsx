@@ -5,7 +5,7 @@ import { GAMES, type Lang } from './games'
 import { useCloud } from './features/cloud'
 import { SidebarAuth, AuthGate } from './features/Auth'
 import { SettingsPage } from './features/Settings'
-import { ProfileExtras } from './features/ProfileExtras'
+import { ProfileExtras, ScoreExtras } from './features/ProfileExtras'
 import { InstallButton } from './features/Install'
 import { applyPrefs, feedback } from './features/prefs'
 import { ShareCard, captureRef, useReferralClaim } from './features/Referral'
@@ -260,7 +260,7 @@ function App() {
           {activeTab === 'Compete' && <CompetePage {...ctx} />}
           {activeTab === 'Ranking' && <RankingPage {...ctx} />}
           {activeTab === 'Store' && <StorePage {...ctx} />}
-          {activeTab === 'Profile' && <><ProfilePage {...ctx} /><ProfileExtras {...ctx} /></>}
+          {activeTab === 'Profile' && <><ProfilePage {...ctx} extra={<ScoreExtras {...ctx} />} /><ProfileExtras {...ctx} /></>}
           {activeTab === 'Settings' && <SettingsPage {...ctx} />}
           {activeTab === 'Privacy' && <LegalPage kind="privacy" lang={lang} />}
           {activeTab === 'Terms' && <LegalPage kind="terms" lang={lang} />}

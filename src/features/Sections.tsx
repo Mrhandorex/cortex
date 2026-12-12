@@ -264,7 +264,7 @@ export function StorePage({ save, setSave, notify, t, lang, cloud }: Ctx) {
   )
 }
 
-export function ProfilePage({ save, setSave, t, lang, cloud, notify }: Ctx) {
+export function ProfilePage({ save, setSave, t, lang, cloud, notify, extra }: Ctx & { extra?: ReactNode }) {
   const x = X[lang] ?? X.EN
   const pick = useRef<HTMLInputElement | null>(null)
   const [busy, setBusy] = useState(false)
@@ -305,11 +305,12 @@ export function ProfilePage({ save, setSave, t, lang, cloud, notify }: Ctx) {
         {(since || region) && <div className="sx-meta">{since && <span>{x.since} {since}</span>}{region && <span>{flagOf(region)} {regionName(region, lang)}</span>}</div>}
       </div>
       <section className="st-card">
-        <button type="button" className="st-fold" aria-expanded={showScore} onClick={() => setShowScore(v => !v)}>
+        <button type="button" className="st-twist" aria-expanded={showScore} onClick={() => setShowScore(v => !v)}>
           <span>{x.score}</span>
           <i className="st-chev" aria-hidden="true">›</i>
         </button>
-        {showScore && (<>
+        {showScore && (
+          <div className="score-body">
         <section className="stats-grid">
           <div className="stat-card"><div><small>{x.played.toUpperCase()}</small><strong>{save.played}</strong></div></div>
           <div className="stat-card"><div><small>{t('coins')}</small><strong><CoinAmount n={save.coins} lang={lang} size={26} /></strong></div></div>
@@ -320,7 +321,9 @@ export function ProfilePage({ save, setSave, t, lang, cloud, notify }: Ctx) {
           <div className="stat-card"><div><small>{x.streakBest.toUpperCase()}</small><strong>{Math.max(save.bestStreak ?? 0, liveStreak(save))}</strong></div></div>
           <div className="stat-card"><div><small>{x.daysPlayed.toUpperCase()}</small><strong>{save.days}</strong></div></div>
         </section>
-        </>)}
+            {extra}
+          </div>
+        )}
       </section>
     </>
   )

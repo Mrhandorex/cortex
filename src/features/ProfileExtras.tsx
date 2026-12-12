@@ -59,6 +59,17 @@ function Fold({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
+// The two cards that live inside the Score branch of the profile page (the branch strips their frames).
+export function ScoreExtras(ctx: Ctx) {
+  const L = asLang(ctx.lang), s = S[L]
+  return (
+    <>
+      <WeekCard cloud={ctx.cloud} save={ctx.save} s={s} L={L} />
+      <RankCard cloud={ctx.cloud} save={ctx.save} s={s} L={L} go={ctx.go} />
+    </>
+  )
+}
+
 export function ProfileExtras(ctx: Ctx) {
   const L = asLang(ctx.lang), s = S[L]
   const [tab, setTab] = useState<'activity' | 'wallet'>('activity')
@@ -88,7 +99,7 @@ export function ProfileExtras(ctx: Ctx) {
   )
 }
 
-function ActivityTab({ save, setSave, s, cloud, go, L }: P) {
+function ActivityTab({ save, setSave, s, cloud, L }: P) {
   const favs = save.favs ?? []
   const time = save.time ?? {}
   const toggle = (id: string) => setSave(o => { const f = o.favs ?? []; return { ...o, favs: f.includes(id) ? f.filter(x => x !== id) : [...f, id] } })
@@ -97,8 +108,6 @@ function ActivityTab({ save, setSave, s, cloud, go, L }: P) {
   const sumT = META.reduce((a, g) => a + (time[g.id] ?? 0), 0)
   return (
     <>
-      <WeekCard cloud={cloud} save={save} s={s} L={L} />
-      <RankCard cloud={cloud} save={save} s={s} L={L} go={go} />
       <InviteCard cloud={cloud} s={s} L={L} />
 
       <Fold title={s.fav}>
@@ -181,7 +190,7 @@ function WalletTab({ save, setSave, cloud, notify, lang, go, s, L }: P) {
       </section>
 
       <section className="st-card">
-        <button type="button" className="st-fold" aria-expanded={open.icons} onClick={() => setOpen(o => ({ ...o, icons: !o.icons }))}>
+        <button type="button" className="st-twist" aria-expanded={open.icons} onClick={() => setOpen(o => ({ ...o, icons: !o.icons }))}>
           <span>{s.icons} <small>{icons.length + " / " + AVATARS.length}</small></span>
           <i className="st-chev" aria-hidden="true">›</i>
         </button>
@@ -204,7 +213,7 @@ function WalletTab({ save, setSave, cloud, notify, lang, go, s, L }: P) {
       </section>
 
       <section className="st-card">
-        <button type="button" className="st-fold" aria-expanded={open.frames} onClick={() => setOpen(o => ({ ...o, frames: !o.frames }))}>
+        <button type="button" className="st-twist" aria-expanded={open.frames} onClick={() => setOpen(o => ({ ...o, frames: !o.frames }))}>
           <span>{s.frames} <small>{frames.length + " / " + FRAMES.length}</small></span>
           <i className="st-chev" aria-hidden="true">›</i>
         </button>

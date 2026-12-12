@@ -134,13 +134,13 @@
 @keyframes as-fade{from{opacity:0}to{opacity:1}}
 @keyframes as-up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.as-scrim,.as-box{animation:none}}
-.st-fold{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:0;background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:start;-webkit-tap-highlight-color:transparent}
-.st-fold span{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700}
-.st-fold small{color:var(--muted);font-size:11px;font-weight:500}
-.st-fold:focus-visible{outline:2px solid rgba(53,214,232,.6);outline-offset:4px;border-radius:8px}
+.st-twist{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:0;background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:start;-webkit-tap-highlight-color:transparent}
+.st-twist span{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700}
+.st-twist small{color:var(--muted);font-size:11px;font-weight:500}
+.st-twist:focus-visible{outline:2px solid rgba(53,214,232,.6);outline-offset:4px;border-radius:8px}
 .st-chev{font-style:normal;font-size:24px;line-height:1;color:#9fb0cc;transform:rotate(90deg);transition:transform .2s}
-.st-fold[aria-expanded=true] .st-chev{transform:rotate(-90deg)}
-.st-fold[aria-expanded=true]{margin-bottom:6px}
+.st-twist[aria-expanded=true] .st-chev{transform:rotate(-90deg)}
+.st-twist[aria-expanded=true]{margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){.st-chev{transition:none}}
 .st-group{width:100%}
 .st-sub{margin:18px 0 8px;text-align:center;font-family:'Cinzel','Cormorant Garamond',Georgia,serif;font-size:16px;font-weight:600;letter-spacing:.3em;text-indent:.3em;color:#e6eefc}
@@ -276,3 +276,10 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .auth-logo{width:20px;height:20px;flex:none;object-fit:contain}
 .auth-apple{width:100%;min-height:42px}
 .auth-apple-off{position:absolute;visibility:hidden;width:300px;height:42px;pointer-events:none}
+
+/* inside the Score branch the items sit bare, without cards or frames of their own */
+.score-body{width:100%;display:grid;gap:18px}
+.score-body .stats-grid{margin:0;gap:14px 10px}
+.score-body .stats-grid + .stats-grid{margin-top:0}
+.score-body .stat-card{background:none;border:0;border-radius:0;padding:0;min-height:0}
+.score-body .st-card{background:none;border:0;border-radius:0;padding:0;margin:0}
