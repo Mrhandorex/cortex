@@ -77,10 +77,10 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
       const g = gen.current
       supabase!.from('profiles').select('*').maybeSingle()
         .then(({ data }: { data: Row | null }) => {
+          busy = false
           if (!data || g !== gen.current || JSON.stringify(data) === last.current) return
           take(data)
-        })
-        .finally(() => { busy = false })
+        }, () => { busy = false })
     }
     const timer = window.setInterval(pull, 15000)
     document.addEventListener('visibilitychange', pull)
