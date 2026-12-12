@@ -25,7 +25,7 @@ export const godName = (id: string, lang: string) => {
 }
 
 export const ZODIAC_AVATARS: AvatarDef[] = SIGNS.map(s => ({ id: 'z-' + s, price: 60, src: `${BASE}avatars/${s}.webp` }))
-export const GOD_AVATARS: AvatarDef[] = GODS.map(g => ({ id: 'e-' + g, price: 90, src: `${BASE}avatars/gods/${g}.webp` }))
+export const GOD_AVATARS: AvatarDef[] = GODS.map(g => ({ id: 'e-' + g, price: 90, src: `${BASE}avatars/gods/${g}.webp?v=2` }))
 export const AVATARS: AvatarDef[] = [...ZODIAC_AVATARS, ...GOD_AVATARS]
 export const FRAMES: FrameDef[] = SIGNS.map((s, i) => ({ id: 'f-' + s, price: 120, src: `${BASE}frames/${s}.webp`, accent: ACCENT[i] }))
 
