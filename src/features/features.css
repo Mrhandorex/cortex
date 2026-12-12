@@ -122,6 +122,11 @@
 .st-item.tap{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
 .st-item.tap:not(.on):hover{border-color:rgba(53,214,232,.3)}
 .st-item.tap:focus-visible{outline:2px solid rgba(53,214,232,.6);outline-offset:2px}
+.st-item.pick{border-color:rgba(245,185,76,.7);background:rgba(245,185,76,.08)}
+.st-pickbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:10px 12px;border-radius:12px;border:1px solid rgba(245,185,76,.35);background:#0b1224}
+.st-pickname{color:#e6eefc;font-weight:700;font-size:13px;flex:1 1 90px;min-width:0}
+.st-pickon{font-size:12px;color:#6fe3f2}
+.st-pickbar .primary-button,.st-pickbar .secondary-button{padding:9px 14px;font-size:13px;min-height:0}
 .st-name{font-size:11px;font-weight:700;color:#e6eefc}
 .st-item small{font-size:10px;color:#8fd8e6}
 @media(max-width:640px){.st-grid{grid-template-columns:1fr}.st-card{padding:15px}}
