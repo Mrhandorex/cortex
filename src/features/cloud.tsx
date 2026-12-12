@@ -34,6 +34,7 @@ export type Cloud = {
   claimReferral: (code: string) => Promise<string | null> // new account used a friend's link: 1 Gold coin each
   signOut: () => Promise<void>
   submit: (game: string, score: number) => Promise<string | null>
+  startGame: (game: string) => Promise<string | null> // a round begins: the server notes the time and checks the score against the time played
   saveProgress: (game: string, cleared: number) => Promise<string | null> // levels cleared in a game with levels
   claimOnline: (matchId: string) => Promise<string | null> // reward for a finished online game, decided by the server
   choose: (kind: 'avatar' | 'frame', v: string) => Promise<string | null>
@@ -160,6 +161,7 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
     },
     claimReferral: code => rpc('claim_referral', { p_code: code }),
     submit: (game, score) => rpc('submit_score', { p_game: game, p_score: score }),
+    startGame: async game => { const { error } = await supabase!.rpc('start_game', { p_game: game }); return error ? error.message : null },
     saveProgress: (game, cleared) => rpc('save_progress', { p_key: game, p_val: cleared }),
     claimOnline: matchId => rpc('claim_online', { p_id: matchId }),
     choose: (kind, v) => rpc('choose_item', { p_kind: kind, p_value: v }),

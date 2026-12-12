@@ -49,6 +49,8 @@ function App() {
   const [activeGame, setActiveGame] = useState<GameId | null>(null)
   const t = (id: string) => translations[lang][id] || id
   const L4 = asLang(lang)
+  // A round starts when a game opens and again after each result (replay or next level): the server checks every score against the time played.
+  useEffect(() => { if (activeGame && cloud.email) void cloud.startGame(activeGame) }, [activeGame, cloud.email]) // eslint-disable-line react-hooks/exhaustive-deps
   // Time spent in each game: counted while a game is open and this tab is visible, saved every 10 seconds and when the game closes.
   useEffect(() => {
     if (!activeGame) return
@@ -167,7 +169,7 @@ function App() {
                 setActivity(recordActivity(score))
                 feedback('done')
                 const bonus = streakBonus(save), msg = bonus ? `🔥 ${nextStreak(save)} ${t('streakDays')}! +${earned + bonus} MIND` : earned > 0 ? `+${earned} MIND` : ''
-                if (cloud.email) cloud.submit(activeGame as GameId, Math.min(score, SCORE_CAP[activeGame as GameId])).then(err => { if (err) notify(err); else if (msg) notify(msg) })
+                if (cloud.email) cloud.submit(activeGame as GameId, Math.min(score, SCORE_CAP[activeGame as GameId])).then(err => { if (err) notify(err); else if (msg) notify(msg); void cloud.startGame(activeGame as GameId) })
                 else { setSave(s => applyResult(s, activeGame as GameId, score, earned)); if (msg) notify(msg) }
               }}
             />
