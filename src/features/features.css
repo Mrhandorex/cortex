@@ -134,6 +134,14 @@
 @keyframes as-fade{from{opacity:0}to{opacity:1}}
 @keyframes as-up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.as-scrim,.as-box{animation:none}}
+.st-fold{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:0;background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:start;-webkit-tap-highlight-color:transparent}
+.st-fold span{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700}
+.st-fold small{color:var(--muted);font-size:11px;font-weight:500}
+.st-fold:focus-visible{outline:2px solid rgba(53,214,232,.6);outline-offset:4px;border-radius:8px}
+.st-chev{font-style:normal;font-size:24px;line-height:1;color:#9fb0cc;transform:rotate(90deg);transition:transform .2s}
+.st-fold[aria-expanded=true] .st-chev{transform:rotate(-90deg)}
+.st-fold[aria-expanded=true]{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.st-chev{transition:none}}
 .st-group{width:100%}
 .st-sub{margin:18px 0 8px;text-align:center;font-family:'Cinzel','Cormorant Garamond',Georgia,serif;font-size:16px;font-weight:600;letter-spacing:.3em;text-indent:.3em;color:#e6eefc}
 .st-name{font-size:13px;font-weight:700;color:#e6eefc}

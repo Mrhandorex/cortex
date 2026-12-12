@@ -155,6 +155,7 @@ function WalletTab({ save, setSave, cloud, notify, lang, go, s, L }: P) {
     setSave(x => ({ ...x, ...(kind === 'avatar' ? { avatar: v } : { frame: v }) }))
   }
   // Tapping an owned icon or frame opens an action sheet (like the phone's own menu) with "Add to profile" and "Cancel".
+  const [open, setOpen] = useState({ icons: false, frames: false })
   const [sheet, setSheet] = useState<{ kind: 'avatar' | 'frame'; id: string } | null>(null)
   useEffect(() => {
     if (!sheet) return
@@ -185,7 +186,11 @@ function WalletTab({ save, setSave, cloud, notify, lang, go, s, L }: P) {
       </section>
 
       <section className="st-card">
-        <h3>{s.icons} <small>{icons.length} / {AVATARS.length}</small></h3>
+        <button type="button" className="st-fold" aria-expanded={open.icons} onClick={() => setOpen(o => ({ ...o, icons: !o.icons }))}>
+          <span>{s.icons} <small>{icons.length + " / " + AVATARS.length}</small></span>
+          <i className="st-chev" aria-hidden="true">›</i>
+        </button>
+        {open.icons && (<>
         {icons.length === 0
           ? <p className="st-note">{s.none}</p>
           : groups.map(([title, ids]) => ids.length > 0 && (
@@ -200,10 +205,15 @@ function WalletTab({ save, setSave, cloud, notify, lang, go, s, L }: P) {
                 ))}</div>
               </div>
             ))}
+        </>)}
       </section>
 
       <section className="st-card">
-        <h3>{s.frames} <small>{frames.length} / {FRAMES.length}</small></h3>
+        <button type="button" className="st-fold" aria-expanded={open.frames} onClick={() => setOpen(o => ({ ...o, frames: !o.frames }))}>
+          <span>{s.frames} <small>{frames.length + " / " + FRAMES.length}</small></span>
+          <i className="st-chev" aria-hidden="true">›</i>
+        </button>
+        {open.frames && (<>
         {frames.length === 0
           ? <p className="st-note">{s.none}</p>
           : <div className="st-items">{frames.map(id => (
@@ -213,6 +223,7 @@ function WalletTab({ save, setSave, cloud, notify, lang, go, s, L }: P) {
                 {save.frame === id && <small>{s.equipped}</small>}
               </div>
             ))}</div>}
+        </>)}
       </section>
 
       {sheet && (
