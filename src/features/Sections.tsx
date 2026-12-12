@@ -85,10 +85,10 @@ export const applyResult = (s: Save, id: string, score: number, coins: number): 
 })
 
 const X: Record<string, Record<string, string>> = {
-  EN: { photo: 'Upload my photo', since: 'Member since', streakNow: 'Current streak', streakBest: 'Best streak', daysPlayed: 'Days played', photoOk: 'Profile photo updated', photoBad: 'Could not use this picture. Try a JPG or PNG under 12 MB.', buy: 'Buy', equip: 'Equip', on: 'Equipped', played: 'Games played', daily: 'Daily challenge', you: 'You', play: 'Play', demo: 'Demo ranking. The real global ranking arrives with online accounts.', poor: 'Not enough MIND Coins', best: 'Best', allAvatars: 'Avatars', avatars: 'Mythos', gods: 'Pantheon', frames: 'Frames', zodiacFrames: 'Aura' },
-  FR: { photo: 'Importer ma photo', since: 'Membre depuis', streakNow: 'Série en cours', streakBest: 'Meilleure série', daysPlayed: 'Jours joués', photoOk: 'Photo de profil mise à jour', photoBad: 'Impossible d’utiliser cette image. Essayez un JPG ou PNG de moins de 12 Mo.', buy: 'Acheter', equip: 'Équiper', on: 'Équipé', played: 'Parties jouées', daily: 'Défi du jour', you: 'Vous', play: 'Jouer', demo: 'Classement de démonstration. Le vrai classement mondial arrivera avec les comptes en ligne.', poor: 'Pas assez de MIND Coins', best: 'Meilleur', allAvatars: 'Avatars', avatars: 'Mythos', gods: 'Pantheon', frames: 'Cadres', zodiacFrames: 'Aura' },
-  ES: { photo: 'Subir mi foto', since: 'Miembro desde', streakNow: 'Racha actual', streakBest: 'Mejor racha', daysPlayed: 'Días jugados', photoOk: 'Foto de perfil actualizada', photoBad: 'No se pudo usar esta imagen. Prueba con un JPG o PNG de menos de 12 MB.', buy: 'Comprar', equip: 'Equipar', on: 'Equipado', played: 'Partidas jugadas', daily: 'Desafío diario', you: 'Tú', play: 'Jugar', demo: 'Clasificación de demostración. La clasificación mundial real llegará con las cuentas en línea.', poor: 'MIND Coins insuficientes', best: 'Mejor', allAvatars: 'Avatares', avatars: 'Mythos', gods: 'Pantheon', frames: 'Marcos', zodiacFrames: 'Aura' },
-  AR: { photo: 'ارفع صورتي', since: 'عضو منذ', streakNow: 'السلسلة الحالية', streakBest: 'أطول سلسلة', daysPlayed: 'أيام اللعب', photoOk: 'تم تحديث صورة الملف الشخصي', photoBad: 'تعذّر استعمال هذه الصورة. جرّب JPG أو PNG أقل من 12 ميغابايت.', buy: 'اشترِ', equip: 'استخدم', on: 'مُفعّل', played: 'الألعاب الملعوبة', daily: 'تحدي اليوم', you: 'أنت', play: 'العب', demo: 'ترتيب تجريبي. سيظهر الترتيب العالمي الحقيقي عند تفعيل الحسابات عبر الإنترنت.', poor: 'عملات مايند غير كافية', best: 'الأفضل', allAvatars: 'الصور الرمزية', avatars: 'Mythos', gods: 'Pantheon', frames: 'الإطارات', zodiacFrames: 'Aura' },
+  EN: { score: 'Score', photo: 'Upload my photo', since: 'Member since', streakNow: 'Current streak', streakBest: 'Best streak', daysPlayed: 'Days played', photoOk: 'Profile photo updated', photoBad: 'Could not use this picture. Try a JPG or PNG under 12 MB.', buy: 'Buy', equip: 'Equip', on: 'Equipped', played: 'Games played', daily: 'Daily challenge', you: 'You', play: 'Play', demo: 'Demo ranking. The real global ranking arrives with online accounts.', poor: 'Not enough MIND Coins', best: 'Best', allAvatars: 'Avatars', avatars: 'Mythos', gods: 'Pantheon', frames: 'Frames', zodiacFrames: 'Aura' },
+  FR: { score: 'Score', photo: 'Importer ma photo', since: 'Membre depuis', streakNow: 'Série en cours', streakBest: 'Meilleure série', daysPlayed: 'Jours joués', photoOk: 'Photo de profil mise à jour', photoBad: 'Impossible d’utiliser cette image. Essayez un JPG ou PNG de moins de 12 Mo.', buy: 'Acheter', equip: 'Équiper', on: 'Équipé', played: 'Parties jouées', daily: 'Défi du jour', you: 'Vous', play: 'Jouer', demo: 'Classement de démonstration. Le vrai classement mondial arrivera avec les comptes en ligne.', poor: 'Pas assez de MIND Coins', best: 'Meilleur', allAvatars: 'Avatars', avatars: 'Mythos', gods: 'Pantheon', frames: 'Cadres', zodiacFrames: 'Aura' },
+  ES: { score: 'Puntos', photo: 'Subir mi foto', since: 'Miembro desde', streakNow: 'Racha actual', streakBest: 'Mejor racha', daysPlayed: 'Días jugados', photoOk: 'Foto de perfil actualizada', photoBad: 'No se pudo usar esta imagen. Prueba con un JPG o PNG de menos de 12 MB.', buy: 'Comprar', equip: 'Equipar', on: 'Equipado', played: 'Partidas jugadas', daily: 'Desafío diario', you: 'Tú', play: 'Jugar', demo: 'Clasificación de demostración. La clasificación mundial real llegará con las cuentas en línea.', poor: 'MIND Coins insuficientes', best: 'Mejor', allAvatars: 'Avatares', avatars: 'Mythos', gods: 'Pantheon', frames: 'Marcos', zodiacFrames: 'Aura' },
+  AR: { score: 'النقاط', photo: 'ارفع صورتي', since: 'عضو منذ', streakNow: 'السلسلة الحالية', streakBest: 'أطول سلسلة', daysPlayed: 'أيام اللعب', photoOk: 'تم تحديث صورة الملف الشخصي', photoBad: 'تعذّر استعمال هذه الصورة. جرّب JPG أو PNG أقل من 12 ميغابايت.', buy: 'اشترِ', equip: 'استخدم', on: 'مُفعّل', played: 'الألعاب الملعوبة', daily: 'تحدي اليوم', you: 'أنت', play: 'العب', demo: 'ترتيب تجريبي. سيظهر الترتيب العالمي الحقيقي عند تفعيل الحسابات عبر الإنترنت.', poor: 'عملات مايند غير كافية', best: 'الأفضل', allAvatars: 'الصور الرمزية', avatars: 'Mythos', gods: 'Pantheon', frames: 'الإطارات', zodiacFrames: 'Aura' },
 }
 
 export function Head({ eyebrow, title }: { eyebrow?: ReactNode; title: string }) {
@@ -283,6 +283,7 @@ export function ProfilePage({ save, setSave, t, lang, cloud, notify }: Ctx) {
       }
     } catch { notify(x.photoBad) } finally { setBusy(false); if (pick.current) pick.current.value = '' }
   }
+  const [showScore, setShowScore] = useState(false)
   const total = Object.values(save.best).reduce((a, b) => a + b, 0)
   // optional details typed in Settings (AKA, bio, country), shown under the photo
   const info = readInfo(cloud), aka = info.aka.trim(), bio = info.bio.trim()
@@ -303,15 +304,23 @@ export function ProfilePage({ save, setSave, t, lang, cloud, notify }: Ctx) {
         {bio && <p className="sx-bio">{bio}</p>}
         {(since || region) && <div className="sx-meta">{since && <span>{x.since} {since}</span>}{region && <span>{flagOf(region)} {regionName(region, lang)}</span>}</div>}
       </div>
-      <section className="stats-grid">
-        <div className="stat-card"><div><small>{x.played.toUpperCase()}</small><strong>{save.played}</strong></div></div>
-        <div className="stat-card"><div><small>{t('coins')}</small><strong><CoinAmount n={save.coins} lang={lang} size={26} /></strong></div></div>
-        <div className="stat-card"><div><small>{x.best.toUpperCase()}</small><strong>{total}</strong></div></div>
-      </section>
-      <section className="stats-grid">
-        <div className="stat-card"><div><small>{x.streakNow.toUpperCase()}</small><strong>{liveStreak(save)}</strong></div></div>
-        <div className="stat-card"><div><small>{x.streakBest.toUpperCase()}</small><strong>{Math.max(save.bestStreak ?? 0, liveStreak(save))}</strong></div></div>
-        <div className="stat-card"><div><small>{x.daysPlayed.toUpperCase()}</small><strong>{save.days}</strong></div></div>
+      <section className="st-card">
+        <button type="button" className="st-fold" aria-expanded={showScore} onClick={() => setShowScore(v => !v)}>
+          <span>{x.score}</span>
+          <i className="st-chev" aria-hidden="true">›</i>
+        </button>
+        {showScore && (<>
+        <section className="stats-grid">
+          <div className="stat-card"><div><small>{x.played.toUpperCase()}</small><strong>{save.played}</strong></div></div>
+          <div className="stat-card"><div><small>{t('coins')}</small><strong><CoinAmount n={save.coins} lang={lang} size={26} /></strong></div></div>
+          <div className="stat-card"><div><small>{x.best.toUpperCase()}</small><strong>{total}</strong></div></div>
+        </section>
+        <section className="stats-grid">
+          <div className="stat-card"><div><small>{x.streakNow.toUpperCase()}</small><strong>{liveStreak(save)}</strong></div></div>
+          <div className="stat-card"><div><small>{x.streakBest.toUpperCase()}</small><strong>{Math.max(save.bestStreak ?? 0, liveStreak(save))}</strong></div></div>
+          <div className="stat-card"><div><small>{x.daysPlayed.toUpperCase()}</small><strong>{save.days}</strong></div></div>
+        </section>
+        </>)}
       </section>
     </>
   )
