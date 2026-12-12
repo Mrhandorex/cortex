@@ -1,10 +1,12 @@
 import './games.css'
+import CodeBreaker from './CodeBreaker'
 import ConnectLogic from './ConnectLogic'
 import DotsBoxes from './DotsBoxes'
 import DropFour from './DropFour'
 import Matchstick from './Matchstick'
 import MemoryDuel from './MemoryDuel'
 import MemoryFlash from './MemoryFlash'
+import MiniSudoku from './MiniSudoku'
 import OddOneOut from './OddOneOut'
 import RiddleLab from './RiddleLab'
 import PatternMaster from './PatternMaster'
@@ -21,6 +23,8 @@ export const GAMES = {
   matchstick: Matchstick,
   'water-pour': WaterPour,
   'riddle-lab': RiddleLab,
+  'code-breaker': CodeBreaker,
+  'mini-sudoku': MiniSudoku,
   'drop-four': DropFour,
   'dots-boxes': DotsBoxes,
   'memory-duel': MemoryDuel,

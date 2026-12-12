@@ -43,6 +43,8 @@ export const META = [
   { id: 'matchstick', name: 'Matchstick', desc: 'Move. Think. Solve.', tag: 'LOGIC', icon: '╱', art: 'match-art' },
   { id: 'water-pour', name: 'Water Pour', desc: 'Sort the colours', tag: 'LOGIC', icon: '◍', art: 'water-art' },
   { id: 'riddle-lab', name: 'Riddle Lab', desc: '30 levels of riddles', tag: 'LOGIC', icon: '?', art: 'riddle-art' },
+  { id: 'code-breaker', name: 'Code Breaker', desc: 'Crack the secret colour code', tag: 'LOGIC', icon: '◆', art: 'code-art' },
+  { id: 'mini-sudoku', name: 'Mini Sudoku', desc: 'Fill the grid, 4x4 and 6x6', tag: 'LOGIC', icon: '⊞', art: 'sudoku-art' },
   { id: 'drop-four', name: 'Drop Four', desc: 'Line up four, vs computer or friend', tag: 'VERSUS', icon: '●', art: 'drop-art' },
   { id: 'dots-boxes', name: 'Dots & Boxes', desc: 'Close boxes, 2 to 4 players', tag: 'VERSUS', icon: '▦', art: 'dots-art' },
   { id: 'memory-duel', name: 'Memory Duel', desc: 'Match pairs, 2 to 4 players', tag: 'VERSUS', icon: '◈', art: 'duel-art' },
