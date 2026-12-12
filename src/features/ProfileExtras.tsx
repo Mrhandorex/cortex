@@ -1,6 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { META, type Ctx } from './Sections'
-import { Avatar, AVATARS, FRAMES, LEGACY_AVATARS } from './Avatar'
+import { Avatar, AVATARS, FRAMES, LEGACY_AVATARS, avatarName } from './Avatar'
 import { asLang } from './Legal'
 import { GameCover } from './GameCover'
 import { last7, readDays, type DayStat } from './activity'
@@ -140,7 +140,18 @@ function ActivityTab({ save, setSave, s, cloud, go, L }: P) {
   )
 }
 
-function WalletTab({ save, go, s, L }: P) {
+function WalletTab({ save, setSave, cloud, notify, lang, go, s, L }: P) {
+  // Owned items are free to put on again: tap an icon or frame to equip it (account when signed in, this device otherwise).
+  const equip = async (kind: 'avatar' | 'frame', v: string) => {
+    if (kind === 'avatar' ? save.avatar === v : save.frame === v) return
+    if (cloud.email) { const err = await cloud.choose(kind, v); if (err) notify(err); return }
+    setSave(x => ({ ...x, ...(kind === 'avatar' ? { avatar: v } : { frame: v }) }))
+  }
+  const press = (kind: 'avatar' | 'frame', v: string) => ({
+    role: 'button' as const, tabIndex: 0,
+    onClick: () => { void equip(kind, v) },
+    onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void equip(kind, v) } },
+  })
   const icons = save.owned.filter(o => o.startsWith('avatar')).map(o => o.slice(6)).filter(id => AVATARS.some(a => a.id === id) || LEGACY_AVATARS.includes(id))
   const frames = save.owned.filter(o => o.startsWith('frame')).map(o => o.slice(5)).filter(id => FRAMES.some(f => f.id === id))
   return (
@@ -164,8 +175,9 @@ function WalletTab({ save, go, s, L }: P) {
         {icons.length === 0
           ? <p className="st-note">{s.none}</p>
           : <div className="st-items">{icons.map(id => (
-              <div key={id} className={'st-item' + (save.avatar === id ? ' on' : '')}>
+              <div key={id} className={'st-item tap' + (save.avatar === id ? ' on' : '')} {...press('avatar', id)}>
                 <Avatar size={84} avatar={id} />
+                {avatarName(id, lang) && <span className="st-name">{avatarName(id, lang)}</span>}
                 {save.avatar === id && <small>{s.equipped}</small>}
               </div>
             ))}</div>}
@@ -176,8 +188,9 @@ function WalletTab({ save, go, s, L }: P) {
         {frames.length === 0
           ? <p className="st-note">{s.none}</p>
           : <div className="st-items">{frames.map(id => (
-              <div key={id} className={'st-item' + (save.frame === id ? ' on' : '')}>
+              <div key={id} className={'st-item tap' + (save.frame === id ? ' on' : '')} {...press('frame', id)}>
                 <Avatar size={84} frame={id} empty />
+                {avatarName(id, lang) && <span className="st-name">{avatarName(id, lang)}</span>}
                 {save.frame === id && <small>{s.equipped}</small>}
               </div>
             ))}</div>}
