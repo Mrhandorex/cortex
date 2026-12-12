@@ -1,5 +1,4 @@
 import './games.css'
-import CodeBreaker from './CodeBreaker'
 import ConnectLogic from './ConnectLogic'
 import DotsBoxes from './DotsBoxes'
 import DropFour from './DropFour'
@@ -23,7 +22,6 @@ export const GAMES = {
   matchstick: Matchstick,
   'water-pour': WaterPour,
   'riddle-lab': RiddleLab,
-  'code-breaker': CodeBreaker,
   'mini-sudoku': MiniSudoku,
   'drop-four': DropFour,
   'dots-boxes': DotsBoxes,

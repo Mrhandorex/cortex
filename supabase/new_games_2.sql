@@ -1,12 +1,12 @@
--- CORTEX — accept scores from the new games Code Breaker (max 4500) and Mini Sudoku (max 3000).
+-- CORTEX — accept scores from the new game Mini Sudoku (max 3000).
 -- Run once: Supabase > SQL Editor > New query > paste > Run. Safe to run again.
--- It replaces the score function so it knows the two new game ids; everything else in it is unchanged.
+-- It replaces the score function so it knows the new game id; everything else in it is unchanged.
 
 create or replace function public.submit_score(p_game text, p_score int) returns public.profiles
 language plpgsql security definer set search_path = public as $$
 declare
   -- Highest score one finished round can reach (Connect Logic: one level; the others: one whole game).
-  caps constant jsonb := '{"connect":80,"odd-one-out":2000,"pattern-master":3000,"memory-flash":5000,"matchstick":3000,"water-pour":3000,"riddle-lab":2000,"code-breaker":4500,"mini-sudoku":3000,"drop-four":500,"dots-boxes":500,"memory-duel":500}';
+  caps constant jsonb := '{"connect":80,"odd-one-out":2000,"pattern-master":3000,"memory-flash":5000,"matchstick":3000,"water-pour":3000,"riddle-lab":2000,"mini-sudoku":3000,"drop-four":500,"dots-boxes":500,"memory-duel":500}';
   today date := (now() at time zone 'utc')::date;
   r public.profiles; new_streak int; bonus int := 0;
 begin
