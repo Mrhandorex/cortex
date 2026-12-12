@@ -1,6 +1,6 @@
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { META, type Ctx } from './Sections'
-import { Avatar, AVATARS, FRAMES, LEGACY_AVATARS, avatarName } from './Avatar'
+import { Avatar, AVATARS, FRAMES, GOD_AVATARS, LEGACY_AVATARS, ZODIAC_AVATARS, avatarName } from './Avatar'
 import { asLang } from './Legal'
 import { GameCover } from './GameCover'
 import { last7, readDays, type DayStat } from './activity'
@@ -144,6 +144,9 @@ function ActivityTab({ save, setSave, s, cloud, go, L }: P) {
 
 function WalletTab({ save, setSave, cloud, notify, lang, go, s, L }: P) {
   const icons = save.owned.filter(o => o.startsWith('avatar')).map(o => o.slice(6)).filter(id => AVATARS.some(a => a.id === id) || LEGACY_AVATARS.includes(id))
+  const mythos = [...ZODIAC_AVATARS.map(a => a.id), ...LEGACY_AVATARS].filter(id => icons.includes(id))
+  const pantheon = GOD_AVATARS.map(a => a.id).filter(id => icons.includes(id))
+  const groups: [string, string[]][] = [['Mythos', mythos], ['Pantheon', pantheon]]
   const frames = save.owned.filter(o => o.startsWith('frame')).map(o => o.slice(5)).filter(id => FRAMES.some(f => f.id === id))
   // Owned items are free to put on again: tap an icon or frame to equip it (account when signed in, this device otherwise).
   const equip = async (kind: 'avatar' | 'frame', v: string) => {
@@ -185,13 +188,18 @@ function WalletTab({ save, setSave, cloud, notify, lang, go, s, L }: P) {
         <h3>{s.icons} <small>{icons.length} / {AVATARS.length}</small></h3>
         {icons.length === 0
           ? <p className="st-note">{s.none}</p>
-          : <div className="st-items">{icons.map(id => (
-              <div key={id} className={'st-item tap' + (save.avatar === id ? ' on' : '')} {...press('avatar', id)}>
-                <Avatar size={84} avatar={id} />
-                {avatarName(id, lang) && <span className="st-name">{avatarName(id, lang)}</span>}
-                {save.avatar === id && <small>{s.equipped}</small>}
+          : groups.map(([title, ids]) => ids.length > 0 && (
+              <div key={title} className="st-group">
+                <div className="st-sub">{title}</div>
+                <div className="st-items">{ids.map(id => (
+                  <div key={id} className={'st-item tap' + (save.avatar === id ? ' on' : '')} {...press('avatar', id)}>
+                    <Avatar size={84} avatar={id} />
+                    {avatarName(id, lang) && <span className="st-name">{avatarName(id, lang)}</span>}
+                    {save.avatar === id && <small>{s.equipped}</small>}
+                  </div>
+                ))}</div>
               </div>
-            ))}</div>}
+            ))}
       </section>
 
       <section className="st-card">

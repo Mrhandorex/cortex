@@ -117,10 +117,11 @@
 .st-star{background:none;border:0;font-size:24px;color:#6f7fa0;cursor:pointer;padding:4px 8px;line-height:1}
 .st-star.on{color:#f5b94c}
 .st-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;width:100%}
-.st-item{display:grid;justify-items:center;gap:6px;padding:12px 6px;border-radius:12px;border:1px solid var(--line);background:#0b1224}
-.st-item.on{border-color:rgba(53,214,232,.5);background:rgba(53,214,232,.07)}
+.st-item{display:grid;justify-items:center;gap:6px;padding:6px 4px;border-radius:16px;border:0;background:none}
+.st-item.on small{color:#6fe3f2}
 .st-item.tap{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
-.st-item.tap:not(.on):hover{border-color:rgba(53,214,232,.3)}
+.st-item.tap:not(.on):hover .av{transform:scale(1.05)}
+.st-item .av{transition:transform .2s}
 .st-item.tap:focus-visible{outline:2px solid rgba(53,214,232,.6);outline-offset:2px}
 .as-scrim{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,7,16,.6);backdrop-filter:blur(3px);animation:as-fade .18s ease-out}
 .as-box{width:min(100%,460px);padding:0 10px calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px;animation:as-up .22s ease-out}
@@ -133,7 +134,9 @@
 @keyframes as-fade{from{opacity:0}to{opacity:1}}
 @keyframes as-up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.as-scrim,.as-box{animation:none}}
-.st-name{font-size:11px;font-weight:700;color:#e6eefc}
+.st-group{width:100%}
+.st-sub{margin:18px 0 8px;text-align:center;font-family:'Cinzel','Cormorant Garamond',Georgia,serif;font-size:16px;font-weight:600;letter-spacing:.3em;text-indent:.3em;color:#e6eefc}
+.st-name{font-size:13px;font-weight:700;color:#e6eefc}
 .st-item small{font-size:10px;color:#8fd8e6}
 @media(max-width:640px){.st-grid{grid-template-columns:1fr}.st-card{padding:15px}}
 /* the flame glow of a framed avatar at the right edge of the top bar must not make the page scroll sideways */
