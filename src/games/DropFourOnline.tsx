@@ -13,9 +13,9 @@ type Match = {
 }
 const WAIT_MS = 12000, TURN_MS = 45000
 
-export default function DropFourOnline(p: { lang: Lang; claim: (id: string, est: number) => void; onBot: () => void; onAgain: () => void; onMenu: () => void }) {
+export default function DropFourOnline(p: { lang: Lang; claim: (id: string, est: number) => void; onAgain: () => void; onMenu: () => void }) {
   const t = vt(p.lang)
-  const [m, setM] = useState<Match | null>(null), [me, setMe] = useState(0), [err, setErr] = useState(false), [busy, setBusy] = useState(false)
+  const [m, setM] = useState<Match | null>(null), [me, setMe] = useState(0), [err, setErr] = useState(false), [busy, setBusy] = useState(false), [none, setNone] = useState(false)
   const [now, setNow] = useState(Date.now()), [since, setSince] = useState(Date.now())
   const uid = useRef(''), mRef = useRef<Match | null>(null), claimed = useRef(''), fell = useRef(false), fails = useRef(0), polling = useRef(false)
   mRef.current = m
@@ -48,7 +48,7 @@ export default function DropFourOnline(p: { lang: Lang; claim: (id: string, est:
   // poll the match once a second while it is waiting or being played
   const st = m?.status, id = m?.id
   useEffect(() => {
-    if (!supabase || !id || st === 'done') return
+    if (!supabase || !id || st === 'done' || none) return
     const sb = supabase
     const tick = async () => {
       setNow(Date.now())
@@ -59,7 +59,7 @@ export default function DropFourOnline(p: { lang: Lang; claim: (id: string, est:
         polling.current = true
         const { data } = await sb.rpc('cancel_match', { p_id: x.id })
         polling.current = false
-        if (data) take(data as Match); else p.onBot()
+        if (data) take(data as Match); else setNone(true)
         return
       }
       polling.current = true
@@ -73,7 +73,7 @@ export default function DropFourOnline(p: { lang: Lang; claim: (id: string, est:
     }
     const iv = setInterval(tick, 1000)
     return () => clearInterval(iv)
-  }, [id, st, since, take]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [id, st, since, none, take]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // clock for the 45 second rule: restarts whenever a disc is dropped
   const moves = m?.moves ?? 0
@@ -110,6 +110,18 @@ export default function DropFourOnline(p: { lang: Lang; claim: (id: string, est:
   if (err) return (
     <Shell lang={p.lang} title={title} hint={t.cH} stats="" onExit={p.onMenu}>
       <div className="vs-menu"><p className="vs-note">{t.err}</p><div className="mg-msg"><button className="mg-btn pri" onClick={p.onAgain}>{t.again}</button></div></div>
+    </Shell>
+  )
+  if (none) return (
+    <Shell lang={p.lang} title={title} hint={t.cH} stats="" onExit={p.onMenu}>
+      <div className="vs-menu">
+        <div className="vs-turn">{t.noOpp}</div>
+        <p className="vs-note">{t.noOppSub}</p>
+        <div className="mg-btns">
+          <button className="mg-btn pri" onClick={p.onAgain}>{t.retry}</button>
+          <button className="mg-btn" onClick={p.onMenu}>{t.back}</button>
+        </div>
+      </div>
     </Shell>
   )
   if (!m || m.status === 'waiting') {

@@ -13,7 +13,7 @@ function Game({ lang, onComplete, onExit, signedIn, claimOnline }: P) {
   const [board, setBoard] = useState(c4New), [turn, setTurn] = useState(0)
   const [line, setLine] = useState<number[] | null>(null), [last, setLast] = useState(-1), [done, setDone] = useState(false), [draw, setDraw] = useState(false)
   const { report, reset } = useReport(onComplete)
-  const [online, setOnline] = useState(0), [note, setNote] = useState('') // online: 0 = off, otherwise a counter that restarts the search
+  const [online, setOnline] = useState(0) // online: 0 = off, otherwise a counter that restarts the search
 
   const place = (col: number) => {
     if (!cfg || done) return
@@ -33,10 +33,9 @@ function Game({ lang, onComplete, onExit, signedIn, claimOnline }: P) {
     return () => clearTimeout(id)
   }) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const start = (c: Cfg) => { setNote(''); reset(); setCfg(c); setBoard(c4New()); setTurn(0); setLine(null); setLast(-1); setDone(false); setDraw(false) }
+  const start = (c: Cfg) => { reset(); setCfg(c); setBoard(c4New()); setTurn(0); setLine(null); setLast(-1); setDone(false); setDraw(false) }
   if (online) return (
-    <DropFourOnline key={online} lang={lang} claim={(id, est) => claimOnline?.(id, est)} onAgain={() => setOnline(o => o + 1)} onMenu={() => setOnline(0)}
-      onBot={() => { setOnline(0); start({ mode: 'bot', level: 1, n: 2 }); setNote(t.noOpp) }} />
+    <DropFourOnline key={online} lang={lang} claim={(id, est) => claimOnline?.(id, est)} onAgain={() => setOnline(o => o + 1)} onMenu={() => setOnline(0)} />
   )
   if (!cfg) return <Menu lang={lang} title={t.cT} hint={t.cH} maxPlayers={2} onStart={start} onExit={onExit} online={supabase ? { signedIn: !!signedIn, start: () => setOnline(1) } : undefined} />
 
@@ -45,7 +44,6 @@ function Game({ lang, onComplete, onExit, signedIn, claimOnline }: P) {
   const points = draw ? [0, 0] : turn === 0 ? [1, 0] : [0, 1]
   return (
     <Shell lang={lang} title={t.cT} hint={t.cH} stats="" onExit={() => setCfg(null)}>
-      {note && <p className="vs-note">{note}</p>}
       <div className="vs-turn" style={{ color: PCOL[turn] }}>{done ? ' ' : `${PSYM[turn]} ${status}`}</div>
       <div className="c4-board" dir="ltr">
         {Array.from({ length: C4C }, (_, col) => (
