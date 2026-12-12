@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 
@@ -49,7 +49,8 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
   const [session, setSession] = useState<Session | null>(null)
   const [ready, setReady] = useState(!supabase)
   const [username, setUsername] = useState<string | null>(null)
-  const take = (r: Row) => { if (r.username) setUsername(r.username); apply(r) }
+  const last = useRef(''), gen = useRef(0) // last row applied; counts our own writes so a slow background read never overwrites a fresh answer
+  const take = (r: Row) => { last.current = JSON.stringify(r); if (r.username) setUsername(r.username); apply(r) }
 
   useEffect(() => {
     if (!supabase) return
@@ -64,18 +65,39 @@ export function useCloud(apply: (r: Row | null) => void): Cloud {
     supabase.from('profiles').select('*').maybeSingle().then(({ data }: { data: Row | null }) => { if (data) take(data) })
   }, [uid]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Coming back to the tab: pick up changes made elsewhere (for example a friend's invite reward).
+  // Keeping devices in step: the profile (avatar, frame, coins, photo...) is re-read when the tab or app comes back,
+  // when the window gets focus or the network returns, and every 15 s while the page is visible. A change made in the app
+  // therefore shows up in the browser (and the other way round) without reloading. Unchanged rows are ignored.
   useEffect(() => {
     if (!supabase || !uid) return
-    const back = () => {
-      if (document.visibilityState !== 'visible') return
-      supabase!.from('profiles').select('*').maybeSingle().then(({ data }: { data: Row | null }) => { if (data) take(data) })
+    let busy = false
+    const pull = () => {
+      if (busy || document.visibilityState !== 'visible') return
+      busy = true
+      const g = gen.current
+      supabase!.from('profiles').select('*').maybeSingle()
+        .then(({ data }: { data: Row | null }) => {
+          if (!data || g !== gen.current || JSON.stringify(data) === last.current) return
+          take(data)
+        })
+        .finally(() => { busy = false })
     }
-    document.addEventListener('visibilitychange', back)
-    return () => document.removeEventListener('visibilitychange', back)
+    const timer = window.setInterval(pull, 15000)
+    document.addEventListener('visibilitychange', pull)
+    window.addEventListener('focus', pull)
+    window.addEventListener('pageshow', pull)
+    window.addEventListener('online', pull)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', pull)
+      window.removeEventListener('focus', pull)
+      window.removeEventListener('pageshow', pull)
+      window.removeEventListener('online', pull)
+    }
   }, [uid]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const rpc = async (fn: string, args: object) => {
+    gen.current++
     const { data, error } = await supabase!.rpc(fn, args)
     if (error) return error.message as string
     take(data as Row)
