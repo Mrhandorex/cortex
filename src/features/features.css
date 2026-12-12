@@ -262,3 +262,5 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .auth-social{display:grid;grid-template-columns:1fr;gap:10px}
 .auth-dot{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:#fff;flex:none}
 .auth-logo{width:20px;height:20px;flex:none;object-fit:contain}
+.auth-apple{width:100%;min-height:42px}
+.auth-apple-off{position:absolute;visibility:hidden;width:300px;height:42px;pointer-events:none}
