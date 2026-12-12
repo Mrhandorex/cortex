@@ -11,8 +11,18 @@ const HOLE = 0.566 // hole diameter / frame image size
 export type AvatarDef = { id: string; price: number; src: string }
 export type FrameDef = AvatarDef & { accent: string }
 
-// Gods of Egypt (animal head, human body): medallion icons in /public/avatars/gods.
-const GODS = ['anubis', 'horus', 'ra', 'thoth', 'bastet', 'sekhmet', 'set', 'wepwawet', 'bennu', 'khonsu', 'montu', 'wadjet']
+// Gods of Egypt: transparent cut-out portraits (no disc, no frame) in /public/avatars/gods, shown in this order.
+const GODS = ['khnum', 'anubis', 'thoth', 'bastet', 'horus', 'set', 'ra', 'osiris', 'isis', 'tefnut', 'bes', 'ptah']
+const GOD_NAMES: Record<string, string[]> = {
+  EN: ['Khnum', 'Anubis', 'Thoth', 'Bastet', 'Horus', 'Seth', 'Ra', 'Osiris', 'Isis', 'Tefnut', 'Bes', 'Ptah'],
+  FR: ['Khnoum', 'Anubis', 'Thot', 'Bastet', 'Horus', 'Seth', 'Rê', 'Osiris', 'Isis', 'Tefnout', 'Bès', 'Ptah'],
+  ES: ['Jnum', 'Anubis', 'Toth', 'Bastet', 'Horus', 'Set', 'Ra', 'Osiris', 'Isis', 'Tefnut', 'Bes', 'Ptah'],
+  AR: ['خنوم', 'أنوبيس', 'تحوت', 'باستت', 'حورس', 'ست', 'رع', 'أوزيريس', 'إيزيس', 'تفنوت', 'بس', 'بتاح'],
+}
+export const godName = (id: string, lang: string) => {
+  const i = GODS.indexOf(id.replace(/^e-/, ''))
+  return i < 0 ? '' : (GOD_NAMES[lang] ?? GOD_NAMES.EN)[i]
+}
 
 export const ZODIAC_AVATARS: AvatarDef[] = SIGNS.map(s => ({ id: 'z-' + s, price: 60, src: `${BASE}avatars/${s}.webp` }))
 export const GOD_AVATARS: AvatarDef[] = GODS.map(g => ({ id: 'e-' + g, price: 90, src: `${BASE}avatars/gods/${g}.webp` }))
@@ -66,15 +76,16 @@ export function Avatar({ avatar, frame, size = 120, bare = false, empty = false,
   const photo = avatar && isPhoto(avatar) ? photoSrc(avatar) : ''
   // Old emoji avatars are drawn as text; ids of removed items (like "m-…" or "a-…") fall back to "M".
   const text = avatar && !isPhoto(avatar) && !/^[a-z]-/.test(avatar) ? avatar : 'M'
-  const hole = bare ? size : Math.round(size * (f ? HOLE : 0.8))
+  const god = !!a && a.id.startsWith('e-')
+  const hole = bare ? size : Math.round(size * (f ? HOLE : god ? 1 : 0.8))
   const disc = { width: hole, height: hole } as CSSProperties
   const showFrame = !bare && !!f
   return (
-    <span className={'av' + (bare ? ' bare' : '') + (showFrame && fire ? ' fire' : '')} style={{ width: size, height: size, '--ac': ring, '--s': `${size}px` } as CSSProperties}>
+    <span className={'av' + (bare ? ' bare' : '') + (god ? ' god' : '') + (showFrame && fire ? ' fire' : '')} style={{ width: size, height: size, '--ac': ring, '--s': `${size}px` } as CSSProperties}>
       {showFrame && fire && <Fire src={f!.src} size={size} />}
       <span className="av-bg" style={{ ...disc, ...(!bare && !f && ring ? { border: `3px solid ${ring}` } : {}) }} />
       {empty ? null : photo ? <img className="av-ph" style={disc} src={photo} alt="" draggable={false} />
-        : a ? <img className="av-ic" style={{ width: hole * (bare ? 1 : 1.04), height: hole * (bare ? 1 : 1.04) }} src={a.src} alt="" loading="lazy" decoding="async" draggable={false} />
+        : a ? <img className="av-ic" style={{ width: hole * (bare || (god && !f) ? 1 : 1.04), height: hole * (bare || (god && !f) ? 1 : 1.04) }} src={a.src} alt="" loading="lazy" decoding="async" draggable={false} />
         : <span className="av-txt" style={{ ...disc, fontSize: hole * 0.5 }}>{text}</span>}
       {showFrame && <img className="av-frame" src={f!.src} alt="" loading="lazy" decoding="async" draggable={false} />}
     </span>

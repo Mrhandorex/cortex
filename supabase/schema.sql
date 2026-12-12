@@ -74,7 +74,7 @@ language plpgsql security definer set search_path = public as $$
 declare
   r public.profiles; price int; k text := p_kind || p_value;
   signs text[] := array['aries','taurus','gemini','cancer','leo','virgo','libra','scorpio','sagittarius','capricorn','aquarius','pisces'];
-  gods  text[] := array['anubis','horus','ra','thoth','bastet','sekhmet','set','wepwawet','bennu','khonsu','montu','wadjet'];
+  gods  text[] := array['khnum','anubis','thoth','bastet','horus','set','ra','osiris','isis','tefnut','bes','ptah'];
 begin
   if auth.uid() is null then raise exception 'not signed in'; end if;
   if p_kind = 'avatar' and p_value = any (array['🦊','🐙','🚀','🧠','🐉','🦉']) then price := 50;
