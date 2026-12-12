@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { blobToDataUrl, squarePhoto } from './photo'
 import { Avatar, FRAMES, GOD_AVATARS, ZODIAC_AVATARS, avatarName } from './Avatar'
 import { CoinAmount } from './Coin'
+import { ItemSheet } from './ItemSheet'
 import { GameCover } from './GameCover'
 import type { BoardRow, Cloud } from './cloud'
 import { readSince } from './activity'
@@ -228,13 +229,14 @@ export function StorePage({ save, setSave, notify, t, lang, cloud }: Ctx) {
     }))
     if (!has) feedback('buy')
   }
+  const [sheet, setSheet] = useState<{ kind: 'avatar' | 'frame'; id: string; price: number } | null>(null)
   const card = (kind: 'avatar' | 'frame', v: string, price: number) => {
     const on = save[kind] === v, has = save.owned.includes(kind + v)
     return (
       <div key={kind + v} className={'sx-item' + (on ? ' on' : has ? ' owned' : '')} role="button" tabIndex={on ? -1 : 0} aria-disabled={on}
         aria-label={on ? x.on : has ? x.equip : `${x.buy} ${price}`}
-        onClick={() => { if (!on) choose(kind, v, price) }}
-        onKeyDown={e => { if (!on && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choose(kind, v, price) } }}>
+        onClick={() => { if (!on) setSheet({ kind, id: v, price }) }}
+        onKeyDown={e => { if (!on && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setSheet({ kind, id: v, price }) } }}>
         {kind === 'frame'
           ? <Avatar size={132} frame={v} empty />
           : <Avatar size={132} avatar={v} />}
@@ -254,6 +256,10 @@ export function StorePage({ save, setSave, notify, t, lang, cloud }: Ctx) {
       <h2 className="sx-title">{x.frames}</h2>
       <div className="sx-sub">{x.zodiacFrames}</div>
       <div className="sx-grid">{FRAMES.map(f => card('frame', f.id, f.price))}</div>
+      {sheet && <ItemSheet item={sheet} lang={lang} on={save[sheet.kind] === sheet.id}
+        price={save.owned.includes(sheet.kind + sheet.id) ? undefined : sheet.price}
+        onClose={() => setSheet(null)}
+        onConfirm={() => { const t = sheet; setSheet(null); choose(t.kind, t.id, t.price) }} />}
     </>
   )
 }

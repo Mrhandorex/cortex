@@ -2,6 +2,7 @@ import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { META, type Ctx } from './Sections'
 import { Avatar, AVATARS, FRAMES, GOD_AVATARS, LEGACY_AVATARS, ZODIAC_AVATARS, avatarName } from './Avatar'
 import { asLang } from './Legal'
+import { ItemSheet } from './ItemSheet'
 import { GameCover } from './GameCover'
 import { last7, readDays, type DayStat } from './activity'
 import type { Cloud, Invites, Ranks } from './cloud'
@@ -157,12 +158,6 @@ function WalletTab({ save, setSave, cloud, notify, lang, go, s, L }: P) {
   // Tapping an owned icon or frame opens an action sheet (like the phone's own menu) with "Add to profile" and "Cancel".
   const [open, setOpen] = useState({ icons: false, frames: false })
   const [sheet, setSheet] = useState<{ kind: 'avatar' | 'frame'; id: string } | null>(null)
-  useEffect(() => {
-    if (!sheet) return
-    const esc = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') setSheet(null) }
-    window.addEventListener('keydown', esc)
-    return () => window.removeEventListener('keydown', esc)
-  }, [sheet])
   const press = (kind: 'avatar' | 'frame', v: string) => ({
     role: 'button' as const, tabIndex: 0,
     onClick: () => setSheet({ kind, id: v }),
@@ -226,22 +221,8 @@ function WalletTab({ save, setSave, cloud, notify, lang, go, s, L }: P) {
         </>)}
       </section>
 
-      {sheet && (
-        <div className="as-scrim" onClick={() => setSheet(null)}>
-          <div className="as-box" role="dialog" aria-modal="true" aria-label={avatarName(sheet.id, lang)} onClick={e => e.stopPropagation()}>
-            <div className="as-group">
-              <div className="as-head">
-                {sheet.kind === 'avatar' ? <Avatar size={64} avatar={sheet.id} /> : <Avatar size={64} frame={sheet.id} empty />}
-                <span>{avatarName(sheet.id, lang)}</span>
-              </div>
-              {isOn
-                ? <div className="as-item as-on">{s.equipped}</div>
-                : <button className="as-item" autoFocus onClick={async () => { const t = sheet; setSheet(null); await equip(t.kind, t.id) }}>{s.addPhoto}</button>}
-            </div>
-            <button className="as-group as-item as-cancel" onClick={() => setSheet(null)}>{s.cancel}</button>
-          </div>
-        </div>
-      )}
+      {sheet && <ItemSheet item={sheet} lang={L} on={isOn} onClose={() => setSheet(null)}
+        onConfirm={async () => { const t = sheet; setSheet(null); await equip(t.kind, t.id) }} />}
 
       <button className="secondary-button" onClick={() => go('Store')}>{s.openStore}</button>
     </>
