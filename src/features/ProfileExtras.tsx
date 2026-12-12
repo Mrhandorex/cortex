@@ -1,17 +1,18 @@
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { META, type Ctx } from './Sections'
+import { META, liveStreak, type Ctx } from './Sections'
 import { Avatar, AVATARS, FRAMES, GOD_AVATARS, LEGACY_AVATARS, ZODIAC_AVATARS, avatarName } from './Avatar'
 import { asLang } from './Legal'
 import { ItemSheet } from './ItemSheet'
 import { GameCover } from './GameCover'
 import { last7, readDays, type DayStat } from './activity'
 import type { Cloud, Invites, Ranks } from './cloud'
-import { LOCALE } from './info'
+import { LOCALE, readInfo } from './info'
+import { renderScoreCard } from './scoreCard'
 import { Coin, coinName, coinText, UNIT, type Tier } from './Coin'
 
 // Profile page, below the statistics: Activity center and Wallet.
 const EN = {
-  share: 'Share profile', shareText: 'Send your CORTEX score to your friends.', shareMsg: 'CORTEX: {coins} in my wallet and a total best score of {best}. Come and beat me!', copied: 'Message copied.',
+  share: 'Share score', shareText: 'Send your CORTEX score card to your friends.', shareNow: 'Share', saved: 'Image saved.', shareFail: 'Could not create the picture.', shareMsg: 'CORTEX: {coins} in my wallet and a total best score of {best}. Come and beat me!', copied: 'Message copied.',
   tabActivity: 'Activity center',
   weekT: 'Last 7 days', weekSub: 'Points earned each day.', weekEmpty: 'Play a game to fill your chart.', gamesN: 'games', pts: 'pts', rankT: 'Compete ranking', rankToday: 'Today', rankBest: 'Best rank', rankOf: '#{r} of {n}', rankNone: 'No ranked game yet today.', rankSign: 'Sign in to see your ranking.', invT: 'Invited friends', invCount: 'Friends who joined', invGold: 'Gold earned', invSign: 'Sign in to invite friends and earn Gold coins.',
   tabWallet: 'Wallet',
@@ -38,9 +39,9 @@ type Str = typeof EN
 type Lang4 = ReturnType<typeof asLang>
 const S: Record<Lang4, Str> = {
   EN,
-  FR: { addPhoto: 'Ajouter au profil', cancel: 'Annuler', weekT: '7 derniers jours', weekSub: 'Points gagnés chaque jour.', weekEmpty: 'Jouez une partie pour remplir votre graphique.', gamesN: 'parties', pts: 'pts', rankT: 'Classement Compétition', rankToday: 'Aujourd’hui', rankBest: 'Meilleur rang', rankOf: '#{r} sur {n}', rankNone: 'Aucune partie classée aujourd’hui.', rankSign: 'Connectez-vous pour voir votre classement.', invT: 'Amis invités', invCount: 'Amis inscrits', invGold: 'Or gagné', invSign: 'Connectez-vous pour inviter des amis et gagner des pièces d’Or.', share: 'Partager le profil', shareText: 'Envoyez votre score CORTEX à vos amis.', shareMsg: 'CORTEX : {coins} dans mon portefeuille et un total de meilleurs scores de {best}. Venez me battre !', copied: 'Message copié.', tabActivity: 'Centre d’activité', tabWallet: 'Portefeuille', fav: 'Jeux préférés', favHint: 'Touchez l’étoile pour ajouter ou retirer un jeu préféré.', timeT: 'Temps passé sur chaque jeu', noTime: 'Aucun temps de jeu enregistré pour l’instant.', total: 'Total', bestT: 'Meilleur score pour chaque jeu', coins: 'Coins', coinsSub: 'L’argent est la pièce de base : 1 Or = 1 000 Argent et 1 Platine = 1 000 Or.', icons: 'Icônes', frames: 'Cadres', none: 'Rien d’acheté pour l’instant.', equipped: 'Équipé', openStore: 'Ouvrir la boutique', uh: 'h', um: 'min', us: 's' },
-  ES: { addPhoto: 'Añadir al perfil', cancel: 'Cancelar', weekT: 'Últimos 7 días', weekSub: 'Puntos ganados cada día.', weekEmpty: 'Juega una partida para llenar tu gráfico.', gamesN: 'partidas', pts: 'pts', rankT: 'Clasificación Competir', rankToday: 'Hoy', rankBest: 'Mejor puesto', rankOf: '#{r} de {n}', rankNone: 'Aún no hay partidas clasificadas hoy.', rankSign: 'Inicia sesión para ver tu clasificación.', invT: 'Amigos invitados', invCount: 'Amigos que se unieron', invGold: 'Oro ganado', invSign: 'Inicia sesión para invitar amigos y ganar monedas de Oro.', share: 'Compartir perfil', shareText: 'Envía tu puntuación de CORTEX a tus amigos.', shareMsg: 'CORTEX: {coins} en mi cartera y una suma de mejores puntuaciones de {best}. ¡Ven a ganarme!', copied: 'Mensaje copiado.', tabActivity: 'Centro de actividad', tabWallet: 'Cartera', fav: 'Juegos favoritos', favHint: 'Toca la estrella para añadir o quitar un favorito.', timeT: 'Tiempo dedicado a cada juego', noTime: 'Aún no hay tiempo de juego registrado.', total: 'Total', bestT: 'Mejor puntuación de cada juego', coins: 'Monedas', coinsSub: 'La plata es la moneda base: 1 Oro = 1.000 Plata y 1 Platino = 1.000 Oro.', icons: 'Iconos', frames: 'Marcos', none: 'Aún no has comprado nada.', equipped: 'Equipado', openStore: 'Abrir la tienda', uh: 'h', um: 'min', us: 's' },
-  AR: { addPhoto: 'أضف إلى البروفايل', cancel: 'إلغاء', weekT: 'آخر 7 أيام', weekSub: 'النقاط التي ربحتها كل يوم.', weekEmpty: 'العب لعبة لتمتلئ المخططات.', gamesN: 'ألعاب', pts: 'نقطة', rankT: 'ترتيبك في المنافسة', rankToday: 'اليوم', rankBest: 'أفضل مرتبة', rankOf: 'المرتبة {r} من {n}', rankNone: 'لا توجد لعبة مصنّفة اليوم.', rankSign: 'سجّل الدخول لترى ترتيبك.', invT: 'الأصدقاء المدعوّون', invCount: 'أصدقاء انضموا', invGold: 'الذهب المكتسب', invSign: 'سجّل الدخول لتدعو أصدقاءك وتربح عملات الذهب.', share: 'مشاركة الملف الشخصي', shareText: 'أرسل نتيجتك في CORTEX إلى أصدقائك.', shareMsg: 'CORTEX: {coins} في محفظتي ومجموع أفضل النتائج {best}. تعال وتحدَّني!', copied: 'تم نسخ الرسالة.', tabActivity: 'مركز النشاط', tabWallet: 'المحفظة', fav: 'الألعاب المفضلة', favHint: 'اضغط النجمة لإضافة لعبة إلى المفضلة أو إزالتها.', timeT: 'الوقت المقضي في كل لعبة', noTime: 'لا يوجد وقت لعب مسجّل بعد.', total: 'المجموع', bestT: 'أفضل نتيجة لكل لعبة', coins: 'العملات', coinsSub: 'الفضة هي العملة الأساسية: 1 ذهب = 1000 فضة و1 بلاتين = 1000 ذهب.', icons: 'الأيقونات', frames: 'الإطارات', none: 'لم تشترِ شيئًا بعد.', equipped: 'مُفعّل', openStore: 'افتح المتجر', uh: 'س', um: 'د', us: 'ث' },
+  FR: { addPhoto: 'Ajouter au profil', cancel: 'Annuler', weekT: '7 derniers jours', weekSub: 'Points gagnés chaque jour.', weekEmpty: 'Jouez une partie pour remplir votre graphique.', gamesN: 'parties', pts: 'pts', rankT: 'Classement Compétition', rankToday: 'Aujourd’hui', rankBest: 'Meilleur rang', rankOf: '#{r} sur {n}', rankNone: 'Aucune partie classée aujourd’hui.', rankSign: 'Connectez-vous pour voir votre classement.', invT: 'Amis invités', invCount: 'Amis inscrits', invGold: 'Or gagné', invSign: 'Connectez-vous pour inviter des amis et gagner des pièces d’Or.', share: 'Partager le score', shareText: 'Envoyez votre carte de score CORTEX à vos amis.', shareNow: 'Partager', saved: 'Image enregistrée.', shareFail: 'Impossible de créer l’image.', shareMsg: 'CORTEX : {coins} dans mon portefeuille et un total de meilleurs scores de {best}. Venez me battre !', copied: 'Message copié.', tabActivity: 'Centre d’activité', tabWallet: 'Portefeuille', fav: 'Jeux préférés', favHint: 'Touchez l’étoile pour ajouter ou retirer un jeu préféré.', timeT: 'Temps passé sur chaque jeu', noTime: 'Aucun temps de jeu enregistré pour l’instant.', total: 'Total', bestT: 'Meilleur score pour chaque jeu', coins: 'Coins', coinsSub: 'L’argent est la pièce de base : 1 Or = 1 000 Argent et 1 Platine = 1 000 Or.', icons: 'Icônes', frames: 'Cadres', none: 'Rien d’acheté pour l’instant.', equipped: 'Équipé', openStore: 'Ouvrir la boutique', uh: 'h', um: 'min', us: 's' },
+  ES: { addPhoto: 'Añadir al perfil', cancel: 'Cancelar', weekT: 'Últimos 7 días', weekSub: 'Puntos ganados cada día.', weekEmpty: 'Juega una partida para llenar tu gráfico.', gamesN: 'partidas', pts: 'pts', rankT: 'Clasificación Competir', rankToday: 'Hoy', rankBest: 'Mejor puesto', rankOf: '#{r} de {n}', rankNone: 'Aún no hay partidas clasificadas hoy.', rankSign: 'Inicia sesión para ver tu clasificación.', invT: 'Amigos invitados', invCount: 'Amigos que se unieron', invGold: 'Oro ganado', invSign: 'Inicia sesión para invitar amigos y ganar monedas de Oro.', share: 'Compartir puntuación', shareText: 'Envía tu tarjeta de puntuación de CORTEX a tus amigos.', shareNow: 'Compartir', saved: 'Imagen guardada.', shareFail: 'No se pudo crear la imagen.', shareMsg: 'CORTEX: {coins} en mi cartera y una suma de mejores puntuaciones de {best}. ¡Ven a ganarme!', copied: 'Mensaje copiado.', tabActivity: 'Centro de actividad', tabWallet: 'Cartera', fav: 'Juegos favoritos', favHint: 'Toca la estrella para añadir o quitar un favorito.', timeT: 'Tiempo dedicado a cada juego', noTime: 'Aún no hay tiempo de juego registrado.', total: 'Total', bestT: 'Mejor puntuación de cada juego', coins: 'Monedas', coinsSub: 'La plata es la moneda base: 1 Oro = 1.000 Plata y 1 Platino = 1.000 Oro.', icons: 'Iconos', frames: 'Marcos', none: 'Aún no has comprado nada.', equipped: 'Equipado', openStore: 'Abrir la tienda', uh: 'h', um: 'min', us: 's' },
+  AR: { addPhoto: 'أضف إلى البروفايل', cancel: 'إلغاء', weekT: 'آخر 7 أيام', weekSub: 'النقاط التي ربحتها كل يوم.', weekEmpty: 'العب لعبة لتمتلئ المخططات.', gamesN: 'ألعاب', pts: 'نقطة', rankT: 'ترتيبك في المنافسة', rankToday: 'اليوم', rankBest: 'أفضل مرتبة', rankOf: 'المرتبة {r} من {n}', rankNone: 'لا توجد لعبة مصنّفة اليوم.', rankSign: 'سجّل الدخول لترى ترتيبك.', invT: 'الأصدقاء المدعوّون', invCount: 'أصدقاء انضموا', invGold: 'الذهب المكتسب', invSign: 'سجّل الدخول لتدعو أصدقاءك وتربح عملات الذهب.', share: 'شارك النقاط', shareText: 'أرسل بطاقة نقاطك في CORTEX إلى أصدقائك.', shareNow: 'شارك', saved: 'تم حفظ الصورة.', shareFail: 'تعذّر إنشاء الصورة.', shareMsg: 'CORTEX: {coins} في محفظتي ومجموع أفضل النتائج {best}. تعال وتحدَّني!', copied: 'تم نسخ الرسالة.', tabActivity: 'مركز النشاط', tabWallet: 'المحفظة', fav: 'الألعاب المفضلة', favHint: 'اضغط النجمة لإضافة لعبة إلى المفضلة أو إزالتها.', timeT: 'الوقت المقضي في كل لعبة', noTime: 'لا يوجد وقت لعب مسجّل بعد.', total: 'المجموع', bestT: 'أفضل نتيجة لكل لعبة', coins: 'العملات', coinsSub: 'الفضة هي العملة الأساسية: 1 ذهب = 1000 فضة و1 بلاتين = 1000 ذهب.', icons: 'الأيقونات', frames: 'الإطارات', none: 'لم تشترِ شيئًا بعد.', equipped: 'مُفعّل', openStore: 'افتح المتجر', uh: 'س', um: 'د', us: 'ث' },
 }
 
 type P = Ctx & { s: Str; L: Lang4 }
@@ -74,22 +75,63 @@ export function ProfileExtras(ctx: Ctx) {
   const L = asLang(ctx.lang), s = S[L]
   const [tab, setTab] = useState<'activity' | 'wallet'>('activity')
   const p: P = { ...ctx, s, L }
-  const share = async () => {
-    // the name is optional: signed in it lives in the account details, otherwise in this browser
-    let who = ''
-    try { who = String((ctx.cloud.email ? ctx.cloud.meta?.name : JSON.parse(localStorage.getItem('cortex-info-v1') || '{}').name) ?? '').trim() } catch { /* no name */ }
-    const total = Object.values(ctx.save.best).reduce((a, b) => a + b, 0)
-    const text = (who ? who + ' — ' : '') + s.shareMsg.replace('{coins}', coinText(ctx.save.coins, L)).replace('{best}', String(total))
-    const url = location.origin
-    try { if (navigator.share) { await navigator.share({ title: 'CORTEX', text, url }); return } } catch (e) { if ((e as Error).name === 'AbortError') return }
-    try { await navigator.clipboard.writeText(`${text} ${url}`); ctx.notify(s.copied) } catch { ctx.notify(url) }
+  // "Share score": paint the cosmic score card, show it, then hand the picture to the phone's share sheet (or save it).
+  const [card, setCard] = useState<{ url: string; blob: Blob; text: string } | null>(null)
+  const [making, setMaking] = useState(false)
+  const closeCard = () => setCard(c => { if (c) URL.revokeObjectURL(c.url); return null })
+  useEffect(() => {
+    if (!card) return
+    const esc = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') closeCard() }
+    window.addEventListener('keydown', esc)
+    return () => window.removeEventListener('keydown', esc)
+  }, [card])
+  const make = async () => {
+    if (making) return
+    setMaking(true)
+    try {
+      const { save, cloud } = ctx
+      const total = Object.values(save.best).reduce((a, b) => a + b, 0)
+      const week = cloud.email ? await cloud.week() : readDays()
+      const rk = cloud.email ? await cloud.ranks() : null
+      const game = (id: string) => META.find(g => g.id === id)?.name ?? id
+      const of = (r: number, n: number) => fill(s.rankOf, { r, n })
+      const ranks = rk ? [
+        ...Object.entries(rk.today).map(([id, v]) => ({ label: `${game(id)} · ${s.rankToday}`, value: of(v.rank, v.players) })),
+        ...(rk.best ? [{ label: `${s.rankBest} · ${game(rk.best.game)}`, value: of(rk.best.rank, rk.best.players) }] : []),
+      ] : []
+      const blob = await renderScoreCard({
+        lang: ctx.lang, aka: readInfo(cloud).aka, avatar: save.avatar, frame: save.frame, coins: save.coins,
+        played: save.played, best: total, streakNow: liveStreak(save), streakBest: Math.max(save.bestStreak ?? 0, liveStreak(save)), days: save.days,
+        week: last7().map(day => ({ day, xp: week[day]?.xp ?? 0 })), weekTitle: s.weekT, rankTitle: s.rankT, ranks,
+      })
+      const text = s.shareMsg.replace('{coins}', coinText(save.coins, L)).replace('{best}', String(total)) + ' ' + location.origin
+      setCard(c => { if (c) URL.revokeObjectURL(c.url); return { url: URL.createObjectURL(blob), blob, text } })
+    } catch { ctx.notify(s.shareFail) } finally { setMaking(false) }
+  }
+  const send = async () => {
+    if (!card) return
+    const file = new File([card.blob], 'cortex-score.png', { type: 'image/png' })
+    try {
+      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text: card.text }); return }
+    } catch (e) { if ((e as Error).name === 'AbortError') return }
+    const a = document.createElement('a'); a.href = card.url; a.download = 'cortex-score.png'; document.body.appendChild(a); a.click(); a.remove()
+    ctx.notify(s.saved)
   }
   return (
     <>
       <section className="st-card st-line">
         <div><h3>{s.share}</h3><p className="st-note">{s.shareText}</p></div>
-        <button className="secondary-button" onClick={share}>{s.share}</button>
+        <button className="secondary-button" disabled={making} onClick={make}>{s.share}</button>
       </section>
+      {card && (
+        <div className="as-scrim" onClick={closeCard}>
+          <div className="as-box" role="dialog" aria-modal="true" aria-label={s.share} onClick={e => e.stopPropagation()}>
+            <div className="as-group sc-prev"><img src={card.url} alt="" /></div>
+            <div className="as-group"><button className="as-item" autoFocus onClick={send}>{s.shareNow}</button></div>
+            <button className="as-group as-item as-cancel" onClick={closeCard}>{s.cancel}</button>
+          </div>
+        </div>
+      )}
       <div className="st-tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'activity'} className={'st-tab' + (tab === 'activity' ? ' on' : '')} onClick={() => setTab('activity')}>{s.tabActivity}</button>
         <button role="tab" aria-selected={tab === 'wallet'} className={'st-tab' + (tab === 'wallet' ? ' on' : '')} onClick={() => setTab('wallet')}>{s.tabWallet}</button>

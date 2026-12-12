@@ -85,3 +85,13 @@ export function Avatar({ avatar, frame, size = 120, bare = false, empty = false 
     </span>
   )
 }
+
+// What a canvas needs to paint the same picture as <Avatar> (used by the shareable score card).
+export function avatarLayers(avatar?: string, frame?: string) {
+  const a = AVATARS.find(x => x.id === avatar)
+  const f = FRAMES.find(x => x.id === frame)
+  const photo = avatar && isPhoto(avatar) ? photoSrc(avatar) : ''
+  const text = avatar && !isPhoto(avatar) && !/^[a-z]-/.test(avatar) ? avatar : 'M'
+  const god = !!a && /^[ez]-/.test(a.id)
+  return { photo, icon: a?.src ?? '', text, god, hole: f ? f.hole : god ? 1 : 0.8, frameSrc: f?.src ?? '', hasFrame: !!f, ring: frame?.startsWith('#') ? frame : '' }
+}
