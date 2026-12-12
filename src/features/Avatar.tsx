@@ -19,12 +19,23 @@ const GOD_NAMES: Record<string, string[]> = {
   ES: ['Jnum', 'Anubis', 'Toth', 'Bastet', 'Horus', 'Set', 'Ra', 'Osiris', 'Isis', 'Tefnut', 'Bes', 'Ptah'],
   AR: ['خنوم', 'أنوبيس', 'تحوت', 'باستت', 'حورس', 'ست', 'رع', 'أوزيريس', 'إيزيس', 'تفنوت', 'بس', 'بتاح'],
 }
-export const godName = (id: string, lang: string) => {
-  const i = GODS.indexOf(id.replace(/^e-/, ''))
-  return i < 0 ? '' : (GOD_NAMES[lang] ?? GOD_NAMES.EN)[i]
+// Zodiac names follow the same order as the pictures (ZODIAC_ORDER below), not the raw id.
+const SIGN_NAMES: Record<string, string[]> = {
+  EN: ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'],
+  FR: ['Bélier', 'Taureau', 'Gémeaux', 'Cancer', 'Lion', 'Vierge', 'Balance', 'Scorpion', 'Sagittaire', 'Capricorne', 'Verseau', 'Poissons'],
+  ES: ['Aries', 'Tauro', 'Géminis', 'Cáncer', 'Leo', 'Virgo', 'Libra', 'Escorpio', 'Sagitario', 'Capricornio', 'Acuario', 'Piscis'],
+  AR: ['الحمل', 'الثور', 'الجوزاء', 'السرطان', 'الأسد', 'العذراء', 'الميزان', 'العقرب', 'القوس', 'الجدي', 'الدلو', 'الحوت'],
+}
+export const avatarName = (id: string, lang: string) => {
+  if (id.startsWith('e-')) { const i = GODS.indexOf(id.slice(2)); return i < 0 ? '' : (GOD_NAMES[lang] ?? GOD_NAMES.EN)[i] }
+  if (id.startsWith('z-')) { const i = ZODIAC_ORDER.indexOf(id.slice(2)); return i < 0 ? '' : (SIGN_NAMES[lang] ?? SIGN_NAMES.EN)[i] }
+  return ''
 }
 
-export const ZODIAC_AVATARS: AvatarDef[] = SIGNS.map(s => ({ id: 'z-' + s, price: 60, src: `${BASE}avatars/${s}.webp` }))
+// Shown in the usual zodiac order. The artwork behind the last three ids is shifted by one sign
+// (z-aquarius shows the goat, z-pisces the water bearer, z-capricorn the fish), so the ids are listed to match the pictures.
+const ZODIAC_ORDER = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'aquarius', 'pisces', 'capricorn']
+export const ZODIAC_AVATARS: AvatarDef[] = ZODIAC_ORDER.map(s => ({ id: 'z-' + s, price: 60, src: `${BASE}avatars/${s}.webp` }))
 export const GOD_AVATARS: AvatarDef[] = GODS.map(g => ({ id: 'e-' + g, price: 90, src: `${BASE}avatars/gods/${g}.webp?v=2` }))
 export const AVATARS: AvatarDef[] = [...ZODIAC_AVATARS, ...GOD_AVATARS]
 export const FRAMES: FrameDef[] = SIGNS.map((s, i) => ({ id: 'f-' + s, price: 120, src: `${BASE}frames/${s}.webp`, accent: ACCENT[i] }))
@@ -76,7 +87,7 @@ export function Avatar({ avatar, frame, size = 120, bare = false, empty = false,
   const photo = avatar && isPhoto(avatar) ? photoSrc(avatar) : ''
   // Old emoji avatars are drawn as text; ids of removed items (like "m-…" or "a-…") fall back to "M".
   const text = avatar && !isPhoto(avatar) && !/^[a-z]-/.test(avatar) ? avatar : 'M'
-  const god = !!a && a.id.startsWith('e-')
+  const god = !!a && /^[ez]-/.test(a.id)   // transparent cut-outs: no disc behind them, drawn at full size
   const hole = bare ? size : Math.round(size * (f ? HOLE : god ? 1 : 0.8))
   const disc = { width: hole, height: hole } as CSSProperties
   const showFrame = !bare && !!f

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { blobToDataUrl, squarePhoto } from './photo'
-import { Avatar, FRAMES, GOD_AVATARS, ZODIAC_AVATARS, godName } from './Avatar'
+import { Avatar, FRAMES, GOD_AVATARS, ZODIAC_AVATARS, avatarName } from './Avatar'
 import { CoinAmount } from './Coin'
 import { GameCover } from './GameCover'
 import type { BoardRow, Cloud } from './cloud'
@@ -238,7 +238,7 @@ export function StorePage({ save, setSave, notify, t, lang, cloud }: Ctx) {
         {kind === 'frame'
           ? <Avatar size={132} frame={v} empty />
           : <Avatar size={132} avatar={v} />}
-        {kind === 'avatar' && v.startsWith('e-') && <span className="sx-name">{godName(v, lang)}</span>}
+        {kind === 'avatar' && /^[ez]-/.test(v) && <span className="sx-name">{avatarName(v, lang)}</span>}
         <span className="sx-tag">{on ? x.on : has ? x.equip : <CoinAmount n={price} lang={lang} size={18} />}</span>
       </div>
     )
