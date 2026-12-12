@@ -143,24 +143,28 @@ function ActivityTab({ save, setSave, s, cloud, go, L }: P) {
 }
 
 function WalletTab({ save, setSave, cloud, notify, lang, go, s, L }: P) {
+  const icons = save.owned.filter(o => o.startsWith('avatar')).map(o => o.slice(6)).filter(id => AVATARS.some(a => a.id === id) || LEGACY_AVATARS.includes(id))
+  const frames = save.owned.filter(o => o.startsWith('frame')).map(o => o.slice(5)).filter(id => FRAMES.some(f => f.id === id))
   // Owned items are free to put on again: tap an icon or frame to equip it (account when signed in, this device otherwise).
   const equip = async (kind: 'avatar' | 'frame', v: string) => {
     if (kind === 'avatar' ? save.avatar === v : save.frame === v) return
     if (cloud.email) { const err = await cloud.choose(kind, v); if (err) notify(err); return }
     setSave(x => ({ ...x, ...(kind === 'avatar' ? { avatar: v } : { frame: v }) }))
   }
-  const [pick, setPick] = useState<string | null>(null) // an owned icon waiting for "add to profile photos"
-  const press = (kind: 'avatar' | 'frame', v: string) => kind === 'avatar' ? ({
+  // Tapping an owned icon or frame opens an action sheet (like the phone's own menu) with "Add to profile" and "Cancel".
+  const [sheet, setSheet] = useState<{ kind: 'avatar' | 'frame'; id: string } | null>(null)
+  useEffect(() => {
+    if (!sheet) return
+    const esc = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') setSheet(null) }
+    window.addEventListener('keydown', esc)
+    return () => window.removeEventListener('keydown', esc)
+  }, [sheet])
+  const press = (kind: 'avatar' | 'frame', v: string) => ({
     role: 'button' as const, tabIndex: 0,
-    onClick: () => setPick(x => x === v ? null : v),
-    onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPick(x => x === v ? null : v) } },
-  }) : ({
-    role: 'button' as const, tabIndex: 0,
-    onClick: () => { void equip(kind, v) },
-    onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void equip(kind, v) } },
+    onClick: () => setSheet({ kind, id: v }),
+    onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSheet({ kind, id: v }) } },
   })
-  const icons = save.owned.filter(o => o.startsWith('avatar')).map(o => o.slice(6)).filter(id => AVATARS.some(a => a.id === id) || LEGACY_AVATARS.includes(id))
-  const frames = save.owned.filter(o => o.startsWith('frame')).map(o => o.slice(5)).filter(id => FRAMES.some(f => f.id === id))
+  const isOn = !!sheet && (sheet.kind === 'avatar' ? save.avatar === sheet.id : save.frame === sheet.id)
   return (
     <>
       <section className="st-card">
@@ -182,22 +186,12 @@ function WalletTab({ save, setSave, cloud, notify, lang, go, s, L }: P) {
         {icons.length === 0
           ? <p className="st-note">{s.none}</p>
           : <div className="st-items">{icons.map(id => (
-              <div key={id} className={'st-item tap' + (save.avatar === id ? ' on' : '') + (pick === id ? ' pick' : '')} aria-pressed={pick === id} {...press('avatar', id)}>
+              <div key={id} className={'st-item tap' + (save.avatar === id ? ' on' : '')} {...press('avatar', id)}>
                 <Avatar size={84} avatar={id} />
                 {avatarName(id, lang) && <span className="st-name">{avatarName(id, lang)}</span>}
                 {save.avatar === id && <small>{s.equipped}</small>}
               </div>
             ))}</div>}
-        {pick && icons.includes(pick) && (
-          <div className="st-pickbar">
-            <Avatar size={44} avatar={pick} />
-            <span className="st-pickname">{avatarName(pick, lang)}</span>
-            {save.avatar === pick
-              ? <b className="st-pickon">{s.equipped}</b>
-              : <button className="primary-button" onClick={async () => { await equip('avatar', pick); setPick(null) }}>{s.addPhoto}</button>}
-            <button className="secondary-button" onClick={() => setPick(null)}>{s.cancel}</button>
-          </div>
-        )}
       </section>
 
       <section className="st-card">
@@ -212,6 +206,23 @@ function WalletTab({ save, setSave, cloud, notify, lang, go, s, L }: P) {
               </div>
             ))}</div>}
       </section>
+
+      {sheet && (
+        <div className="as-scrim" onClick={() => setSheet(null)}>
+          <div className="as-box" role="dialog" aria-modal="true" aria-label={avatarName(sheet.id, lang)} onClick={e => e.stopPropagation()}>
+            <div className="as-group">
+              <div className="as-head">
+                {sheet.kind === 'avatar' ? <Avatar size={64} avatar={sheet.id} /> : <Avatar size={64} frame={sheet.id} empty />}
+                <span>{avatarName(sheet.id, lang)}</span>
+              </div>
+              {isOn
+                ? <div className="as-item as-on">{s.equipped}</div>
+                : <button className="as-item" autoFocus onClick={async () => { const t = sheet; setSheet(null); await equip(t.kind, t.id) }}>{s.addPhoto}</button>}
+            </div>
+            <button className="as-group as-item as-cancel" onClick={() => setSheet(null)}>{s.cancel}</button>
+          </div>
+        </div>
+      )}
 
       <button className="secondary-button" onClick={() => go('Store')}>{s.openStore}</button>
     </>

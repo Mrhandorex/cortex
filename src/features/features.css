@@ -122,11 +122,17 @@
 .st-item.tap{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
 .st-item.tap:not(.on):hover{border-color:rgba(53,214,232,.3)}
 .st-item.tap:focus-visible{outline:2px solid rgba(53,214,232,.6);outline-offset:2px}
-.st-item.pick{border-color:rgba(245,185,76,.7);background:rgba(245,185,76,.08)}
-.st-pickbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:10px 12px;border-radius:12px;border:1px solid rgba(245,185,76,.35);background:#0b1224}
-.st-pickname{color:#e6eefc;font-weight:700;font-size:13px;flex:1 1 90px;min-width:0}
-.st-pickon{font-size:12px;color:#6fe3f2}
-.st-pickbar .primary-button,.st-pickbar .secondary-button{padding:9px 14px;font-size:13px;min-height:0}
+.as-scrim{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,7,16,.6);backdrop-filter:blur(3px);animation:as-fade .18s ease-out}
+.as-box{width:min(100%,460px);padding:0 10px calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px;animation:as-up .22s ease-out}
+.as-group{border-radius:16px;background:#141c33;border:1px solid rgba(155,180,220,.18);overflow:hidden}
+.as-head{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px 12px 12px;color:#e6eefc;font-weight:700;font-size:14px;border-bottom:1px solid rgba(155,180,220,.14)}
+.as-item{display:block;width:100%;padding:15px 12px;border:0;background:transparent;color:#6fe3f2;font:inherit;font-size:17px;font-weight:600;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.as-item:hover,.as-item:focus-visible{background:rgba(53,214,232,.08);outline:none}
+.as-on{color:#9fb0cc;cursor:default}
+.as-cancel{background:#141c33;color:#e6eefc;font-weight:700}
+@keyframes as-fade{from{opacity:0}to{opacity:1}}
+@keyframes as-up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.as-scrim,.as-box{animation:none}}
 .st-name{font-size:11px;font-weight:700;color:#e6eefc}
 .st-item small{font-size:10px;color:#8fd8e6}
 @media(max-width:640px){.st-grid{grid-template-columns:1fr}.st-card{padding:15px}}
