@@ -193,8 +193,8 @@ function App() {
             <section className="game-grid">
               {([
                 {id:'drop-four', name:'Drop Four', desc:'Line up four, online or vs computer', tag:'ONLINE', icon:'●', color:'drop-art'},
-                {id:'dots-boxes', name:'Dots & Boxes', desc:'Close boxes, 2 to 4 players', tag:'VERSUS', icon:'▦', color:'dots-art'},
-                {id:'memory-duel', name:'Memory Duel', desc:'Match pairs, 2 to 4 players', tag:'VERSUS', icon:'◈', color:'duel-art'},
+                {id:'dots-boxes', name:'Dots & Boxes', desc:'Close boxes, online or 2 to 4 players', tag:'ONLINE', icon:'▦', color:'dots-art'},
+                {id:'memory-duel', name:'Memory Duel', desc:'Match pairs, online or 2 to 4 players', tag:'ONLINE', icon:'◈', color:'duel-art'},
               ] as const).map(g => <button className="game-card" key={g.id} onClick={() => setActiveGame(g.id)}>
                 <div className={`game-art ${g.color}`}><span className="abstract-icon">{g.icon}</span><GameCover id={g.id} /></div>
                 <div className="game-info"><div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{g.desc}</p></div><span className="arrow-circle"><ChevronRight size={17}/></span></div>

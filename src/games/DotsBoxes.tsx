@@ -3,6 +3,8 @@ import { Shell, withReplay, type P } from './shared'
 import { Menu, PCOL, PSYM, Result, isBot, playerName, useReport, type Cfg } from './VersusKit'
 import { DB_C, DB_E, DB_H, DB_R, dbChoose, dbNew, dbPlay } from './versusEngines'
 import { fmt, vt } from './versusText'
+import { supabase } from '../lib/supabase'
+import DotsBoxesOnline from './DotsBoxesOnline'
 
 const S = 70, PAD = 22, W = DB_C * S + PAD * 2, H = DB_R * S + PAD * 2
 const seg = (e: number) => {
@@ -12,11 +14,12 @@ const seg = (e: number) => {
 }
 
 // Dots and Boxes: 4 x 4 boxes, two to four players (the others can be the computer).
-function Game({ lang, onComplete, onExit }: P) {
+function Game({ lang, onComplete, onExit, signedIn, claimOnline }: P) {
   const t = vt(lang)
   const [cfg, setCfg] = useState<Cfg | null>(null)
   const [st, setSt] = useState(dbNew), [turn, setTurn] = useState(0), [last, setLast] = useState(-1)
   const { report, reset } = useReport(onComplete)
+  const [online, setOnline] = useState(0) // 0 = off, otherwise a counter that restarts the search
   const pts = (n: number, boxes: number[]) => Array.from({ length: n }, (_, i) => boxes.filter(b => b === i + 1).length)
   const over = !!cfg && st.boxes.every(b => b)
 
@@ -34,7 +37,8 @@ function Game({ lang, onComplete, onExit }: P) {
   }) // eslint-disable-line react-hooks/exhaustive-deps
 
   const start = (c: Cfg) => { reset(); setCfg(c); setSt(dbNew()); setTurn(0); setLast(-1) }
-  if (!cfg) return <Menu lang={lang} title={t.dT} hint={t.dH} maxPlayers={4} onStart={start} onExit={onExit} />
+  if (online) return <DotsBoxesOnline key={online} lang={lang} claim={(id, est) => claimOnline?.(id, est)} onAgain={() => setOnline(o => o + 1)} onMenu={() => setOnline(0)} />
+  if (!cfg) return <Menu lang={lang} title={t.dT} hint={t.dH} maxPlayers={4} onStart={start} onExit={onExit} online={supabase ? { signedIn: !!signedIn, start: () => setOnline(1) } : undefined} />
 
   const points = pts(cfg.n, st.boxes), humanTurn = !over && !isBot(cfg, turn)
   const status = humanTurn && cfg.mode === 'bot' ? t.yourTurn : fmt(t.turnOf, { n: playerName(lang, cfg, turn) })

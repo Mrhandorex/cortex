@@ -45,8 +45,8 @@ export const META = [
   { id: 'riddle-lab', name: 'Riddle Lab', desc: '30 levels of riddles', tag: 'LOGIC', icon: '?', art: 'riddle-art' },
   { id: 'mini-sudoku', name: 'Mini Sudoku', desc: 'Fill the grid, 4x4 and 6x6', tag: 'LOGIC', icon: '⊞', art: 'sudoku-art' },
   { id: 'drop-four', name: 'Drop Four', desc: 'Line up four, vs computer or friend', tag: 'VERSUS', icon: '●', art: 'drop-art' },
-  { id: 'dots-boxes', name: 'Dots & Boxes', desc: 'Close boxes, 2 to 4 players', tag: 'VERSUS', icon: '▦', art: 'dots-art' },
-  { id: 'memory-duel', name: 'Memory Duel', desc: 'Match pairs, 2 to 4 players', tag: 'VERSUS', icon: '◈', art: 'duel-art' },
+  { id: 'dots-boxes', name: 'Dots & Boxes', desc: 'Close boxes, online or 2 to 4 players', tag: 'VERSUS', icon: '▦', art: 'dots-art' },
+  { id: 'memory-duel', name: 'Memory Duel', desc: 'Match pairs, online or 2 to 4 players', tag: 'VERSUS', icon: '◈', art: 'duel-art' },
 ]
 const DAILY = META.slice(1)
 export const dayKey = () => new Date().toISOString().slice(0, 10)
@@ -60,7 +60,7 @@ export const liveStreak = (s: Save) => (s.lastDay === dayKey() || s.lastDay === 
 export const streakBonus = (s: Save) => (s.lastDay === dayKey() ? 0 : STREAK_BONUS[nextStreak(s)] ?? 0)
 
 // Games that can be played against another person online (the pool of the online daily challenge). Add an id here when a game gets online play.
-export const ONLINE_GAMES = ['drop-four']
+export const ONLINE_GAMES = ['drop-four', 'dots-boxes', 'memory-duel']
 // Two daily challenges, picked by the day (UTC, the same for everyone): one solo game and one online game.
 // A game is never picked two days in a row when the pool has a choice.
 const dayHash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)

@@ -3,17 +3,20 @@ import { Shell, withReplay, type P } from './shared'
 import { Menu, PCOL, PSYM, Result, isBot, playerName, useReport, type Cfg } from './VersusKit'
 import { memFirst, memForget, memNew, memSecond, memSee, type Mem } from './versusEngines'
 import { fmt, vt } from './versusText'
+import { supabase } from '../lib/supabase'
+import MemoryDuelOnline from './MemoryDuelOnline'
 
 const FACES = ['🍎', '🚀', '🐱', '⚽', '🎸', '🌙', '🔑', '🍕', '🎈', '🐢']
 const deal = (pairs: number): number[] => { const a: number[] = []; for (let i = 0; i < pairs; i++) a.push(i, i); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
 
 // Memory Duel: flip two cards per turn, a pair is yours and you play again. Two to four players (the others can be the computer).
-function Game({ lang, onComplete, onExit }: P) {
+function Game({ lang, onComplete, onExit, signedIn, claimOnline }: P) {
   const t = vt(lang)
   const [cfg, setCfg] = useState<Cfg | null>(null)
   const [cards, setCards] = useState<number[]>([]), [owner, setOwner] = useState<number[]>([]), [up, setUp] = useState<number[]>([]), [turn, setTurn] = useState(0), [busy, setBusy] = useState(false)
   const mem = useRef<Mem>(memNew(0))
   const { report, reset } = useReport(onComplete)
+  const [online, setOnline] = useState(0) // 0 = off, otherwise a counter that restarts the search
   const points = cfg ? Array.from({ length: cfg.n }, (_, i) => owner.filter(o => o === i).length / 2) : []
   const over = !!cfg && cards.length > 0 && owner.every(o => o >= 0)
   const taken = owner.map(o => o >= 0)
@@ -51,7 +54,8 @@ function Game({ lang, onComplete, onExit }: P) {
     reset(); setCfg(c); const pairs = c.n > 2 ? 10 : 8, d = deal(pairs)
     setCards(d); setOwner(d.map(() => -1)); setUp([]); setTurn(0); setBusy(false); mem.current = memNew(c.mode === 'bot' ? c.n - 1 : 0)
   }
-  if (!cfg) return <Menu lang={lang} title={t.mT} hint={t.mH} maxPlayers={4} onStart={start} onExit={onExit} />
+  if (online) return <MemoryDuelOnline key={online} lang={lang} claim={(id, est) => claimOnline?.(id, est)} onAgain={() => setOnline(o => o + 1)} onMenu={() => setOnline(0)} />
+  if (!cfg) return <Menu lang={lang} title={t.mT} hint={t.mH} maxPlayers={4} onStart={start} onExit={onExit} online={supabase ? { signedIn: !!signedIn, start: () => setOnline(1) } : undefined} />
 
   const humanTurn = !over && !isBot(cfg, turn) && !busy
   const status = !isBot(cfg, turn) && cfg.mode === 'bot' ? t.yourTurn : fmt(t.turnOf, { n: playerName(lang, cfg, turn) })
