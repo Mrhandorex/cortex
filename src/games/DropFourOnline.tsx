@@ -12,6 +12,8 @@ type Match = {
   status: 'waiting' | 'playing' | 'done'; winner: 0 | 1 | 2; result: string; moves: number; last: number; line: number[]
 }
 const WAIT_MS = 12000, TURN_MS = 45000
+// a function that has no row to return gives back an object full of nulls, not null: only accept a real match
+const real = (x: unknown): x is Match => !!x && typeof (x as Match).id === 'string' && typeof (x as Match).board === 'string'
 
 export default function DropFourOnline(p: { lang: Lang; claim: (id: string, est: number) => void; onAgain: () => void; onMenu: () => void }) {
   const t = vt(p.lang)
@@ -35,8 +37,8 @@ export default function DropFourOnline(p: { lang: Lang; claim: (id: string, est:
       uid.current = s.data.session?.user.id ?? ''
       const { data, error } = await sb.rpc('find_match')
       if (!alive) return
-      if (error || !data) { setErr(true); return }
-      setSince(Date.now()); take(data as Match)
+      if (error || !real(data)) { setErr(true); return }
+      setSince(Date.now()); take(data)
     })()
     return () => {
       alive = false
@@ -59,15 +61,15 @@ export default function DropFourOnline(p: { lang: Lang; claim: (id: string, est:
         polling.current = true
         const { data } = await sb.rpc('cancel_match', { p_id: x.id })
         polling.current = false
-        if (data) take(data as Match); else setNone(true)
+        if (real(data)) take(data); else setNone(true)
         return
       }
       polling.current = true
       const { data, error } = await sb.rpc('get_match', { p_id: x.id })
       polling.current = false
-      if (error || !data) { if (++fails.current >= 6) setErr(true); return }
+      if (error || !real(data)) { if (++fails.current >= 6) setErr(true); return }
       fails.current = 0
-      const y = data as Match
+      const y = data
       if (mRef.current && mRef.current.id === x.id && y.id === x.id && y.moves === x.moves && y.status === x.status && y.turn === x.turn) return
       take(y)
     }
@@ -93,13 +95,13 @@ export default function DropFourOnline(p: { lang: Lang; claim: (id: string, est:
     setBusy(true)
     const { data, error } = await supabase.rpc('play_move', { p_id: m.id, p_col: col })
     setBusy(false)
-    if (error || !data) { fails.current++; return }
-    take(data as Match)
+    if (error || !real(data)) { fails.current++; return }
+    take(data)
   }
   const resign = async () => {
     if (!supabase || !m || m.status !== 'playing') return
     const { data } = await supabase.rpc('resign_match', { p_id: m.id })
-    if (data) take(data as Match)
+    if (real(data)) take(data)
   }
   const leave = async () => {
     if (supabase && m?.status === 'playing') await supabase.rpc('resign_match', { p_id: m.id })
