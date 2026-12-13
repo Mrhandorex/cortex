@@ -87,8 +87,9 @@ export function ScoreExtras(ctx: Ctx) {
         ...Object.entries(rk.today).map(([id, v]) => ({ label: `${game(id)} · ${s.rankToday}`, value: of(v.rank, v.players) })),
         ...(rk.best ? [{ label: `${s.rankBest} · ${game(rk.best.game)}`, value: of(rk.best.rank, rk.best.players) }] : []),
       ] : []
+      const saved = readInfo(cloud).region, code = /^[A-Z]{2}$/.test(saved) ? saved : detectRegion()
       const blob = await renderScoreCard({
-        lang: ctx.lang, aka: readInfo(cloud).aka, flag: flagOf(readInfo(cloud).region) || flagOf(detectRegion()), avatar: save.avatar, frame: save.frame, coins: save.coins,
+        lang: ctx.lang, aka: readInfo(cloud).aka, flag: flagOf(code), region: code, avatar: save.avatar, frame: save.frame, coins: save.coins,
         played: save.played, best: total, streakNow: liveStreak(save), streakBest: Math.max(save.bestStreak ?? 0, liveStreak(save)), days: save.days,
         week: last7().map(day => ({ day, xp: week[day]?.xp ?? 0 })), weekTitle: s.weekT, rankTitle: s.rankT, ranks,
       })

@@ -14,7 +14,7 @@ const L: Record<Lang4, { score: string; played: string; best: string; streakNow:
 }
 
 export type CardInput = {
-  lang: string; aka: string; flag: string; avatar: string; frame: string; coins: number
+  lang: string; aka: string; flag: string; region: string; avatar: string; frame: string; coins: number
   played: number; best: number; streakNow: number; streakBest: number; days: number
   week: { day: string; xp: number }[]; weekTitle: string
   rankTitle: string; ranks: { label: string; value: string }[]
@@ -131,6 +131,33 @@ async function drawAvatar(c: Ctx, cx: number, cy: number, size: number, avatar: 
   else if (a.ring) { c.strokeStyle = a.ring; c.lineWidth = 8; c.beginPath(); c.arc(cx, cy, hole / 2 + 4, 0, Math.PI * 2); c.stroke() }
 }
 
+// The flag as a clean picture. It is painted on its own canvas with an explicit white fill (Safari tints or hides emoji that are
+// drawn with whatever paint the main canvas had left over), then checked for real colour; if nothing colourful came out
+// (no flag emoji on this system) the flag picture is fetched instead. Returns null when neither works.
+async function flagPicture(code: string, emoji: string): Promise<CanvasImageSource | null> {
+  try {
+    const cv = document.createElement('canvas'); cv.width = 220; cv.height = 160
+    const g = cv.getContext('2d', { willReadFrequently: true })!
+    g.globalAlpha = 1; g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'
+    g.font = `120px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`
+    g.fillText(emoji, 110, 84)
+    const px = g.getImageData(0, 0, cv.width, cv.height).data
+    let colour = 0, x0 = cv.width, x1 = 0, y0 = cv.height, y1 = 0
+    for (let i = 0; i < px.length; i += 4) {
+      if (px[i + 3] < 40) continue
+      const k = i / 4, x = k % cv.width, y = (k / cv.width) | 0
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y
+      if (px[i + 3] > 200 && Math.max(px[i], px[i + 1], px[i + 2]) - Math.min(px[i], px[i + 1], px[i + 2]) > 40) colour++
+    }
+    if (colour > 1500 && x1 > x0 && y1 > y0) {
+      const out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1
+      out.getContext('2d')!.drawImage(cv, x0, y0, out.width, out.height, 0, 0, out.width, out.height)
+      return out
+    }
+  } catch { /* fall through to the picture */ }
+  return /^[A-Z]{2}$/.test(code) ? loadImg(`https://flagcdn.com/w160/${code.toLowerCase()}.png`, true) : null
+}
+
 function text(c: Ctx, t: string, x: number, y: number, opt: { font: string; px: number; weight?: number; fill: string | CanvasGradient; gap?: number; glow?: string; maxW?: number; align?: CanvasTextAlign }) {
   let px = opt.px
   const set = () => { c.font = `${opt.weight ?? 700} ${px}px ${opt.font}` }
@@ -181,13 +208,14 @@ export async function renderScoreCard(d: CardInput): Promise<Blob> {
   await drawAvatar(c, 540, 440, 520, d.avatar, d.frame)
 
   // the user's flag, centred between the picture and the AKA (the flag only, no country name)
-  if (d.flag) {
+  const flag = d.flag ? await flagPicture(d.region, d.flag) : null
+  if (flag) {
+    const fw = (flag as HTMLCanvasElement | HTMLImageElement).width, fh = (flag as HTMLCanvasElement | HTMLImageElement).height
+    const k = Math.min(96 / fw, 56 / fh), dw = fw * k, dh = fh * k
     // a dark plate with a gold edge, so the flag never gets lost in the rays and rings behind it
-    c.save(); rr(c, W / 2 - 62, 700, 124, 76, 22)
+    c.save(); rr(c, W / 2 - dw / 2 - 16, 738 - dh / 2 - 12, dw + 32, dh + 24, 18)
     c.fillStyle = 'rgba(5,8,22,.82)'; c.fill(); c.strokeStyle = 'rgba(245,200,110,.75)'; c.lineWidth = 2.5; c.stroke(); c.restore()
-    c.save(); c.direction = 'ltr'; c.textAlign = 'center'; c.textBaseline = 'middle'
-    c.font = `54px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`
-    c.fillText(d.flag, W / 2, 740); c.restore()
+    c.save(); c.globalAlpha = 1; c.drawImage(flag, W / 2 - dw / 2, 738 - dh / 2, dw, dh); c.restore()
   }
 
   const aka = d.aka.trim()
