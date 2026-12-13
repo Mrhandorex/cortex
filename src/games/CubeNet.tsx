@@ -177,12 +177,21 @@ export function FoldAnim({ round, lang }: { round: Round; lang: P['lang'] }) {
   }
   useEffect(() => { play(); box.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); return () => cancelAnimationFrame(raf.current) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const faces = pose(pl, p, 50)
+  // the picture keeps one size all along the fold (the biggest it ever needs), centred on where the net is now
+  const size = useMemo(() => {
+    let w = 150, h = 150
+    for (let i = 0; i <= 24; i++) {
+      const f = pose(pl, i / 24, 50), xs = f.flatMap(a => a.pts.map(q => q[0])), ys = f.flatMap(a => a.pts.map(q => q[1]))
+      w = Math.max(w, Math.max(...xs) - Math.min(...xs) + 28); h = Math.max(h, Math.max(...ys) - Math.min(...ys) + 28)
+    }
+    return { w, h }
+  }, [pl])
   const xs = faces.flatMap(f => f.pts.map(q => q[0])), ys = faces.flatMap(f => f.pts.map(q => q[1]))
-  const x0 = Math.min(...xs) - 14, x1 = Math.max(...xs) + 14, y0 = Math.min(...ys) - 14, y1 = Math.max(...ys) + 14
-  const w = Math.max(x1 - x0, 150), h = Math.max(y1 - y0, 150)
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2
+  const w = size.w, h = size.h
   return (
     <div className="cn-fold" ref={box}>
-      <svg viewBox={`${(x0 + x1) / 2 - w / 2} ${(y0 + y1) / 2 - h / 2} ${w} ${h}`} role="img" aria-label="fold">
+      <svg viewBox={`${cx - w / 2} ${cy - h / 2} ${w} ${h}`} role="img" aria-label="fold">
         <GlossDefs id={gid} />
         {faces.map(f => {
           const look = round.looks[f.i], col = NCOLORS[look.color], d = rounded(f.pts, 4.5)
