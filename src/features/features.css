@@ -301,3 +301,5 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .st-open:focus-visible{outline:2px solid rgba(53,214,232,.6);outline-offset:2px;border-radius:8px}
 .st-go{color:#9fb0cc;font-size:22px;line-height:1}
 .rtl .st-go{transform:scaleX(-1)}
+/* the game top bar styles every button as a purple box; the star stays bare there too */
+.mg-bar .fav-star{padding:0;border:0;border-radius:0;background:none}
