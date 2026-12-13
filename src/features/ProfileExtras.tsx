@@ -126,19 +126,23 @@ export function ScoreExtras(ctx: Ctx) {
   )
 }
 
-export function ProfileExtras(ctx: Ctx) {
-  const L = asLang(ctx.lang), s = S[L]
-  const [tab, setTab] = useState<'activity' | 'wallet'>('activity')
-  const p: P = { ...ctx, s, L }
+export type ProfileTab = 'activity' | 'wallet'
+
+// The two buttons (Activity center / Wallet): they sit on top of the Score branch, the chosen page opens below it.
+export function ProfileTabs({ lang, tab, setTab }: { lang: string; tab: ProfileTab; setTab: (t: ProfileTab) => void }) {
+  const s = S[asLang(lang)]
   return (
-    <>
-      <div className="st-tabs" role="tablist">
-        <button role="tab" aria-selected={tab === 'activity'} className={'st-tab' + (tab === 'activity' ? ' on' : '')} onClick={() => setTab('activity')}>{s.tabActivity}</button>
-        <button role="tab" aria-selected={tab === 'wallet'} className={'st-tab' + (tab === 'wallet' ? ' on' : '')} onClick={() => setTab('wallet')}>{s.tabWallet}</button>
-      </div>
-      {tab === 'activity' ? <ActivityTab {...p} /> : <WalletTab {...p} />}
-    </>
+    <div className="st-tabs" role="tablist">
+      <button role="tab" aria-selected={tab === 'activity'} className={'st-tab' + (tab === 'activity' ? ' on' : '')} onClick={() => setTab('activity')}>{s.tabActivity}</button>
+      <button role="tab" aria-selected={tab === 'wallet'} className={'st-tab' + (tab === 'wallet' ? ' on' : '')} onClick={() => setTab('wallet')}>{s.tabWallet}</button>
+    </div>
   )
+}
+
+export function ProfileExtras(ctx: Ctx & { tab: ProfileTab }) {
+  const L = asLang(ctx.lang), s = S[L]
+  const p: P = { ...ctx, s, L }
+  return ctx.tab === 'activity' ? <ActivityTab {...p} /> : <WalletTab {...p} />
 }
 
 function ActivityTab({ save, open, s, cloud, L }: P) {

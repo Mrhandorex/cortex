@@ -5,7 +5,7 @@ import { GAMES, type Lang } from './games'
 import { useCloud } from './features/cloud'
 import { SidebarAuth, AuthGate } from './features/Auth'
 import { SettingsPage } from './features/Settings'
-import { ProfileExtras, ScoreExtras } from './features/ProfileExtras'
+import { ProfileExtras, ProfileTabs, ScoreExtras, type ProfileTab } from './features/ProfileExtras'
 import { InstallButton } from './features/Install'
 import { applyPrefs, feedback } from './features/prefs'
 import { ShareCard, captureRef, useReferralClaim } from './features/Referral'
@@ -50,6 +50,7 @@ function App() {
   const cloud = useCloud(r => setSave(s => r ? { ...s, coins: r.coins, xp: r.xp, played: r.played, best: r.best, owned: r.owned, avatar: r.avatar, frame: r.frame, days: r.days ?? s.days, streak: r.streak ?? s.streak, bestStreak: r.best_streak ?? s.bestStreak, lastDay: r.last_day ?? s.lastDay, progress: r.progress ?? s.progress } : EMPTY))
   const coins = save.coins
   const [toast, setToast] = useState('')
+  const [ptab, setPtab] = useState<ProfileTab>('activity')
   const [activeGame, setActiveGame] = useState<GameId | null>(null)
   // Back goes one page at a time. Every change of page (tab and open game) is remembered; going back returns to the page before.
   // A move to the page that is on top of the memory counts as going back (so the on-screen Back buttons and menu clicks stay consistent).
@@ -277,7 +278,7 @@ function App() {
           {activeTab === 'Compete' && <CompetePage {...ctx} />}
           {activeTab === 'Ranking' && <RankingPage {...ctx} />}
           {activeTab === 'Store' && <StorePage {...ctx} />}
-          {activeTab === 'Profile' && <><ProfilePage {...ctx} extra={<ScoreExtras {...ctx} />} /><ProfileExtras {...ctx} /></>}
+          {activeTab === 'Profile' && <><ProfilePage {...ctx} extra={<ScoreExtras {...ctx} />} tabs={<ProfileTabs lang={lang} tab={ptab} setTab={setPtab} />} /><ProfileExtras {...ctx} tab={ptab} /></>}
           {activeTab === 'Settings' && <SettingsPage {...ctx} />}
           {activeTab === 'Privacy' && <LegalPage kind="privacy" lang={lang} />}
           {activeTab === 'Terms' && <LegalPage kind="terms" lang={lang} />}

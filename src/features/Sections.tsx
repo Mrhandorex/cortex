@@ -271,7 +271,7 @@ export function StorePage({ save, setSave, notify, t, lang, cloud }: Ctx) {
   )
 }
 
-export function ProfilePage({ save, setSave, t, lang, cloud, notify, extra }: Ctx & { extra?: ReactNode }) {
+export function ProfilePage({ save, setSave, t, lang, cloud, notify, extra, tabs }: Ctx & { extra?: ReactNode; tabs?: ReactNode }) {
   const x = X[lang] ?? X.EN
   const pick = useRef<HTMLInputElement | null>(null)
   const [busy, setBusy] = useState(false)
@@ -311,6 +311,7 @@ export function ProfilePage({ save, setSave, t, lang, cloud, notify, extra }: Ct
         {bio && <p className="sx-bio">{bio}</p>}
         {(since || region) && <div className="sx-meta">{since && <span>{x.since} {since}</span>}{region && <span>{flagOf(region)} {regionName(region, lang)}</span>}</div>}
       </div>
+      {tabs}
       <section className="st-card">
         <button type="button" className="st-twist" aria-expanded={showScore} onClick={() => setShowScore(v => !v)}>
           <span>{x.score}</span>
