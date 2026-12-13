@@ -305,3 +305,6 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .mg-bar .fav-star{padding:0;border:0;border-radius:0;background:none}
 /* a little smaller on the game covers */
 .fav-cover{width:28px;height:28px;font-size:21px}
+
+/* top bar menu button: just the three lines, no white pill around them */
+.topbar .mobile-menu{background:none;border:0;border-radius:0;box-shadow:none;padding:6px;color:#dce6fb;-webkit-appearance:none;appearance:none}
