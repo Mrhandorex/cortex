@@ -129,7 +129,7 @@ export function allViews(f: Folded[]): View[] {
 export const viewKey = (v: View, glyphs: boolean) => v.map(s => (glyphs ? `${s.face}.${s.k}` : `${s.face}`)).join('|')
 
 // ---------- one round ----------
-export const NCOLORS = ['#35d6e8', '#a78bfa', '#f5b94c', '#ef5b7a', '#48d6a0', '#5b7cf0']
+export const NCOLORS = ['#18c8ee', '#a23ccf', '#ffa31f', '#ff6479', '#2fe08f', '#2f58f0'] // cyan, purple, orange, coral, green, blue (as on the cover)
 export interface Round {
   cells: { r: number; c: number; face: number }[]
   rows: number; cols: number

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { End, type P, Shell, tr, withReplay } from './shared'
 import { nt } from './newText'
 import { plan, pose } from './cubeAnim'
@@ -11,16 +11,56 @@ import {
 const INK = '#0a1224'
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
-export function Net({ round }: { round: Round }) {
-  const pad = 0.1
+// Glossy "cover" look: each colour is a soft top-to-bottom gradient, faces have rounded corners and a light rim.
+const mix = (hex: string, to: number, amt: number) => {
+  const n = parseInt(hex.slice(1), 16), ch = [n >> 16, (n >> 8) & 255, n & 255]
+  return '#' + ch.map(v => Math.round(v + (to - v) * amt).toString(16).padStart(2, '0')).join('')
+}
+const lighter = (h: string, a: number) => mix(h, 255, a)
+const darker = (h: string, a: number) => mix(h, 0, a)
+function GlossDefs({ id }: { id: string }) {
   return (
-    <svg className="cn-net-svg" viewBox={`${-pad} ${-pad} ${round.cols + 2 * pad} ${round.rows + 2 * pad}`} role="img" aria-label="net">
+    <defs>
+      {NCOLORS.map((c, i) => (
+        <linearGradient key={i} id={`${id}-${i}`} x1="0" y1="0" x2="0.35" y2="1">
+          <stop offset="0" stopColor={lighter(c, 0.34)} />
+          <stop offset="0.55" stopColor={c} />
+          <stop offset="1" stopColor={darker(c, 0.16)} />
+        </linearGradient>
+      ))}
+    </defs>
+  )
+}
+const useGlossId = () => 'g' + useId().replace(/[^a-zA-Z0-9]/g, '')
+
+// a convex polygon with rounded corners, as an SVG path
+function rounded(pts: [number, number][], r: number) {
+  const n = pts.length
+  let d = ''
+  for (let i = 0; i < n; i++) {
+    const p = pts[i], a = pts[(i + n - 1) % n], c = pts[(i + 1) % n]
+    const la = Math.hypot(a[0] - p[0], a[1] - p[1]) || 1, lc = Math.hypot(c[0] - p[0], c[1] - p[1]) || 1
+    const ka = Math.min(r, la * 0.42) / la, kc = Math.min(r, lc * 0.42) / lc
+    const s1: [number, number] = [p[0] + (a[0] - p[0]) * ka, p[1] + (a[1] - p[1]) * ka]
+    const s2: [number, number] = [p[0] + (c[0] - p[0]) * kc, p[1] + (c[1] - p[1]) * kc]
+    d += `${i ? 'L' : 'M'}${s1[0].toFixed(2)},${s1[1].toFixed(2)}Q${p[0].toFixed(2)},${p[1].toFixed(2)} ${s2[0].toFixed(2)},${s2[1].toFixed(2)}`
+  }
+  return d + 'Z'
+}
+const GLYPH_FILL = { fill: INK, fillOpacity: 0.62, stroke: 'rgba(255,255,255,.5)', strokeWidth: 3, strokeLinejoin: 'round' as const }
+
+export function Net({ round }: { round: Round }) {
+  const pad = 0.1, id = useGlossId()
+  return (
+    <svg className="cn-net-svg" viewBox={`${-pad} ${-pad} ${round.cols + 2 * pad} ${round.rows + 2 * pad + 0.08}`} role="img" aria-label="net">
+      <GlossDefs id={id} />
       {round.cells.map(({ r, c, face }) => {
-        const look = round.looks[face]
+        const look = round.looks[face], col = NCOLORS[look.color]
         return (
           <g key={face}>
-            <rect x={c + 0.04} y={r + 0.04} width={0.92} height={0.92} rx={0.12} fill={NCOLORS[look.color]} stroke="rgba(255,255,255,.55)" strokeWidth={0.03} />
-            {round.glyphs && <path d={GLYPHS[look.glyph]} fill={INK} fillOpacity={0.85} transform={`translate(${c + 0.2} ${r + 0.2}) scale(${0.6 / 100})`} />}
+            <rect x={c + 0.04} y={r + 0.11} width={0.92} height={0.92} rx={0.2} fill={darker(col, 0.42)} />
+            <rect x={c + 0.04} y={r + 0.04} width={0.92} height={0.92} rx={0.2} fill={`url(#${id}-${look.color})`} stroke={lighter(col, 0.5)} strokeOpacity={0.6} strokeWidth={0.025} />
+            {round.glyphs && <path d={GLYPHS[look.glyph]} {...GLYPH_FILL} transform={`translate(${c + 0.2} ${r + 0.2}) scale(${0.6 / 100})`} />}
           </g>
         )
       })}
@@ -28,28 +68,31 @@ export function Net({ round }: { round: Round }) {
   )
 }
 
-const pt = (p: V3, s: number) => { const [x, y] = proj(p); return `${(x * s).toFixed(2)},${(y * s).toFixed(2)}` }
 const SHADE = [0, 0.18, 0.34]
 
 export function CubeView({ view, round }: { view: View; round: Round }) {
-  const S = 100
+  const S = 100, id = useGlossId()
   return (
     <svg className="cn-cube" viewBox="-92 -104 184 208" role="img" aria-label="cube">
+      <GlossDefs id={id} />
+      <circle cx="0" cy="0" r="9" fill="#101840" />
       {view.map((seen, slot) => {
         const { n, r, u } = slotFrame(slot, round.glyphs ? seen.k : 0)
         const half = (v: V3) => v.map(x => x / 2) as V3
         const c = half(n)
         const corners = [add(add(c, neg(half(r))), half(u)), add(add(c, half(r)), half(u)), add(add(c, half(r)), neg(half(u))), add(add(c, neg(half(r))), neg(half(u)))]
-        const look = round.looks[seen.face]
+        const xy = corners.map(q => { const [x, y] = proj(q); return [x * S, y * S] as [number, number] })
+        const look = round.looks[seen.face], col = NCOLORS[look.color]
         // the picture sits in a 100x100 box; this matrix lays it on the face (x along r, down = -u)
         const o = add(add(c, half(neg(r)).map(x => x * 0.6) as V3), half(u).map(x => x * 0.6) as V3)
         const [ax, ay] = proj(r), [bx, by] = proj(neg(u)), [ex, ey] = proj(o)
         const k = (0.6 / 100) * S
+        const d = rounded(xy, 9)
         return (
           <g key={slot}>
-            <polygon points={corners.map(p => pt(p, S)).join(' ')} fill={NCOLORS[look.color]} stroke="rgba(255,255,255,.7)" strokeWidth={2} strokeLinejoin="round" />
-            {round.glyphs && <path d={GLYPHS[look.glyph]} fill={INK} fillOpacity={0.85} transform={`matrix(${ax * k} ${ay * k} ${bx * k} ${by * k} ${ex * S} ${ey * S})`} />}
-            {SHADE[slot] > 0 && <polygon points={corners.map(p => pt(p, S)).join(' ')} fill="#000" fillOpacity={SHADE[slot]} />}
+            <path d={d} fill={`url(#${id}-${look.color})`} stroke={lighter(col, 0.55)} strokeOpacity={0.7} strokeWidth={1.6} strokeLinejoin="round" />
+            {round.glyphs && <path d={GLYPHS[look.glyph]} {...GLYPH_FILL} transform={`matrix(${ax * k} ${ay * k} ${bx * k} ${by * k} ${ex * S} ${ey * S})`} />}
+            {SHADE[slot] > 0 && <path d={d} fill="#0a1030" fillOpacity={SHADE[slot] * 0.55} />}
           </g>
         )
       })}
@@ -64,12 +107,12 @@ const seenTut = () => { try { return localStorage.getItem(TUT_KEY) === '1' } cat
 const markTut = () => { try { localStorage.setItem(TUT_KEY, '1') } catch { /* private mode */ } }
 
 function TutPics({ n }: { n: 1 | 2 | 3 }) {
-  
+  const gid = useGlossId()
   if (n === 1) return (
     <svg className="cn-tp" viewBox="0 0 140 96" aria-hidden="true">
-      <rect x="10" y="10" width="38" height="38" rx="5" fill={NCOLORS[0]} />
-      <rect x="51" y="10" width="38" height="38" rx="5" fill={NCOLORS[2]} stroke="#fff" strokeWidth="2.5" />
-      <rect x="92" y="10" width="38" height="38" rx="5" fill={NCOLORS[1]} />
+      <GlossDefs id={gid} /><rect x="10" y="10" width="38" height="38" rx="9" fill={`url(#${gid}-0)`} />
+      <rect x="51" y="10" width="38" height="38" rx="9" fill={`url(#${gid}-2)`} stroke="#fff" strokeWidth="2.5" />
+      <rect x="92" y="10" width="38" height="38" rx="9" fill={`url(#${gid}-1)`} />
       <g stroke="#fff" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round">
         <path d="M29 56 V84 M22 77 L29 84 L36 77" /><path d="M111 56 V84 M104 77 L111 84 L118 77" />
       </g>
@@ -77,9 +120,9 @@ function TutPics({ n }: { n: 1 | 2 | 3 }) {
   )
   if (n === 2) return (
     <svg className="cn-tp" viewBox="0 0 140 96" aria-hidden="true">
-      <rect x="10" y="26" width="38" height="38" rx="5" fill={NCOLORS[3]} />
-      <rect x="51" y="26" width="38" height="38" rx="5" fill="rgba(255,255,255,.14)" />
-      <rect x="92" y="26" width="38" height="38" rx="5" fill={NCOLORS[4]} />
+      <GlossDefs id={gid} /><rect x="10" y="26" width="38" height="38" rx="9" fill={`url(#${gid}-3)`} />
+      <rect x="51" y="26" width="38" height="38" rx="9" fill="rgba(255,255,255,.14)" />
+      <rect x="92" y="26" width="38" height="38" rx="9" fill={`url(#${gid}-4)`} />
       <path d="M29 20 Q70 -6 111 20" stroke="#fff" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeDasharray="4 4" />
       <path d="M62 80 L78 94 M78 80 L62 94" stroke="#ef5b7a" strokeWidth="3.5" strokeLinecap="round" />
     </svg>
@@ -87,11 +130,14 @@ function TutPics({ n }: { n: 1 | 2 | 3 }) {
   return (
     <svg className="cn-tp" viewBox="-92 -104 184 208" aria-hidden="true">
       <defs><marker id="cn-ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#fff" /></marker></defs>
+      <GlossDefs id={gid} />
+      <circle cx="0" cy="0" r="9" fill="#101840" />
       <g>{([0, 1, 2] as const).map(slot => {
         const { n: nn, r, u } = slotFrame(slot, 0)
         const h = (v: V3) => v.map(x => x / 2) as V3, c = h(nn)
-        const pts = [add(add(c, neg(h(r))), h(u)), add(add(c, h(r)), h(u)), add(add(c, h(r)), neg(h(u))), add(add(c, neg(h(r))), neg(h(u)))].map(q => pt(q, 100)).join(' ')
-        return <g key={slot}><polygon points={pts} fill={NCOLORS[[5, 0, 2][slot]]} stroke="rgba(255,255,255,.7)" strokeWidth={2} strokeLinejoin="round" /><polygon points={pts} fill="#000" fillOpacity={SHADE[slot]} /></g>
+        const xy = [add(add(c, neg(h(r))), h(u)), add(add(c, h(r)), h(u)), add(add(c, h(r)), neg(h(u))), add(add(c, neg(h(r))), neg(h(u)))].map(q => { const [x, y] = proj(q); return [x * 100, y * 100] as [number, number] })
+        const ci = [5, 0, 2][slot], d = rounded(xy, 9)
+        return <g key={slot}><path d={d} fill={`url(#${gid}-${ci})`} stroke={lighter(NCOLORS[ci], 0.55)} strokeOpacity={0.7} strokeWidth={2} strokeLinejoin="round" /><path d={d} fill="#0a1030" fillOpacity={SHADE[slot] * 0.55} /></g>
       })}</g>
       <path d="M0 -34 A34 34 0 1 0 29 17" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" markerEnd="url(#cn-ar)" />
       <circle cx="0" cy="-34" r="4.5" fill="#fff" />
@@ -115,6 +161,7 @@ function Tutorial({ lang, onClose }: { lang: P['lang']; onClose: () => void }) {
 // The net folding into the right cube, played slowly; the slider moves it by hand.
 export function FoldAnim({ round, lang }: { round: Round; lang: P['lang'] }) {
   const x = nt(lang)
+  const gid = useGlossId()
   const pl = useMemo(() => plan(round.cells.map(c => [c.r, c.c]), round.top.face, round.top.k), [round])
   const [p, setP] = useState(0)
   const raf = useRef(0), box = useRef<HTMLDivElement>(null)
@@ -136,13 +183,14 @@ export function FoldAnim({ round, lang }: { round: Round; lang: P['lang'] }) {
   return (
     <div className="cn-fold" ref={box}>
       <svg viewBox={`${(x0 + x1) / 2 - w / 2} ${(y0 + y1) / 2 - h / 2} ${w} ${h}`} role="img" aria-label="fold">
+        <GlossDefs id={gid} />
         {faces.map(f => {
-          const look = round.looks[f.i], pts = f.pts.map(q => q.join(',')).join(' ')
+          const look = round.looks[f.i], col = NCOLORS[look.color], d = rounded(f.pts, 4.5)
           return (
             <g key={f.i}>
-              <polygon points={pts} fill={NCOLORS[look.color]} stroke="rgba(255,255,255,.75)" strokeWidth={1.6} strokeLinejoin="round" />
-              {round.glyphs && f.facing && <path d={GLYPHS[look.glyph]} fill={INK} fillOpacity={0.85} transform={`matrix(${f.glyph.join(' ')})`} />}
-              <polygon points={pts} fill="#000" fillOpacity={f.facing ? f.shade : 0.5} />
+              <path d={d} fill={`url(#${gid}-${look.color})`} stroke={lighter(col, 0.55)} strokeOpacity={0.7} strokeWidth={1.4} strokeLinejoin="round" />
+              {round.glyphs && f.facing && <path d={GLYPHS[look.glyph]} {...GLYPH_FILL} transform={`matrix(${f.glyph.join(' ')})`} />}
+              <path d={d} fill="#0a1030" fillOpacity={f.facing ? f.shade * 0.55 : 0.5} />
             </g>
           )
         })}
