@@ -111,7 +111,6 @@ export function ScoreExtras(ctx: Ctx) {
       <RankCard cloud={ctx.cloud} save={ctx.save} s={s} L={L} />
       <div className="sc-actions">
         <button className="secondary-button" disabled={making} onClick={make}>{s.share}</button>
-        <button className="secondary-button" onClick={() => ctx.go('Compete')}>{L === 'AR' ? 'المنافسة' : L === 'FR' ? 'Compétition' : L === 'ES' ? 'Competir' : 'Compete'}</button>
       </div>
       {card && (
         <div className="as-scrim" onClick={closeCard}>
