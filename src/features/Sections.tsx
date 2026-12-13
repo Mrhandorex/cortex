@@ -6,9 +6,8 @@ import { ItemSheet } from './ItemSheet'
 import { GameCover } from './GameCover'
 import { FavStar, flipFav } from './FavStar'
 import type { BoardRow, Cloud } from './cloud'
-import { readSince } from './activity'
 import { feedback } from './prefs'
-import { detectRegion, flagOf, readInfo, regionName } from './info'
+import { readInfo } from './info'
 import './features.css'
 
 export type Save = {
@@ -132,7 +131,6 @@ const CX: Record<string, Record<string, string>> = {
   AR: { viewRank: 'عرض الترتيب', rkEye: 'لوحات الترتيب', rkSolo: 'فردي اليوم', rkOnline: 'أونلاين اليوم', rkAllSolo: 'فردي (العام)', rkAllOnline: 'أونلاين (العام)', rkAllS: 'كل اللاعبين منذ البداية. مجموع نقاط الألعاب الفردية.', rkAllO: 'كل اللاعبين منذ بداية اللعب أونلاين. مجموع النقاط المكتسبة أونلاين.', rkToday: 'يُعاد ضبطه كل يوم (UTC).', rkAll: 'كل اللاعبين منذ البداية.', soloTag: 'تحدي فردي', onlineTag: 'تحدي أونلاين', soloHint: 'لاعب واحد. أفضل نتيجة في اليوم.', onlineHint: 'العب مباراة مباشرة ضد لاعب آخر.', playOnline: 'العب أونلاين', rankSolo: 'ترتيب الألعاب الفردية', rankOnline: 'ترتيب ألعاب الأونلاين', pts: 'نقطة', wins: 'فوز', none: 'لا توجد نتائج اليوم بعد. كن الأول!' },
 }
 
-const LOC: Record<string, string> = { EN: 'en', FR: 'fr', ES: 'es', AR: 'ar-u-nu-latn' }
 const NAMES = ['Nadia', 'Karim', 'Lucas', 'Sofía', 'Yuki', 'Omar', 'Emma', 'Diego']
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
 
@@ -294,10 +292,6 @@ export function ProfilePage({ save, setSave, t, lang, cloud, notify, extra, tabs
   const total = Object.values(save.best).reduce((a, b) => a + b, 0)
   // optional details typed in Settings (AKA, bio, country), shown under the photo
   const info = readInfo(cloud), aka = info.aka.trim(), bio = info.bio.trim()
-  const region = info.region || detectRegion()
-  const sinceIso = cloud.createdAt || readSince()
-  let since = ''
-  try { since = sinceIso ? new Intl.DateTimeFormat(LOC[lang] ?? 'en', { month: 'long', year: 'numeric' }).format(new Date(sinceIso)) : '' } catch { /* no Intl */ }
   return (
     <>
       <Head title={t('profile')} />
@@ -309,7 +303,6 @@ export function ProfilePage({ save, setSave, t, lang, cloud, notify, extra, tabs
         </button>
         {aka && <div className="sx-aka">{aka}</div>}
         {bio && <p className="sx-bio">{bio}</p>}
-        {(since || region) && <div className="sx-meta">{since && <span>{x.since} {since}</span>}{region && <span>{flagOf(region)} {regionName(region, lang)}</span>}</div>}
       </div>
       {tabs}
       <section className="st-card">
