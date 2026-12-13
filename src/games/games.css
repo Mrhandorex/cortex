@@ -298,18 +298,3 @@
 /* No frame around a game: it sits directly on the page background */
 .main-area .game-panel{border:0;border-radius:0;background:none;box-shadow:none;padding:0;margin-bottom:12px}
 @media (max-width:760px){.main-area .game-panel{padding:0}}
-
-/* Neon buttons: every button inside a game uses the same glowing cyan outline */
-.mg .mg-bar button:not(.fav-star),.mg .mg-btn,.mg .mg-opts button,.mg .sd-pad button,.mg .vs-opt,.mg .success-box button{
-  --neon:#5ce1e6;color:#6ee7ee;font-weight:700;background:transparent;border:2px solid var(--neon);border-radius:12px;
-  text-shadow:0 0 6px rgba(92,225,230,.75);
-  box-shadow:0 0 8px rgba(92,225,230,.55),0 0 18px rgba(92,225,230,.22),inset 0 0 8px rgba(92,225,230,.32);
-  transition:box-shadow .15s,transform .1s,background .15s}
-.mg .mg-btn.pri{background:transparent;border:2px solid var(--neon);color:#6ee7ee}
-.mg .success-box button{padding:8px 16px;margin-top:10px;font-size:12px}
-.mg .mg-bar button:not(.fav-star):active,.mg .mg-btn:active,.mg .mg-opts button:active,.mg .sd-pad button:active,.mg .vs-opt:active,.mg .success-box button:active{transform:scale(.96)}
-@media (hover:hover){.mg .mg-bar button:not(.fav-star):hover,.mg .mg-btn:hover:not(:disabled),.mg .mg-opts button:hover:not(:disabled),.mg .sd-pad button:hover:not(:disabled),.mg .vs-opt:hover,.mg .success-box button:hover{box-shadow:0 0 12px rgba(92,225,230,.8),0 0 26px rgba(92,225,230,.35),inset 0 0 10px rgba(92,225,230,.45)}}
-.mg .vs-opt.on{background:transparent;box-shadow:0 0 12px rgba(92,225,230,.85),0 0 26px rgba(92,225,230,.4),inset 0 0 10px rgba(92,225,230,.5)}
-.mg .mg-btn:disabled,.mg .sd-pad button:disabled{box-shadow:none;text-shadow:none}
-.mg .rl-opts button.good{--neon:#4ade80;color:#7dffb0;background:transparent;border-color:#4ade80;text-shadow:0 0 6px rgba(74,222,128,.75);box-shadow:0 0 10px rgba(74,222,128,.7),0 0 22px rgba(74,222,128,.3),inset 0 0 8px rgba(74,222,128,.35)}
-.mg .rl-opts button.bad{--neon:#fb7185;color:#ff9aa9;background:transparent;border-color:#fb7185;text-shadow:0 0 6px rgba(251,113,133,.75);box-shadow:0 0 10px rgba(251,113,133,.7),0 0 22px rgba(251,113,133,.3),inset 0 0 8px rgba(251,113,133,.35)}
