@@ -56,6 +56,61 @@ export function CubeView({ view, round }: { view: View; round: Round }) {
   )
 }
 
+
+// First-time (and on request) help: the three ideas that make folding in your head reliable.
+const TUT_KEY = 'cortex-cube-tut-v1'
+const seenTut = () => { try { return localStorage.getItem(TUT_KEY) === '1' } catch { return false } }
+const markTut = () => { try { localStorage.setItem(TUT_KEY, '1') } catch { /* private mode */ } }
+
+function TutPics({ n }: { n: 1 | 2 | 3 }) {
+  
+  if (n === 1) return (
+    <svg className="cn-tp" viewBox="0 0 140 96" aria-hidden="true">
+      <rect x="10" y="10" width="38" height="38" rx="5" fill={NCOLORS[0]} />
+      <rect x="51" y="10" width="38" height="38" rx="5" fill={NCOLORS[2]} stroke="#fff" strokeWidth="2.5" />
+      <rect x="92" y="10" width="38" height="38" rx="5" fill={NCOLORS[1]} />
+      <g stroke="#fff" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M29 56 V84 M22 77 L29 84 L36 77" /><path d="M111 56 V84 M104 77 L111 84 L118 77" />
+      </g>
+    </svg>
+  )
+  if (n === 2) return (
+    <svg className="cn-tp" viewBox="0 0 140 96" aria-hidden="true">
+      <rect x="10" y="26" width="38" height="38" rx="5" fill={NCOLORS[3]} />
+      <rect x="51" y="26" width="38" height="38" rx="5" fill="rgba(255,255,255,.14)" />
+      <rect x="92" y="26" width="38" height="38" rx="5" fill={NCOLORS[4]} />
+      <path d="M29 20 Q70 -6 111 20" stroke="#fff" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeDasharray="4 4" />
+      <path d="M62 80 L78 94 M78 80 L62 94" stroke="#ef5b7a" strokeWidth="3.5" strokeLinecap="round" />
+    </svg>
+  )
+  return (
+    <svg className="cn-tp" viewBox="-92 -104 184 208" aria-hidden="true">
+      <defs><marker id="cn-ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#fff" /></marker></defs>
+      <g>{([0, 1, 2] as const).map(slot => {
+        const { n: nn, r, u } = slotFrame(slot, 0)
+        const h = (v: V3) => v.map(x => x / 2) as V3, c = h(nn)
+        const pts = [add(add(c, neg(h(r))), h(u)), add(add(c, h(r)), h(u)), add(add(c, h(r)), neg(h(u))), add(add(c, neg(h(r))), neg(h(u)))].map(q => pt(q, 100)).join(' ')
+        return <g key={slot}><polygon points={pts} fill={NCOLORS[[5, 0, 2][slot]]} stroke="rgba(255,255,255,.7)" strokeWidth={2} strokeLinejoin="round" /><polygon points={pts} fill="#000" fillOpacity={SHADE[slot]} /></g>
+      })}</g>
+      <path d="M0 -34 A34 34 0 1 0 29 17" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" markerEnd="url(#cn-ar)" />
+      <circle cx="0" cy="-34" r="4.5" fill="#fff" />
+    </svg>
+  )
+}
+
+function Tutorial({ lang, onClose }: { lang: P['lang']; onClose: () => void }) {
+  const x = nt(lang)
+  return (
+    <div className="cn-tut">
+      <h3>{x.cnTut}</h3>
+      {([[1, x.cnS1], [2, x.cnS2], [3, x.cnS3]] as const).map(([n, text]) => (
+        <div className="cn-step" key={n}><TutPics n={n} /><p><b>{n}</b> {text}</p></div>
+      ))}
+      <div className="mg-btns"><button className="mg-btn pri" onClick={onClose}>{x.cnGo}</button></div>
+    </div>
+  )
+}
+
 function Game({ lang, onComplete, onExit, again }: P) {
   const t = tr(lang), x = nt(lang)
   const [level, setLevel] = useState(1)
@@ -64,14 +119,15 @@ function Game({ lang, onComplete, onExit, again }: P) {
   const [gone, setGone] = useState<number[]>([])
   const [lives, setLives] = useState(3), [hints, setHints] = useState(3), [score, setScore] = useState(0)
   const [phase, setPhase] = useState<'play' | 'shown' | 'over'>('play')
+  const [tut, setTut] = useState(() => !seenTut()), paused = useRef(0)
   const [gain, setGain] = useState(0), [secs, setSecs] = useState(0)
   const started = useRef(Date.now()), alive = useRef(true)
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
   useEffect(() => {
-    if (phase !== 'play') return
+    if (phase !== 'play' || tut) return
     const id = setInterval(() => setSecs(Math.floor((Date.now() - started.current) / 1000)), 500)
     return () => clearInterval(id)
-  }, [phase, level])
+  }, [phase, level, tut])
 
   const pickOne = (i: number) => {
     if (phase !== 'play' || gone.includes(i)) return
@@ -102,11 +158,21 @@ function Game({ lang, onComplete, onExit, again }: P) {
     setPhase('play')
   }
 
+  const openTut = () => { paused.current = Date.now(); setTut(true) }
+  const closeTut = () => {
+    markTut()
+    // the round clock does not run while the help is open
+    started.current = paused.current ? started.current + (Date.now() - paused.current) : Date.now()
+    paused.current = 0
+    setTut(false)
+  }
   const showNext = phase === 'shown' && lives > 0
 
   return (
     <Shell lang={lang} title={x.cnT} hint={x.cnH} stats={`${t.level} ${level} · ${t.score} ${score}`} onExit={onExit}>
-      {phase === 'over' ? (
+      {tut ? (
+        <Tutorial lang={lang} onClose={closeTut} />
+      ) : phase === 'over' ? (
         <End lang={lang} score={score} onComplete={onComplete} again={again} onExit={onExit} />
       ) : (
         <div className="cn">
@@ -130,7 +196,7 @@ function Game({ lang, onComplete, onExit, again }: P) {
               )
             })}
           </div>
-          {phase === 'play' && <div className="mg-btns"><button className="mg-btn" disabled={hints <= 0} onClick={useHint}>💡 {t.hint} ({hints})</button></div>}
+          {phase === 'play' && <div className="mg-btns"><button className="mg-btn" disabled={hints <= 0} onClick={useHint}>💡 {t.hint} ({hints})</button><button className="mg-btn" onClick={openTut}>❔ {x.cnHelp}</button></div>}
           {phase === 'shown' && (
             <>
               <div className={`mg-msg ${picked === round.answer ? 'cn-good' : 'cn-miss'}`}>{picked === round.answer ? `${t.solved} +${gain}` : x.cnNo}</div>
