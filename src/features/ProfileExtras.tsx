@@ -63,18 +63,6 @@ function Fold({ title, children }: { title: string; children: ReactNode }) {
 // The two cards that live inside the Score branch of the profile page (the branch strips their frames).
 export function ScoreExtras(ctx: Ctx) {
   const L = asLang(ctx.lang), s = S[L]
-  return (
-    <>
-      <WeekCard cloud={ctx.cloud} save={ctx.save} s={s} L={L} />
-      <RankCard cloud={ctx.cloud} save={ctx.save} s={s} L={L} go={ctx.go} />
-    </>
-  )
-}
-
-export function ProfileExtras(ctx: Ctx) {
-  const L = asLang(ctx.lang), s = S[L]
-  const [tab, setTab] = useState<'activity' | 'wallet'>('activity')
-  const p: P = { ...ctx, s, L }
   // "Share score": paint the cosmic score card, show it, then hand the picture to the phone's share sheet (or save it).
   const [card, setCard] = useState<{ url: string; blob: Blob; text: string } | null>(null)
   const [making, setMaking] = useState(false)
@@ -119,10 +107,12 @@ export function ProfileExtras(ctx: Ctx) {
   }
   return (
     <>
-      <section className="st-card st-line">
-        <div><h3>{s.share}</h3><p className="st-note">{s.shareText}</p></div>
+      <WeekCard cloud={ctx.cloud} save={ctx.save} s={s} L={L} />
+      <RankCard cloud={ctx.cloud} save={ctx.save} s={s} L={L} />
+      <div className="sc-actions">
         <button className="secondary-button" disabled={making} onClick={make}>{s.share}</button>
-      </section>
+        <button className="secondary-button" onClick={() => ctx.go('Compete')}>{L === 'AR' ? 'المنافسة' : L === 'FR' ? 'Compétition' : L === 'ES' ? 'Competir' : 'Compete'}</button>
+      </div>
       {card && (
         <div className="as-scrim" onClick={closeCard}>
           <div className="as-box" role="dialog" aria-modal="true" aria-label={s.share} onClick={e => e.stopPropagation()}>
@@ -132,6 +122,16 @@ export function ProfileExtras(ctx: Ctx) {
           </div>
         </div>
       )}
+    </>
+  )
+}
+
+export function ProfileExtras(ctx: Ctx) {
+  const L = asLang(ctx.lang), s = S[L]
+  const [tab, setTab] = useState<'activity' | 'wallet'>('activity')
+  const p: P = { ...ctx, s, L }
+  return (
+    <>
       <div className="st-tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'activity'} className={'st-tab' + (tab === 'activity' ? ' on' : '')} onClick={() => setTab('activity')}>{s.tabActivity}</button>
         <button role="tab" aria-selected={tab === 'wallet'} className={'st-tab' + (tab === 'wallet' ? ' on' : '')} onClick={() => setTab('wallet')}>{s.tabWallet}</button>
@@ -314,7 +314,7 @@ function WeekCard({ cloud, save, s, L }: { cloud: Cloud; save: P['save']; s: Str
 }
 
 // Rank in each game played today and the best rank ever (needs an account: ranks are computed on the server).
-function RankCard({ cloud, save, s, L, go }: { cloud: Cloud; save: P['save']; s: Str; L: Lang4; go: (tab: string) => void }) {
+function RankCard({ cloud, save, s, L }: { cloud: Cloud; save: P['save']; s: Str; L: Lang4 }) {
   const [r, setR] = useState<Ranks | null>(null)
   useEffect(() => {
     setR(null)
@@ -343,7 +343,6 @@ function RankCard({ cloud, save, s, L, go }: { cloud: Cloud; save: P['save']; s:
               <b className="st-val">{fill(s.rankOf, { r: r.best.rank, n: r.best.players })}</b>
             </div>
           )}
-          <button className="secondary-button" onClick={() => go('Compete')}>{L === 'AR' ? 'المنافسة' : L === 'FR' ? 'Compétition' : L === 'ES' ? 'Competir' : 'Compete'}</button>
         </>
       )}
     </section>
