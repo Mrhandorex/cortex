@@ -287,3 +287,18 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .sc-prev img{display:block;max-height:56vh;max-width:100%;width:auto;height:auto;border-radius:10px}
 .sc-actions{display:flex;gap:10px;width:100%}
 .sc-actions .secondary-button{flex:1 1 0;min-width:0;padding-left:10px;padding-right:10px}
+
+/* favourite star on game covers, inside open games, and the tappable favourite rows */
+.gc{position:relative;display:grid;min-width:0}
+.gc>.game-card{width:100%}
+.cp-card{position:relative}
+.fav-star{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;padding:0;line-height:1;font-size:19px;color:#e6eefc;background:rgba(6,10,22,.62);border:1px solid rgba(230,238,252,.35);cursor:pointer;-webkit-tap-highlight-color:transparent;flex:none;backdrop-filter:blur(4px)}
+.fav-star.on{color:#ffd23f;border-color:rgba(255,210,63,.7);background:rgba(60,44,6,.65);text-shadow:0 0 10px rgba(255,210,63,.6)}
+.fav-star:focus-visible{outline:2px solid rgba(53,214,232,.7);outline-offset:2px}
+.fav-cover{position:absolute;top:8px;inset-inline-end:8px;z-index:3}
+.mg-bar .fav-star{background:rgba(139,92,246,.18);border-color:rgba(139,92,246,.5)}
+.mg-bar .fav-star.on{background:rgba(60,44,6,.65);border-color:rgba(255,210,63,.7)}
+.st-open{appearance:none;background:none;border:0;border-top:1px solid rgba(155,180,220,.1);color:inherit;font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.st-open:focus-visible{outline:2px solid rgba(53,214,232,.6);outline-offset:2px;border-radius:8px}
+.st-go{color:#9fb0cc;font-size:22px;line-height:1}
+.rtl .st-go{transform:scaleX(-1)}

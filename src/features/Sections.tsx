@@ -4,6 +4,7 @@ import { Avatar, FRAMES, GOD_AVATARS, ZODIAC_AVATARS, avatarName } from './Avata
 import { CoinAmount } from './Coin'
 import { ItemSheet } from './ItemSheet'
 import { GameCover } from './GameCover'
+import { FavStar, flipFav } from './FavStar'
 import type { BoardRow, Cloud } from './cloud'
 import { readSince } from './activity'
 import { feedback } from './prefs'
@@ -95,7 +96,7 @@ export function Head({ eyebrow, title }: { eyebrow?: ReactNode; title: string })
   return <section className="section-heading"><div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h2>{title}</h2></div></section>
 }
 
-export function GamesPage({ save, open, t, lang }: Ctx) {
+export function GamesPage({ save, setSave, open, t, lang }: Ctx) {
   const x = X[lang] ?? X.EN
   return (
     <>
@@ -105,13 +106,16 @@ export function GamesPage({ save, open, t, lang }: Ctx) {
           <div className="eyebrow">{tag}</div>
           <div className="game-grid" style={{ marginTop: 12 }}>
             {META.filter(g => g.tag === tag).map(g => (
-              <button key={g.id} className="game-card" onClick={() => open(g.id)}>
+              <div key={g.id} className="gc">
+              <button className="game-card" onClick={() => open(g.id)}>
                 <div className={`game-art ${g.art}`}><span className="abstract-icon">{g.icon}</span><GameCover id={g.id} /></div>
                 <div className="game-info">
                   <div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{`${x.best}: ${save.best[g.id] ?? 0}`}</p></div>
                   <span className="arrow-circle">›</span>
                 </div>
               </button>
+              <FavStar className="fav-cover" lang={lang} on={(save.favs ?? []).includes(g.id)} onToggle={() => setSave(o => ({ ...o, favs: flipFav(o.favs, g.id) }))} />
+              </div>
             ))}
           </div>
         </div>
@@ -146,7 +150,7 @@ function Board({ rows, x, lang, empty }: { rows: Row[]; x: Record<string, string
   ))}</>
 }
 
-export function CompetePage({ open, go, t, lang }: Ctx) {
+export function CompetePage({ open, go, t, lang, save, setSave }: Ctx) {
   const x = { ...(X[lang] ?? X.EN), ...(CX[lang] ?? CX.EN) }, solo = todaySolo(), onl = todayOnline()
   // Same card as on the home page (cover on top, tag, name, short text), with a Play button under it.
   const card = (g: typeof solo, tag: string, label: string, hint: string) => (
@@ -155,6 +159,7 @@ export function CompetePage({ open, go, t, lang }: Ctx) {
         <div className={`game-art ${g.art}`}><span className="abstract-icon">{g.icon}</span><GameCover id={g.id} /></div>
         <div className="game-info"><div><span className="game-tag">{tag}</span><h3>{g.name}</h3><p>{hint}</p></div></div>
       </button>
+      <FavStar className="fav-cover" lang={lang} on={(save.favs ?? []).includes(g.id)} onToggle={() => setSave(o => ({ ...o, favs: flipFav(o.favs, g.id) }))} />
       <button className="primary-button" onClick={() => open(g.id)}>{label}</button>
     </div>
   )

@@ -1,4 +1,5 @@
-import { type ComponentType, type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ComponentType, type ReactNode, useContext, useEffect, useRef, useState } from 'react'
+import { FavCtx, FavStar } from '../features/FavStar'
 
 export type Lang = 'en' | 'fr' | 'ar' | 'es'
 export interface GameProps {
@@ -30,12 +31,14 @@ export const tr = (l: Lang) => S[l] ?? S.en
 
 // swipe={false}: a swipe to the right does not go back here (a live online match, where going back means resigning)
 export function Shell(p: { lang: Lang; title: string; hint: string; stats: string; onExit: () => void; children: ReactNode; swipe?: boolean }) {
+  const fav = useContext(FavCtx)
   return (
     <div className="mg" dir={p.lang === 'ar' ? 'rtl' : 'ltr'} data-noswipe={p.swipe === false ? '' : undefined}>
       <div className="mg-bar">
         <button data-back="1" onClick={p.onExit}>{tr(p.lang).back}</button>
         <h2>{p.title}</h2>
         <span>{p.stats}</span>
+        {fav && <FavStar on={fav.on} onToggle={fav.toggle} lang={fav.lang} />}
       </div>
       <p className="mg-hint">{p.hint}</p>
       {p.children}

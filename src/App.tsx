@@ -12,6 +12,7 @@ import { ShareCard, captureRef, useReferralClaim } from './features/Referral'
 import { Coin, CoinAmount, coinAmount } from './features/Coin'
 import { Avatar, FRAMES } from './features/Avatar'
 import { GameCover } from './features/GameCover'
+import { FavCtx, FavStar, flipFav } from './features/FavStar'
 import { readActivity, recordActivity, touchSince } from './features/activity'
 import { LegalPage, LEGAL_LINKS, asLang } from './features/Legal'
 import { useSave, applyResult, nextStreak, streakBonus, EMPTY, GamesPage, CompetePage, RankingPage, StorePage, ProfilePage } from './features/Sections'
@@ -44,6 +45,8 @@ function App() {
   }, [])
   const [mobileMenu, setMobileMenu] = useState(false)
   const [save, setSave] = useSave()
+  const isFav = (id: string) => (save.favs ?? []).includes(id)
+  const toggleFav = (id: string) => setSave(o => ({ ...o, favs: flipFav(o.favs, id) }))
   const cloud = useCloud(r => setSave(s => r ? { ...s, coins: r.coins, xp: r.xp, played: r.played, best: r.best, owned: r.owned, avatar: r.avatar, frame: r.frame, days: r.days ?? s.days, streak: r.streak ?? s.streak, bestStreak: r.best_streak ?? s.bestStreak, lastDay: r.last_day ?? s.lastDay, progress: r.progress ?? s.progress } : EMPTY))
   const coins = save.coins
   const [toast, setToast] = useState('')
@@ -179,6 +182,7 @@ function App() {
 
         <div className="content-wrap">
           {activeTab === 'Home' && ActiveGame && <section className="game-panel">
+            <FavCtx.Provider value={{ on: isFav(activeGame as string), toggle: () => toggleFav(activeGame as string), lang }}>
             <ActiveGame
               lang={lang.toLowerCase() as Lang}
               onExit={goBack}
@@ -203,6 +207,7 @@ function App() {
                 else { setSave(s => applyResult(s, activeGame as GameId, score, earned)); if (msg) notify(msg) }
               }}
             />
+            </FavCtx.Provider>
           </section>}
 
           {activeTab === 'Home' && !ActiveGame && <>
@@ -225,18 +230,21 @@ function App() {
                 {id:'drop-four', name:'Drop Four', desc:'Line up four, online or vs computer', tag:'ONLINE', icon:'●', color:'drop-art'},
                 {id:'dots-boxes', name:'Dots & Boxes', desc:'Close boxes, online or 2 to 4 players', tag:'ONLINE', icon:'▦', color:'dots-art'},
                 {id:'memory-duel', name:'Memory Duel', desc:'Match pairs, online or 2 to 4 players', tag:'ONLINE', icon:'◈', color:'duel-art'},
-              ] as const).map(g => <button className="game-card" key={g.id} onClick={() => setActiveGame(g.id)}>
+              ] as const).map(g => <div className="gc" key={g.id}><button className="game-card" onClick={() => setActiveGame(g.id)}>
                 <div className={`game-art ${g.color}`}><span className="abstract-icon">{g.icon}</span><GameCover id={g.id} /></div>
                 <div className="game-info"><div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{g.desc}</p></div><span className="arrow-circle"><ChevronRight size={17}/></span></div>
-              </button>)}
+              </button><FavStar className="fav-cover" lang={lang} on={isFav(g.id)} onToggle={() => toggleFav(g.id)} /></div>)}
             </section>
 
             <section className="section-heading"><div><div className="eyebrow">{HG.solo.eyebrow[L4]}</div><h2>{HG.solo.title[L4]}</h2></div></section>
             <section className="game-grid">
+              <div className="gc">
               <button className="game-card featured-game" onClick={() => setActiveGame('connect')}>
                 <div className="game-art connect-art"><div className="mini-grid">{Array.from({length: 9}, (_,i) => <span key={i} className={`mini-cell m${i}`}/>)}</div><GameCover id="connect" /></div>
                 <div className="game-info"><div><span className="game-tag">LOGIC</span><h3>Connect Logic</h3><p>Link matching colors</p></div><span className="arrow-circle"><ChevronRight size={17}/></span></div>
               </button>
+              <FavStar className="fav-cover" lang={lang} on={isFav('connect')} onToggle={() => toggleFav('connect')} />
+              </div>
               {([
                 {id:'odd-one-out', name:'Odd One Out', desc:'Spot the difference', tag:'VISUAL', icon:'◈', color:'visual-art'},
                 {id:'pattern-master', name:'Pattern Master', desc:'Find the hidden rule', tag:'PATTERN', icon:'⌁', color:'pattern-art'},
@@ -245,10 +253,10 @@ function App() {
                 {id:'water-pour', name:'Water Pour', desc:'Sort the colours', tag:'LOGIC', icon:'◍', color:'water-art'},
                 {id:'riddle-lab', name:'Riddle Lab', desc:'30 levels of riddles', tag:'LOGIC', icon:'?', color:'riddle-art'},
                 {id:'mini-sudoku', name:'Mini Sudoku', desc:'Fill the grid, 4x4 and 6x6', tag:'LOGIC', icon:'⊞', color:'sudoku-art'},
-              ] as const).map(g => <button className="game-card" key={g.id} onClick={() => setActiveGame(g.id)}>
+              ] as const).map(g => <div className="gc" key={g.id}><button className="game-card" onClick={() => setActiveGame(g.id)}>
                 <div className={`game-art ${g.color}`}><span className="abstract-icon">{g.icon}</span><GameCover id={g.id} /></div>
                 <div className="game-info"><div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{g.desc}</p></div><span className="arrow-circle"><ChevronRight size={17}/></span></div>
-              </button>)}
+              </button><FavStar className="fav-cover" lang={lang} on={isFav(g.id)} onToggle={() => toggleFav(g.id)} /></div>)}
             </section>
 
             <ShareCard cloud={cloud} lang={lang} notify={notify} />
