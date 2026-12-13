@@ -138,6 +138,7 @@ function App() {
     <div className={`app-shell ${rtl ? 'rtl' : ''}`}>
       <aside className={`sidebar ${mobileMenu ? 'open' : ''}`}>
         <div className="brand">
+          <Brain className="brand-logo" size={36} color="url(#cortex-grad)" strokeWidth={2.2} aria-hidden="true" />
           <img className="brand-wordmark" src={`${import.meta.env.BASE_URL ?? '/'}brand/cortex-wordmark.png`} alt="CORTEX" />
           <button className="mobile-close icon-button" onClick={() => setMobileMenu(false)} aria-label="Close menu"><X size={18}/></button>
         </div>

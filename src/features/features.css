@@ -313,4 +313,4 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 /* sidebar logo: the same sharp brain as the Home icon, no background and no glow */
 .brand .brand-logo{filter:none;background:none;flex:none}
 /* sidebar wordmark: the CORTEX logo with the brain as the O, transparent background */
-.brand .brand-wordmark{display:block;height:34px;width:auto;max-width:100%}
+.brand .brand-wordmark{display:block;height:19px;width:auto;max-width:100%}
