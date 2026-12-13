@@ -1,0 +1,76 @@
+// WCAG contrast audit for the CORTEX design system.
+// Reads the colours from src/design/tokens.css (single source of truth), composites any
+// transparent background over the surface it sits on, and checks every text/background pair
+// the components use. Exit code 1 if a pair is below its target.
+//   node scripts/contrast-audit.cjs            (table of every pair)
+//   node scripts/contrast-audit.cjs --json     (machine readable)
+const fs = require('fs'), path = require('path')
+const css = fs.readFileSync(path.join(__dirname, '../src/design/tokens.css'), 'utf8')
+const V = {}
+for (const m of css.matchAll(/--cx-([a-z0-9-]+):\s*(#[0-9A-Fa-f]{6}|rgba?\([^)]*\))/g)) V[m[1]] = m[2]
+
+const parse = c => {
+  if (c[0] === '#') { const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255, 1] }
+  const p = c.match(/[\d.]+/g).map(Number); return [p[0], p[1], p[2], p[3] ?? 1]
+}
+const over = (fg, bg) => { const [r, g, b, a] = parse(fg), B = parse(bg); return [0, 1, 2].map(i => fg === bg ? B[i] : r * 0 + [r, g, b][i] * a + B[i] * (1 - a)) }
+const lum = rgb => { const c = rgb.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4) }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2] }
+const solid = (c, under) => { const p = parse(c); if (p[3] === 1) return p.slice(0, 3); const u = parse(under); return [0, 1, 2].map(i => p[i] * p[3] + u[i] * (1 - p[3])) }
+const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) }
+const col = n => { if (n.startsWith('#') || n.startsWith('rgb')) return n; if (!V[n]) throw new Error('unknown token ' + n); return V[n] }
+
+// Surfaces a background can sit on
+const SURF = { 'bg-deep': 'navy-950', 'bg-mid': 'navy-900', 'surface-1': 'navy-850', 'surface-2': 'navy-800', 'surface-3': 'navy-700' }
+const NEUTRAL_BG = 'rgba(143,170,235,.12)', GLASS = 'rgba(11,20,49,.74)'
+
+// [label, text colour, background colour, surfaces it can sit on, target]
+const T = 4.5, L = 3
+const PAIRS = [
+  ['Body text', 'text', 'surface', Object.keys(SURF), T],
+  ['Secondary text (labels, meta)', 'text-2', 'surface', Object.keys(SURF), T],
+  ['Tertiary text (captions, hints, placeholder, inactive tab)', 'text-3', 'surface', Object.keys(SURF), T],
+  ['Links and active labels', 'cyan-400', 'surface', Object.keys(SURF), T],
+  ['Success text', 'success', 'surface', Object.keys(SURF), T],
+  ['Warning text', 'warning', 'surface', Object.keys(SURF), T],
+  ['Error text', 'error', 'surface', Object.keys(SURF), T],
+  ['Violet text', 'violet-400', 'surface', Object.keys(SURF), T],
+  ['Glass bar: inactive tab text', 'text-3', GLASS, ['surface-3', 'bg-deep'], T],
+  ['Glass bar: body text', 'text', GLASS, ['surface-3', 'bg-deep'], T],
+  ['Active nav / chip / tab (cyan 300 on cyan 12%)', 'cyan-300', 'rgba(34,205,235,.12)', ['bg-mid', 'surface-1', 'surface-2'], T],
+  ['Neutral badge (secondary text on neutral tint)', 'text-2', NEUTRAL_BG, ['surface-1', 'surface-2'], T],
+  ['Cyan badge', 'cyan-300', 'rgba(34,205,235,.12)', ['surface-1', 'surface-2'], T],
+  ['Violet badge', 'violet-400', 'rgba(130,105,255,.16)', ['surface-1', 'surface-2'], T],
+  ['Success badge / toast', 'success', 'rgba(56,217,150,.12)', ['surface-1', 'surface-2'], T],
+  ['Warning badge', 'warning', 'rgba(246,183,60,.12)', ['surface-1', 'surface-2'], T],
+  ['Error badge / danger button', 'error', 'rgba(242,96,125,.12)', ['bg-deep', 'surface-1', 'surface-2'], T],
+  ['Primary button text on cyan 500', 'navy-950', 'cyan-500', [null], T],
+  ['Primary button text on turquoise 500', 'navy-950', 'turquoise-500', [null], T],
+  ['Solid badge text on cyan 500', 'navy-950', 'cyan-500', [null], T],
+  ['Violet button text on violet 600', '#FFFFFF', 'violet-600', [null], T],
+  ['Violet button text on purple 600', '#FFFFFF', 'purple-600', [null], T],
+  ['Notification count (navy on error red)', 'navy-950', 'error', [null], T],
+  ['Glass badge on a cover (worst case: white art)', '#FFFFFF', 'rgba(6,10,24,.62)', ['#FFFFFF'], T],
+  ['Selected segmented tab', 'text', 'navy-700', [null], T],
+  ['Focus ring and cyan outline against bg (non-text, 3:1)', 'cyan-400', 'surface', Object.keys(SURF), L],
+  ['Input border (non-text, 3:1)', 'line-strong', 'surface', ['bg-mid', 'surface-1'], L],
+]
+const rows = []
+for (const [label, fgN, bgN, on, target] of PAIRS) {
+  for (const s of on) {
+    const under = s === null ? null : s.startsWith('#') ? s : col(SURF[s])
+    const bgC = bgN === 'surface' ? under : col(bgN)
+    const bg = under && bgN !== 'surface' ? solid(bgC, under) : solid(bgC, bgC)
+    const fg = solid(col(fgN), '#000000')
+    // text drawn on a transparent fill is judged against the composite
+    rows.push({ label, on: s ?? '-', fg: fgN, ratio: +ratio(fg, bg).toFixed(2), target })
+  }
+}
+const bad = rows.filter(r => r.ratio < r.target)
+if (process.argv.includes('--json')) console.log(JSON.stringify({ rows, failures: bad }, null, 1))
+else {
+  for (const r of rows) console.log((r.ratio >= r.target ? 'PASS ' : 'FAIL ') + String(r.ratio).padStart(5) + ':1 (need ' + r.target + ')  ' + r.label + '  [' + r.fg + ' on ' + r.on + ']')
+  console.log(`\n${rows.length - bad.length}/${rows.length} pairs meet their target`)
+  const min = rows.filter(r => r.target === T).reduce((a, b) => a.ratio < b.ratio ? a : b)
+  console.log('lowest text ratio: ' + min.ratio + ':1  ' + min.label + ' [' + min.on + ']')
+}
+process.exit(bad.length ? 1 : 0)

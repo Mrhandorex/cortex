@@ -50,7 +50,7 @@ const GROUPS: { title: string; items: Sw[] }[] = [
   { title: 'Borders', items: [
     { name: 'Border subtle', hex: '#1E2E5C', note: '--cx-line-subtle' },
     { name: 'Border default', hex: '#2C4280', note: '--cx-line' },
-    { name: 'Border strong', hex: '#4260AA', note: '--cx-line-strong' } ] },
+    { name: 'Border strong', hex: '#4866B0', note: '--cx-line-strong' } ] },
   { title: 'Primary accent: Electric Cyan', items: [
     { name: 'Cyan 300', hex: '#8FEAFA', fg: '#060A18' }, { name: 'Cyan 400', hex: '#5BE0F6', fg: '#060A18' },
     { name: 'Cyan 500, primary', hex: '#22CDEB', note: '--cx-cyan-500', fg: '#060A18' },
@@ -64,10 +64,10 @@ const GROUPS: { title: string; items: Sw[] }[] = [
     { name: 'Purple 500', hex: '#A25BF2', note: '--cx-purple-500', fg: '#060A18' }, { name: 'Purple 600', hex: '#8340D6', fg: '#FFFFFF' } ] },
   { title: 'Text', items: [
     { name: 'Text primary', hex: '#EDF2FF', note: '--cx-text', fg: '#060A18' }, { name: 'Text secondary', hex: '#A3B3D6', note: '--cx-text-2', fg: '#060A18' },
-    { name: 'Text tertiary (captions)', hex: '#7587B0', note: '--cx-text-3', fg: '#060A18' }, { name: 'Text disabled', hex: '#4C5C85', fg: '#FFFFFF' } ] },
+    { name: 'Text tertiary (captions)', hex: '#8A9BC1', note: '--cx-text-3', fg: '#060A18' }, { name: 'Text disabled', hex: '#4C5C85', fg: '#FFFFFF' } ] },
   { title: 'Status', items: [
     { name: 'Success', hex: '#38D996', note: '--cx-success', fg: '#060A18' }, { name: 'Warning', hex: '#F6B73C', note: '--cx-warning', fg: '#060A18' },
-    { name: 'Error', hex: '#F2607D', note: '--cx-error', fg: '#060A18' }, { name: 'Info', hex: '#22CDEB', note: '= cyan 500', fg: '#060A18' } ] },
+    { name: 'Error', hex: '#F56F89', note: '--cx-error', fg: '#060A18' }, { name: 'Info', hex: '#22CDEB', note: '= cyan 500', fg: '#060A18' } ] },
 ]
 const GRADS: [string, string, string][] = [
   ['Brand (primary buttons, progress)', 'var(--cx-grad-brand)', '#22CDEB to #2DE0C0, 135deg'],
@@ -215,11 +215,11 @@ export default function Showcase() {
               <div key={n}><div className="sc-grad" style={{ background: v }} /><div style={{ marginTop: 8, fontWeight: 600, fontSize: 13.5 }}>{n}</div><div className="sc-code">{d}</div></div>
             ))}
           </div>
-          <div className="sc-sub">Text on surfaces (WCAG contrast, computed live)</div>
-          <div className="sc-scroll"><table className="sc-bp"><thead><tr><th>Pair</th><th>On Deep Navy #060A18</th><th>On Surface 1 #0F1B3C</th><th>On Surface 2 #15244F</th></tr></thead><tbody>
-            {([['Text primary', '#EDF2FF'], ['Text secondary', '#A3B3D6'], ['Text tertiary', '#7587B0'], ['Cyan 400 (links, labels)', '#5BE0F6'], ['Violet 400', '#A99BFF'], ['Success', '#38D996'], ['Warning', '#F6B73C'], ['Error', '#F2607D']] as [string, string][]).map(([n, c]) => (
+          <div className="sc-sub">Text on surfaces (WCAG contrast, computed live; AA needs 4.5:1)</div>
+          <div className="sc-scroll"><table className="sc-bp"><thead><tr><th>Pair</th><th>On Deep Navy #060A18</th><th>On Surface 1 #0F1B3C</th><th>On Surface 2 #15244F</th><th>On Surface 3 #1C2F63</th></tr></thead><tbody>
+            {([['Text primary', '#EDF2FF'], ['Text secondary', '#A3B3D6'], ['Text tertiary', '#8A9BC1'], ['Cyan 400 (links, labels)', '#5BE0F6'], ['Violet 400', '#A99BFF'], ['Success', '#38D996'], ['Warning', '#F6B73C'], ['Error', '#F56F89']] as [string, string][]).map(([n, c]) => (
               <tr key={n}><td><span style={{ color: c, fontWeight: 600 }}>{n}</span> <span className="sc-code">{c}</span></td>
-                {['#060A18', '#0F1B3C', '#15244F'].map(b => { const r = ratio(c, b); return <td key={b} className="cx-num" style={{ color: r >= 4.5 ? 'var(--cx-success)' : r >= 3 ? 'var(--cx-warning)' : 'var(--cx-error)' }}>{r.toFixed(1)}:1 {r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : r >= 3 ? 'large text only' : 'fail'}</td> })}</tr>
+                {['#060A18', '#0F1B3C', '#15244F', '#1C2F63'].map(b => { const r = ratio(c, b); return <td key={b} className="cx-num" style={{ color: r >= 4.5 ? 'var(--cx-success)' : r >= 3 ? 'var(--cx-warning)' : 'var(--cx-error)' }}>{r.toFixed(1)}:1 {r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : r >= 3 ? 'large text only' : 'fail'}</td> })}</tr>
             ))}
           </tbody></table></div>
         </Section>

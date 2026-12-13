@@ -18,7 +18,7 @@ Dark theme only. All layout uses logical properties (start / end), so Arabic (ri
 | Surface 3 (hover, selected) | | `#1C2F63` | `--cx-navy-700` |
 | Border subtle | | `#1E2E5C` | `--cx-line-subtle` |
 | Border default | | `#2C4280` | `--cx-line` |
-| Border strong | | `#4260AA` | `--cx-line-strong` |
+| Border strong | | `#4866B0` | `--cx-line-strong` |
 | Primary accent | Electric Cyan 500 | `#22CDEB` | `--cx-cyan-500` |
 | Cyan scale | 300 / 400 / 600 / 700 | `#8FEAFA` `#5BE0F6` `#12A9C7` `#0E7F99` | `--cx-cyan-*` |
 | Primary accent 2 | Turquoise 500 | `#2DE0C0` | `--cx-turquoise-500` |
@@ -29,17 +29,18 @@ Dark theme only. All layout uses logical properties (start / end), so Arabic (ri
 | Purple scale | 400 / 600 | `#C08BFF` `#8340D6` | |
 | Text primary | | `#EDF2FF` | `--cx-text` |
 | Text secondary | | `#A3B3D6` | `--cx-text-2` |
-| Text tertiary (captions) | | `#7587B0` | `--cx-text-3` |
+| Text tertiary (captions) | | `#8A9BC1` | `--cx-text-3` |
 | Text disabled | | `#4C5C85` | `--cx-text-disabled` |
 | Text on cyan or turquoise | | `#060A18` | `--cx-text-on-accent` |
 | Success | | `#38D996` | `--cx-success` |
 | Warning | | `#F6B73C` | `--cx-warning` |
-| Error | | `#F2607D` | `--cx-error` |
+| Error | | `#F56F89` | `--cx-error` |
 | Info | = Cyan 500 | `#22CDEB` | `--cx-info` |
 
 Soft status backgrounds are the status colour at 12% opacity (`--cx-success-bg`, `--cx-warning-bg`, `--cx-error-bg`, `--cx-info-bg`; violet 16%).
 
 Usage rules
+- Text tertiary (`#8A9BC1`) was raised from `#7587B0` after review so captions, hints, placeholders and inactive tab labels pass AA everywhere. Error was lightened from `#F2607D` to `#F56F89` for the same reason, and Border strong from `#4260AA` to `#4866B0`.
 - Surfaces carry the interface. Cyan is the only action colour. Turquoise only appears inside the brand gradient and success-like highlights. Violet and purple are rare accents: premium items, featured edges, empty-state icons.
 - No glow except one: `--cx-ring` (a 1 px cyan edge with a soft shadow) on the selected product and on the hover of primary buttons. Nothing else glows.
 - Never put text on `--cx-grad-violet` (decorative). Buttons with text use `--cx-grad-violet-solid`.
@@ -57,21 +58,27 @@ Usage rules
 | Scrim | transparent to `#060A18` 92% | Text over cover art |
 | Atmosphere | violet haze top right, cyan haze top left, on `#060A18` | Page background |
 
-### Contrast (WCAG, computed from the HEX values above)
+### Contrast (WCAG 2.x, computed from the HEX values above)
 
-| Text colour | on `#060A18` | on `#0B1431` | on `#0F1B3C` | on `#15244F` |
-|---|---|---|---|---|
-| Text primary | 17.6 | 16.2 | 15.1 | 13.4 |
-| Text secondary | 9.4 | 8.6 | 8.0 | 7.1 |
-| Text tertiary | 5.5 | 5.0 | 4.7 | 4.2 |
-| Cyan 400 | 12.6 | 11.6 | 10.8 | 9.6 |
-| Violet 400 | 8.3 | 7.6 | 7.1 | 6.3 |
-| Success | 10.8 | 10.0 | 9.3 | 8.3 |
-| Warning | 11.0 | 10.1 | 9.5 | 8.4 |
-| Error | 6.3 | 5.8 | 5.4 | 4.8 |
+| Text colour | on `#060A18` | on `#0B1431` | on `#0F1B3C` | on `#15244F` | on `#1C2F63` |
+|---|---|---|---|---|---|
+| Text primary | 17.6 | 16.2 | 15.1 | 13.4 | 11.5 |
+| Text secondary | 9.4 | 8.6 | 8.0 | 7.1 | 6.1 |
+| Text tertiary | 7.1 | 6.5 | 6.1 | 5.4 | 4.6 |
+| Cyan 400 | 12.6 | 11.6 | 10.8 | 9.6 | 8.2 |
+| Violet 400 | 8.3 | 7.6 | 7.1 | 6.3 | 5.4 |
+| Success | 10.8 | 10.0 | 9.3 | 8.3 | 7.0 |
+| Warning | 11.0 | 10.1 | 9.5 | 8.4 | 7.2 |
+| Error | 7.1 | 6.5 | 6.1 | 5.4 | 4.6 |
 
-Buttons: navy text on Cyan 500 is 10.3:1, on Turquoise 500 11.8:1; white text on the violet-solid gradient is 5.4:1 to 5.7:1.
-AA needs 4.5:1 for normal text. Known limit: text tertiary on Surface 2 is 4.2:1, so tertiary text is for Deep Navy, Midnight Blue and Surface 1 only (captions, hints). White on Violet 500 or Purple 500 is only about 3.9:1, which is why those fills never carry white text.
+Every text colour reaches 4.5:1 (AA, normal text) on every background and surface. The lowest value in the system is 4.59:1.
+Fills that carry text: navy on Cyan 500 10.3:1, navy on Turquoise 500 11.8:1, navy on Error 7.1:1 (notification count), white on the violet-solid gradient 5.4:1 to 5.7:1.
+Soft badge tints (status colour at 12% over a surface), the glass bars and the badge on cover art are also checked, 75 pairs in total.
+White on Violet 500 or Purple 500 is only about 3.9:1, so those fills never carry text.
+Controls: the border of inputs, switches and chips uses Border strong (`#4866B0`), 3.1:1 to 3.3:1 against the page, which meets the 3:1 rule for interface components.
+Disabled controls (45% opacity) are exempt from contrast rules, as WCAG allows.
+
+Re-check any time with `node scripts/contrast-audit.cjs`. It reads the colours straight from `tokens.css`, composites transparent fills over the surface they sit on, and fails if any pair drops below its target.
 
 ## 2. Typography
 
