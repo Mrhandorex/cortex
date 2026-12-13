@@ -356,14 +356,13 @@ function InviteCard({ cloud, s, L }: { cloud: Cloud; s: Str; L: Lang4 }) {
     if (cloud.email) cloud.invites().then(setI)
   }, [cloud.email]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <section className="st-card">
-      <h3>{s.invT}</h3>
+    <Fold title={s.invT}>
       {!cloud.email ? <p className="st-note">{s.invSign}</p> : (
         <div className="st-purse two">
           <div className="st-purse-item"><b>{i?.count ?? '—'}</b><small>{s.invCount}</small></div>
           <div className="st-purse-item"><Coin tier="gold" size={40} /><b>{i ? i.coins / 1000 : '—'}</b><small>{s.invGold} · {coinName(L, 'gold')}</small></div>
         </div>
       )}
-    </section>
+    </Fold>
   )
 }
