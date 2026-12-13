@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSwipeBack } from './lib/useSwipeBack'
-import { Brain, Trophy, Medal, Target, Store, UserRound, Sparkles, Play, ChevronRight, Zap, Menu, X, Settings as SettingsIcon } from 'lucide-react'
+import { Brain, House, Trophy, Medal, Target, Store, UserRound, Sparkles, Play, ChevronRight, Zap, Menu, X, Settings as SettingsIcon } from 'lucide-react'
 import { GAMES, type Lang } from './games'
 import { useCloud } from './features/cloud'
 import { SidebarAuth, AuthGate } from './features/Auth'
@@ -111,7 +111,7 @@ function App() {
   useReferralClaim(cloud, lang, notify)
 
   const navItems = [
-    { id: 'Home', label: 'Home', icon: Brain },
+    { id: 'Home', label: 'Home', icon: House },
     { id: 'Games', label: t('games'), icon: Target },
     { id: 'Compete', label: t('compete'), icon: Trophy },
     { id: 'Ranking', label: t('ranking'), icon: Medal },
@@ -147,7 +147,7 @@ function App() {
           {navItems.map(item => {
             const Icon = item.icon
             return <button key={item.id} className={`nav-item ${activeTab === item.id ? 'active' : ''}`} onClick={() => { setActiveTab(item.id); setActiveGame(null); setMobileMenu(false); if (location.hash) history.replaceState(null, '', location.pathname) }}>
-              <Icon size={18} {...(item.id === 'Home' ? { color: 'url(#cortex-grad)', strokeWidth: 2.2 } : {})}/><span>{item.id === 'Home' ? 'Home' : item.label}</span>{item.id === 'Compete' && <span className="nav-live">LIVE</span>}
+              <Icon size={18} /><span>{item.id === 'Home' ? 'Home' : item.label}</span>{item.id === 'Compete' && <span className="nav-live">LIVE</span>}
             </button>
           })}
         </nav>
