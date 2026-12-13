@@ -182,10 +182,12 @@ export async function renderScoreCard(d: CardInput): Promise<Blob> {
 
   // the user's flag, centred between the picture and the AKA (the flag only, no country name)
   if (d.flag) {
+    // a dark plate with a gold edge, so the flag never gets lost in the rays and rings behind it
+    c.save(); rr(c, W / 2 - 62, 700, 124, 76, 22)
+    c.fillStyle = 'rgba(5,8,22,.82)'; c.fill(); c.strokeStyle = 'rgba(245,200,110,.75)'; c.lineWidth = 2.5; c.stroke(); c.restore()
     c.save(); c.direction = 'ltr'; c.textAlign = 'center'; c.textBaseline = 'middle'
-    c.font = `64px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`
-    c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 14; c.shadowOffsetY = 3
-    c.fillText(d.flag, W / 2, 738); c.restore()
+    c.font = `54px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`
+    c.fillText(d.flag, W / 2, 740); c.restore()
   }
 
   const aka = d.aka.trim()
