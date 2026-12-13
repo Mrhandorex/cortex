@@ -209,7 +209,7 @@ function WalletTab({ save, setSave, cloud, notify, lang, go, s, L }: P) {
     setSave(x => ({ ...x, ...(kind === 'avatar' ? { avatar: v } : { frame: v }) }))
   }
   // Tapping an owned icon or frame opens an action sheet (like the phone's own menu) with "Add to profile" and "Cancel".
-  const [open, setOpen] = useState({ icons: false, frames: false })
+  const [open, setOpen] = useState({ coins: false, icons: false, frames: false })
   const [sheet, setSheet] = useState<{ kind: 'avatar' | 'frame'; id: string } | null>(null)
   const press = (kind: 'avatar' | 'frame', v: string) => ({
     role: 'button' as const, tabIndex: 0,
@@ -220,7 +220,11 @@ function WalletTab({ save, setSave, cloud, notify, lang, go, s, L }: P) {
   return (
     <>
       <section className="st-card">
-        <h3>{s.coins}</h3>
+        <button type="button" className="st-twist" aria-expanded={open.coins} onClick={() => setOpen(o => ({ ...o, coins: !o.coins }))}>
+          <span>{s.coins}</span>
+          <i className="st-chev" aria-hidden="true">›</i>
+        </button>
+        {open.coins && (<>
         <div className="st-purse">
           {([['platinum', Math.floor(save.coins / UNIT.platinum)], ['gold', Math.floor((save.coins % UNIT.platinum) / UNIT.gold)], ['silver', save.coins % UNIT.gold]] as [Tier, number][]).map(([tier, n]) => (
             <div key={tier} className={'st-purse-item' + (n ? '' : ' zero')}>
@@ -231,6 +235,7 @@ function WalletTab({ save, setSave, cloud, notify, lang, go, s, L }: P) {
           ))}
         </div>
         <p className="st-note">{s.coinsSub}</p>
+        </>)}
       </section>
 
       <section className="st-card">
