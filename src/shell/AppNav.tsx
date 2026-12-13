@@ -46,13 +46,14 @@ export function AppNav({ active, inGame, go, lang, label, more, setMore, cloud }
   const moreActive = (MORE as string[]).includes(active)
   const sheet = useRef<HTMLDivElement | null>(null)
 
-  // The More sheet: Escape closes it, and focus moves into it while it is open.
+  // The More sheet: Escape closes it, focus moves into it while it is open and goes back to the button that opened it.
   useEffect(() => {
     if (!more) return
+    const opener = document.activeElement as HTMLElement | null
     const on = (e: KeyboardEvent) => { if (e.key === 'Escape') setMore(false) }
     window.addEventListener('keydown', on)
     sheet.current?.focus()
-    return () => window.removeEventListener('keydown', on)
+    return () => { window.removeEventListener('keydown', on); if (opener && opener.isConnected && opener.offsetParent !== null) opener.focus() }
   }, [more, setMore])
 
   const live = <span className="cx-badge cx-badge--live">{s.live}</span>

@@ -46,7 +46,10 @@ html body { background: var(--cx-grad-atmosphere); }
 .app-rail__nav { display: grid; gap: 4px; width: 100%; }
 
 /* ---------- Tab bar (phone) ---------- */
-.app-tabbar { position: fixed; inset-inline: 0; inset-block-end: 0; }
+/* viewport-fit=cover lets the page reach the screen edges, so the bars add the device safe areas themselves:
+   bottom (home indicator) is already in .cx-tabbar; left and right (notch in landscape) are added here. */
+html body { padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); }
+.app-tabbar { position: fixed; inset-inline: 0; inset-block-end: 0; padding-inline: max(6px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
 @media (max-width: 639.98px) { .has-tabbar .main-area { padding-bottom: calc(var(--cx-tabbar-h) + env(safe-area-inset-bottom, 0px)); } }
 
 /* ---------- More sheet ---------- */
