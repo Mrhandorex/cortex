@@ -303,3 +303,5 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .rtl .st-go{transform:scaleX(-1)}
 /* the game top bar styles every button as a purple box; the star stays bare there too */
 .mg-bar .fav-star{padding:0;border:0;border-radius:0;background:none}
+/* a little smaller on the game covers */
+.fav-cover{width:28px;height:28px;font-size:21px}
