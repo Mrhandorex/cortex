@@ -49,19 +49,41 @@ const PAIRS = [
   ['Violet button text on violet 600', '#FFFFFF', 'violet-600', [null], T],
   ['Violet button text on purple 600', '#FFFFFF', 'purple-600', [null], T],
   ['Notification count (navy on error red)', 'navy-950', 'error', [null], T],
-  ['Brand mark glyph on aurora, cyan end (graphic, 3:1)', 'navy-950', 'cyan-500', [null], L],
-  ['Brand mark glyph on aurora, purple end (graphic, 3:1)', 'navy-950', 'purple-500', [null], L],
   ['Switch knob (on) against the cyan track (graphic, 3:1)', 'navy-950', 'cyan-500', [null], L],
   ['Switch knob (on) against the turquoise track (graphic, 3:1)', 'navy-950', 'turquoise-500', [null], L],
   ['Switch knob (off) against its track (graphic, 3:1)', 'text-2', 'navy-900', [null], L],
   ['Glass badge on a cover (worst case: white art)', '#FFFFFF', 'rgba(6,10,24,.62)', ['#FFFFFF'], T],
   ['Selected segmented tab', 'text', 'navy-700', [null], T],
   ['Focus ring and cyan outline against bg (non-text, 3:1)', 'cyan-400', 'surface', Object.keys(SURF), L],
+  // ---- Phase 1.1 additions ----
+  ['Legendary label / reward amount (gold 300 on gold 14%)', 'gold-300', 'rgba(246,183,60,.14)', ['surface-1', 'surface-2'], T],
+  ['Gold 300 text (new-best score, Legendary labels) on surfaces', 'gold-300', 'surface', Object.keys(SURF), T],
+  ['Cyan 300 on surfaces (medal icon, rare label)', 'cyan-300', 'surface', Object.keys(SURF), T],
+  ['Rank 1 disc: navy on gold 300', 'navy-950', 'gold-300', [null], T],
+  ['Rank 1 disc: navy on gold 500', 'navy-950', 'gold-500', [null], T],
+  ['Rank 2 disc: navy on light silver', 'navy-950', '#DCE5F8', [null], T],
+  ['Rank 2 disc: navy on silver 400', 'navy-950', 'silver-400', [null], T],
+  ['Rank 3 disc: navy on light bronze', 'navy-950', '#F2BC8C', [null], T],
+  ['Rank 3 disc: navy on bronze 400', 'navy-950', 'bronze-400', [null], T],
+  ['Own ranking row: sub text on cyan 16% tint', 'text-2', 'rgba(34,205,235,.16)', ['surface-1'], T],
+  ['Own ranking row: name on cyan 16% tint', 'text', 'rgba(34,205,235,.16)', ['surface-1'], T],
+  ['Mythos shelf: meta text on violet haze (worst corner)', 'text-2', 'rgba(130,105,255,.32)', ['surface-1'], T],
+  ['Mythos shelf: kicker on violet haze (worst corner)', 'violet-400', 'rgba(130,105,255,.32)', ['surface-1'], T],
+  ['Pantheon shelf: meta text on turquoise haze', 'text-2', 'rgba(45,224,192,.24)', ['surface-1'], T],
+  ['Pantheon shelf: kicker on turquoise haze', 'turquoise-400', 'rgba(45,224,192,.24)', ['surface-1'], T],
+  ['Frames shelf: meta text on cyan haze', 'text-2', 'rgba(34,205,235,.26)', ['surface-1'], T],
+  ['Frames shelf: kicker on cyan haze', 'cyan-300', 'rgba(34,205,235,.26)', ['surface-1'], T],
+  ['Cover flow label over cover art (worst case: white art under the scrim)', 'text', 'rgba(6,10,24,.78)', ['#FFFFFF'], T],
+  ['Cover flow small label over cover art (worst case)', 'text-2', 'rgba(6,10,24,.78)', ['#FFFFFF'], T],
+  ['Lost life heart against the timer bar background (graphic, 3:1)', 'line-strong', 'navy-900', [null], L],
+  ['Timer text on HUD (amber, red) is covered by the warning and error text rows on Midnight Blue', 'warning', 'navy-900', [null], T],
+  ['Timer text critical (red) on Midnight Blue', 'error', 'navy-900', [null], T],
   ['Input border (non-text, 3:1)', 'line-strong', 'surface', ['bg-mid', 'surface-1'], L],
 ]
 // Guard: hard-coded white text/fills are only allowed where a pair above covers them.
 const WHITE_OK = ['.cx-btn--violet', '.cx-badge--glass', '.cx-game__fav']
-const cssSrc = fs.readFileSync(path.join(__dirname, '../src/design/components.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+// gaming.css is also linted below
+const cssSrc = ['components.css', 'gaming.css'].map(f => fs.readFileSync(path.join(__dirname, '../src/design/' + f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '')
 const whiteLint = []
 for (const m of cssSrc.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
   if (/(^|[\s;:])(#fff\b|#ffffff\b|white(?![-\w])|rgba\(255,\s*255,\s*255,\s*\.[5-9]\d*\))/i.test(m[2].replace(/box-shadow:[^;]*;?/g, '').replace(/inset[^;]*/g, '')) && !WHITE_OK.some(k => m[1].includes(k))) whiteLint.push(m[1].trim())

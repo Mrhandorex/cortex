@@ -1,7 +1,7 @@
-# CORTEX Design System (Phase 1)
+# CORTEX Design System (Phase 1, refined in Phase 1.1)
 
-Status: proposal for approval. Nothing here is applied to the real pages yet.
-Files: `src/design/tokens.css` (variables), `src/design/components.css` (`.cx-*` classes),
+Status: Phase 1 is approved as a technical and visual foundation, NOT as the final design system. Phase 1.1 (section 8) is a refinement under review. Nothing here is applied to the real pages yet. Phase 2 has not started.
+Files: `src/design/tokens.css` (variables), `src/design/components.css` and `gaming.css` (`.cx-*` classes),
 `src/design/Showcase.tsx` + `showcase.css` (preview page, open the site at `/#design-system`).
 
 Every name starts with `cx-`, so nothing collides with the current `styles.css`.
@@ -202,3 +202,61 @@ Reduced motion: honoured from the system setting and from the app's own switch (
 - Not changed: `styles.css`, `features.css`, every page, every game, Supabase, authentication, wallet, purchases, scoring.
 - The Google Fonts link in `styles.css` is untouched (Phase 2 will remove Cinzel and add the new families to the real app). The preview page loads Space Grotesk, DM Sans and IBM Plex Sans Arabic by itself.
 - Icons in the preview are the ones the app already uses from `lucide-react`.
+
+## 8. Phase 1.1: visual identity refinement
+
+Everything in this section lives in `src/design/` and `docs/`. No application page, game, Supabase object, authentication, wallet or purchase code was touched.
+
+### 8.1 Brand
+- No new logo was drawn. The approved wordmark `public/brand/cortex-wordmark.png` (line-brain "O") is the logo. The brain symbol is a crop of that same file (`.cx-mark`), used in the rail, small spaces and the app tile (`.cx-tile`).
+- Clear space is half the wordmark height on all sides. Minimum size: wordmark 88 px wide, symbol 16 px wide.
+- Never recolour, outline, add glow or stretch. Use only on navy surfaces and glass bars, never on cyan, turquoise or violet fills.
+- The warm end of the logo gradient (peach, amber) belongs to the logo only. It is not a UI colour.
+- The file is raster. A vector (SVG) master is recommended before large-format use.
+- The old generic sparkle mark was removed.
+
+### 8.2 Elevation
+Five levels, always told by four cues together: lighter surface, brighter top edge, lighter border, deeper shadow.
+- L0 page, L1 cards and rows, L2 raised (hover, selected), L3 popovers and sheets (adds cool cyan ambient light), L4 modals (adds violet ambient light and a violet ring).
+- Cards use a lit border (brighter at the top, fading down). `--cx-rim` is a one-pixel top highlight for hero, featured, rare and result surfaces only.
+- Classes: `.cx-elev-0` to `.cx-elev-4`, `.cx-lit`, `.cx-brackets`, `.cx-sheen`.
+
+### 8.3 Reward metals (new tokens, need approval)
+`--cx-gold-300/400/500/600`, `--cx-silver-400`, `--cx-bronze-400`.
+- Gold: Legendary rarity, new-best moments and rank 1 only.
+- Silver and bronze: rank 2 and rank 3 number discs only.
+- Gold is never used for buttons, links, general highlights or the normal UI.
+
+### 8.4 Rarity, reward and achievement
+- Four tiers as style only: Common (neutral), Rare (cyan), Epic (violet), Legendary (gold). Classes `.cx-r--*`, `.cx-rarity`, `.cx-rarity-card`.
+- No real product has been given a tier. Assigning tiers to Mythos, Pantheon or Frames is a product decision for later.
+- Reward moment (`.cx-reward`): hexagon medal, slow rotating halo, amount. Achievement row (`.cx-ach`, `--new`, `--locked`). The halo and gold appear only for real rewards.
+
+### 8.5 Cover flow (`CoverFlow.tsx`, `.cx-flow`)
+- Continuous 3D carousel: centre item forward, neighbours rotated about 48 degrees and pushed back, perspective 900 px.
+- Input: pointer drag (8 px threshold, snap on release), tap a side item to bring it forward, tap the centre to open, arrow buttons, Left and Right keys (they follow the screen direction in Arabic), Home and End, Enter or Space to open.
+- States: default, active ring, hover lift, focus ring, loading skeletons, compact size, locked item (lock and disabled action with a reason).
+- Vertical page scroll is not blocked. Reduced motion: no glide.
+- Examples in the preview use real app data: Home featured games, Games categories (the app's real tags), Mythos, Pantheon and Frames.
+
+### 8.6 New components
+- Avatar with frame (`.cx-avatar`): sizes xs to xl, frame, online dot, ring, cut-out, skeleton. The frame image fills the box and the avatar is drawn at `hole x size`. Measured openings: etheric .47, emotional .49, mental .45, astral .32, etheric template .45, celestial .42, ketheric .39, golden .47, rainbow .47, white .44, indigo .46, pranic .44.
+- Ranking row (`.cx-rank`): position, avatar, name, score, change; own row is highlighted.
+- Section header (`.cx-sh`) and shelf headers (`.cx-shelf --mythos / --pantheon / --frames`): Mythos violet haze, Pantheon turquoise haze, Frames cyan haze. The three groups are the ones the app already has.
+- In-game HUD (`.cx-hud`, `.cx-lives`, `.cx-timer`): timer turns amber under 30 percent and red under 10 percent. It frames a game only. Board colours, rules and scoring are not part of it.
+- Result screen (`.cx-result`): win, new best (gold, halo) and time up (calm, no glow or gold).
+
+### 8.7 Glow rules
+Glow is allowed only on: primary action focus, selected cover-flow item, rare to legendary rewards, L3 and L4 ambient light, live indicators. Not on body text, lists, ordinary cards or disabled elements.
+
+### 8.8 Composed mockups
+Home, Games and Store screens in the preview are static demonstrations built from the components. They are not the real pages and are not connected to the app.
+
+### 8.9 Documentation fixes
+Contrast table rebuilt as responsive tiles showing real backgrounds, swatches have visible edges, the duplicated CORTEX header was removed, and the page now says plainly that it is under review.
+
+### 8.10 Checks and what is not verified
+- Contrast audit: `node scripts/contrast-audit.cjs` (109 pairs, includes the new gaming pairs and a white-text guard over both stylesheets).
+- Smoke test of the real app: 62 of 62 in English and Arabic at 390 px.
+- Preview gate: no hash opens the app, `#design-system` opens the showcase.
+- NOT verified by a person: Arabic and RTL on a real device, language switching, the More sheet, the modal, tap, hover and focus states, Safari, and low-end phone performance. See `docs/phase-1-1-verification-checklist.md`. The real `vite build` runs only on Vercel.
