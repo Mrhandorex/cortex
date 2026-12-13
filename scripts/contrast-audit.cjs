@@ -78,12 +78,19 @@ const PAIRS = [
   ['Lost life heart against the timer bar background (graphic, 3:1)', 'line-strong', 'navy-900', [null], L],
   ['Timer text on HUD (amber, red) is covered by the warning and error text rows on Midnight Blue', 'warning', 'navy-900', [null], T],
   ['Timer text critical (red) on Midnight Blue', 'error', 'navy-900', [null], T],
+  ['Home/Games: "Not played yet" (text-3) on a game card', 'text-3', 'surface', ['surface-1'], T],
+  ['Games: result count (text-3) on the page background', 'text-3', 'surface', ['bg-deep'], T],
+  ['Home: streak bonus amount (warning) on cards and marks', 'warning', 'surface', ['surface-1', 'bg-mid'], T],
+  ['Home: weekly gain (success) on a stat card', 'success', 'surface', ['surface-1'], T],
+  ['Home: reached streak mark, number (success) on success tint', 'success', 'success-bg', ['bg-mid'], T],
+  ['Home: reached streak mark, label (text-2) on success tint', 'text-2', 'success-bg', ['bg-mid'], T],
+  ['Online badge on a cover (cyan-300 on dark glass, worst case white art)', 'cyan-300', 'rgba(6,10,24,.78)', ['#FFFFFF'], T],
   ['Input border (non-text, 3:1)', 'line-strong', 'surface', ['bg-mid', 'surface-1'], L],
 ]
 // Guard: hard-coded white text/fills are only allowed where a pair above covers them.
 const WHITE_OK = ['.cx-btn--violet', '.cx-badge--glass', '.cx-game__fav']
 // gaming.css is also linted below
-const cssSrc = ['design/components.css', 'design/gaming.css', 'shell/shell.css'].map(f => fs.readFileSync(path.join(__dirname, '../src/' + f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '')
+const cssSrc = ['design/components.css', 'design/gaming.css', 'shell/shell.css', 'pages/pages.css'].map(f => fs.readFileSync(path.join(__dirname, '../src/' + f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '')
 const whiteLint = []
 for (const m of cssSrc.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
   if (/(^|[\s;:])(#fff\b|#ffffff\b|white(?![-\w])|rgba\(255,\s*255,\s*255,\s*\.[5-9]\d*\))/i.test(m[2].replace(/box-shadow:[^;]*;?/g, '').replace(/inset[^;]*/g, '')) && !WHITE_OK.some(k => m[1].includes(k))) whiteLint.push(m[1].trim())

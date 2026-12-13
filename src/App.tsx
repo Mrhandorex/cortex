@@ -1,22 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSwipeBack } from './lib/useSwipeBack'
-import { Sparkles, Play, ChevronRight, Zap } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import { GAMES, type Lang } from './games'
 import { useCloud } from './features/cloud'
 import { AuthGate } from './features/Auth'
 import { SettingsPage } from './features/Settings'
 import { ProfileExtras, ProfileTabs, ScoreExtras, type ProfileTab } from './features/ProfileExtras'
 import { applyPrefs, feedback } from './features/prefs'
-import { ShareCard, captureRef, useReferralClaim } from './features/Referral'
-import { Coin, CoinAmount, coinAmount } from './features/Coin'
+import { captureRef, useReferralClaim } from './features/Referral'
+import { CoinAmount } from './features/Coin'
 import { Avatar, FRAMES } from './features/Avatar'
-import { GameCover } from './features/GameCover'
-import { FAV_EVENT, FavCtx, FavStar, flipFav } from './features/FavStar'
+import { FAV_EVENT, FavCtx, flipFav } from './features/FavStar'
 import { readActivity, recordActivity, touchSince } from './features/activity'
 import { LegalPage, LEGAL_LINKS, asLang } from './features/Legal'
 import { AppNav, useNavLabels } from './shell/AppNav'
 import { Logo } from './design/parts'
-import { useSave, applyResult, nextStreak, streakBonus, EMPTY, GamesPage, CompetePage, RankingPage, StorePage, ProfilePage } from './features/Sections'
+import { HomePage } from './pages/HomePage'
+import { GamesView } from './pages/GamesView'
+import { useSave, applyResult, nextStreak, streakBonus, EMPTY, CompetePage, RankingPage, StorePage, ProfilePage } from './features/Sections'
 
 type GameId = keyof typeof GAMES
 // Same limits as submit_score on the server (supabase/harden.sql): one round can never send more.
@@ -27,12 +28,6 @@ const translations: Record<string, Record<string, string>> = {
   ES: { play: 'Jugar', daily: 'Desafío diario', games: 'Juegos', compete: 'Competir', ranking: 'Ranking', store: 'Tienda', profile: 'Perfil', settings: 'Ajustes', connect: 'Conexión lógica', subtitle: 'Conecta los mismos colores sin cruzar los caminos.', level: 'NIVEL 01', moves: 'MOVIMIENTOS', best: 'MEJOR TIEMPO', hint: 'Pista', reset: 'Reiniciar', completed: '¡Puzzle resuelto!', completedSub: 'Excelente. Tu mente está en movimiento.', next: 'Siguiente nivel', choose: 'Elegir juego', featured: 'PUZZLE DESTACADO', welcome: 'Buenas tardes, pensador.', streak: 'DÍAS SEGUIDOS', score: 'PUNTUACIÓN MENTAL', coins: 'MIND COINS', dailyTitle: 'Te espera un nuevo desafío', dailySub: 'Un nuevo puzzle cada día.', how: 'CÓMO JUGAR', howText: 'Toca un punto de color y luego las casillas adyacentes para llegar al punto correspondiente. Los caminos no pueden cruzarse.', hintUsed: 'Pista utilizada.', resetDone: 'Tablero reiniciado.', language: 'Idioma', menu: 'Menú', install: 'Instalar la app', streakDays: 'días seguidos', goal: 'META DIARIA', thisWeek: 'esta semana', noWeek: 'Juega para hacerla crecer', earnMore: 'Gana más jugando', streakDone: 'Hecho por hoy ✓', streakKeep: 'Juega hoy para mantenerla', streakStart: 'Termina una partida para empezar', daysWord: 'días', bestLbl: 'Tu récord', coming: 'Próximamente', locked: 'En desarrollo', progress: 'Tu progreso', shopText: 'Los elementos cosméticos y paquetes llegarán pronto.' },
   AR: { play: 'العب الآن', daily: 'تحدي اليوم', games: 'الألعاب', compete: 'المنافسة', ranking: 'الترتيب', store: 'المتجر', profile: 'الملف الشخصي', settings: 'الإعدادات', connect: 'الربط المنطقي', subtitle: 'اربط الألوان المتطابقة دون تقاطع المسارات.', level: 'المستوى 01', moves: 'الحركات', best: 'أفضل وقت', hint: 'تلميح', reset: 'إعادة', completed: 'تم حل اللغز!', completedSub: 'أحسنت. عقلك في حركة مستمرة.', next: 'المستوى التالي', choose: 'اختر لعبة', featured: 'لغز مميز', welcome: 'مرحباً أيها المفكر.', streak: 'أيام متتالية', score: 'نقاط الذكاء', coins: 'عملات مايند', dailyTitle: 'تحدٍ جديد بانتظارك', dailySub: 'لغز جديد كل يوم.', how: 'طريقة اللعب', howText: 'اضغط على نقطة ملونة، ثم على المربعات المتجاورة لرسم مسار نحو النقطة المطابقة. لا يمكن للمسارات أن تتقاطع.', hintUsed: 'تم استخدام التلميح.', resetDone: 'تمت إعادة اللوحة.', language: 'اللغة', menu: 'القائمة', install: 'ثبّت التطبيق', streakDays: 'أيام متتالية', goal: 'هدف اليوم', thisWeek: 'هذا الأسبوع', noWeek: 'العب لترفعها هذا الأسبوع', earnMore: 'اكسب المزيد باللعب', streakDone: 'أنجزت يومك ✓', streakKeep: 'العب اليوم لتحافظ عليها', streakStart: 'أنهِ لعبة لتبدأ السلسلة', daysWord: 'أيام', bestLbl: 'أفضل سلسلة', coming: 'قريباً', locked: 'قيد التطوير', progress: 'تقدمك', shopText: 'ستتوفر العناصر التجميلية وحزم الألغاز في التحديث القادم.' }
 }
-
-// Headings of the two groups of games on the home page.
-const HG = {
-  multi: { eyebrow: { EN: 'MULTIPLAYER', FR: 'MULTIJOUEUR', ES: 'MULTIJUGADOR', AR: 'متعدد اللاعبين' }, title: { EN: 'Multiplayer games', FR: 'Jeux multijoueurs', ES: 'Juegos multijugador', AR: 'ألعاب متعددة اللاعبين' } },
-  solo: { eyebrow: { EN: 'SOLO', FR: 'SOLO', ES: 'INDIVIDUAL', AR: 'فردي' }, title: { EN: 'Single-player games', FR: 'Jeux en solo', ES: 'Juegos individuales', AR: 'ألعاب فردية' } },
-} as const
 
 function App() {
   const [lang, setLang] = useState('EN')
@@ -185,62 +180,9 @@ function App() {
             </FavCtx.Provider>
           </section>}
 
-          {activeTab === 'Home' && !ActiveGame && <>
-            <section className="welcome-row">
-              <div><div className="eyebrow"><Sparkles size={14}/> YOUR DAILY MINDSET</div><h1>{t('welcome')}</h1><p>Small challenges. Sharper thinking. Better every day.</p></div>
-            </section>
-            <section className="stats-grid">
-              <div className="stat-card"><div className="stat-icon cyan"><Zap size={18}/></div><div><small>{t('score')}</small><strong>{save.xp.toLocaleString('en-US')}</strong>{activity.weekXp > 0 ? <span className="stat-trend">↑ +{activity.weekXp.toLocaleString('en-US')} {t('thisWeek')}</span> : <span className="stat-muted">{t('noWeek')}</span>}</div></div>
-              <div className="stat-card"><div className="stat-icon amber"><Coin tier={coinAmount(coins).tier} size={30} /></div><div><small>{t('coins')}</small><strong>{coinAmount(coins).text}</strong><span className="stat-muted">{t('earnMore')}</span></div></div>
-            </section>
+          {activeTab === 'Home' && !ActiveGame && <HomePage {...ctx} activity={activity} />}
 
-            <section className="daily-banner">
-              <div className="daily-copy"><div className="eyebrow"><span className="live-dot"/> {t('daily')}</div><h2>{t('dailyTitle')}</h2><p>{t('dailySub')}</p><button className="primary-button" onClick={() => { setActiveTab('Compete'); window.scrollTo(0, 0) }}><Play size={15} fill="currentColor"/> {t('play')}</button></div>
-              <img className="banner-cover" src={`${import.meta.env.BASE_URL ?? '/'}games/daily.webp`} alt="" decoding="async" draggable={false} />
-            </section>
-
-            <section className="section-heading"><div><div className="eyebrow">{HG.multi.eyebrow[L4]}</div><h2>{HG.multi.title[L4]}</h2></div><button className="text-button" onClick={() => setActiveTab('Games')}>View all <ChevronRight size={15}/></button></section>
-            <section className="game-grid">
-              {([
-                {id:'drop-four', name:'Drop Four', desc:'Line up four, online or vs computer', tag:'ONLINE', icon:'●', color:'drop-art'},
-                {id:'dots-boxes', name:'Dots & Boxes', desc:'Close boxes, online or 2 to 4 players', tag:'ONLINE', icon:'▦', color:'dots-art'},
-                {id:'memory-duel', name:'Memory Duel', desc:'Match pairs, online or 2 to 4 players', tag:'ONLINE', icon:'◈', color:'duel-art'},
-              ] as const).map(g => <div className="gc" key={g.id}><button className="game-card" onClick={() => setActiveGame(g.id)}>
-                <div className={`game-art ${g.color}`}><span className="abstract-icon">{g.icon}</span><GameCover id={g.id} /></div>
-                <div className="game-info"><div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{g.desc}</p></div></div>
-              </button><FavStar className="fav-cover" lang={lang} on={isFav(g.id)} onToggle={() => toggleFav(g.id)} /></div>)}
-            </section>
-
-            <section className="section-heading"><div><div className="eyebrow">{HG.solo.eyebrow[L4]}</div><h2>{HG.solo.title[L4]}</h2></div></section>
-            <section className="game-grid">
-              <div className="gc">
-              <button className="game-card featured-game" onClick={() => setActiveGame('connect')}>
-                <div className="game-art connect-art"><div className="mini-grid">{Array.from({length: 9}, (_,i) => <span key={i} className={`mini-cell m${i}`}/>)}</div><GameCover id="connect" /></div>
-                <div className="game-info"><div><span className="game-tag">LOGIC</span><h3>Connect Logic</h3><p>Link matching colors</p></div></div>
-              </button>
-              <FavStar className="fav-cover" lang={lang} on={isFav('connect')} onToggle={() => toggleFav('connect')} />
-              </div>
-              {([
-                {id:'odd-one-out', name:'Odd One Out', desc:'Spot the difference', tag:'VISUAL', icon:'◈', color:'visual-art'},
-                {id:'pattern-master', name:'Pattern Master', desc:'Find the hidden rule', tag:'PATTERN', icon:'⌁', color:'pattern-art'},
-                {id:'memory-flash', name:'Memory Flash', desc:'Remember the sequence', tag:'MEMORY', icon:'▦', color:'memory-art'},
-                {id:'matchstick', name:'Matchstick', desc:'Move. Think. Solve.', tag:'LOGIC', icon:'╱', color:'match-art'},
-                {id:'water-pour', name:'Water Pour', desc:'Sort the colours', tag:'LOGIC', icon:'◍', color:'water-art'},
-                {id:'riddle-lab', name:'Riddle Lab', desc:'30 levels of riddles', tag:'LOGIC', icon:'?', color:'riddle-art'},
-                {id:'mini-sudoku', name:'Mini Sudoku', desc:'Fill the grid, 4x4 and 6x6', tag:'LOGIC', icon:'⊞', color:'sudoku-art'},
-                {id:'cube-net', name:'Cube Fold', desc:'Fold the net in your mind', tag:'SPATIAL', icon:'⬡', color:'cube-art'},
-              ] as const).map(g => <div className="gc" key={g.id}><button className="game-card" onClick={() => setActiveGame(g.id)}>
-                <div className={`game-art ${g.color}`}><span className="abstract-icon">{g.icon}</span><GameCover id={g.id} /></div>
-                <div className="game-info"><div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{g.desc}</p></div></div>
-              </button><FavStar className="fav-cover" lang={lang} on={isFav(g.id)} onToggle={() => toggleFav(g.id)} /></div>)}
-            </section>
-
-            <ShareCard cloud={cloud} lang={lang} notify={notify} />
-
-            <footer className="page-footer"><span>© 2026 CORTEX · <a href="#privacy">{LEGAL_LINKS[asLang(lang)].privacy}</a> · <a href="#terms">{LEGAL_LINKS[asLang(lang)].terms}</a></span><span>THINK. SOLVE. COMPETE.</span><span>BUILT FOR CURIOUS MINDS</span></footer>
-          </>}
-
-          {activeTab === 'Games' && <GamesPage {...ctx} />}
+          {activeTab === 'Games' && <GamesView {...ctx} />}
           {activeTab === 'Compete' && <CompetePage {...ctx} />}
           {activeTab === 'Ranking' && <RankingPage {...ctx} />}
           {activeTab === 'Store' && <StorePage {...ctx} />}

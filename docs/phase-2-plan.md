@@ -30,3 +30,22 @@ Contrast audit, app smoke test (every page and every game, EN and AR), preview-g
 1. `viewport-fit=cover` in `index.html` would let the tab bar and top bar use the iPhone safe areas properly. It changes how the installed app is laid out on iPhone, so it needs a real-device check. Not changed yet.
 2. The score share image still draws with Cinzel (it is a canvas, so it needs the font loaded). The font stays loaded until the share card is redesigned in milestone 4.
 3. Rarity tiers and gold/silver/bronze are style only. Giving real products a tier needs a product decision.
+
+## Milestone 2 notes (Home and Games)
+What is on the pages, and where each number comes from. Nothing is invented.
+
+| Element | Source |
+|---|---|
+| Brain score and "this week" gain | `save.xp` and `readActivity().weekXp` (this device) |
+| Mind coins | `save.coins` |
+| Day streak and the four streak bonuses (3, 7, 14, 30 days) | `liveStreak(save)` and `STREAK_BONUS` |
+| Daily goal ring | `readActivity().games` and `DAILY_GOAL` |
+| Daily challenges (solo and online) | `todaySolo()` and `todayOnline()`; best score today from `save.daily` |
+| Featured games cover flow | Today's two challenges first, then favourites, then the rest (8 at most) |
+| "Best" on a card, "Not played yet" | `save.best[id]` |
+| "Online" badge | `ONLINE_GAMES` (the three games that have online play) |
+| Category counts | Count of `META` entries per tag |
+
+Not shown on purpose: player counts, live activity, difficulty levels and per-game rewards, because the app has no such data today. A difficulty or reward label would need a product decision first.
+
+New files: `src/pages/` (HomePage, GamesView, GameTile, pageText, gamesNav, pages.css). Changed: `src/App.tsx` (the old Home markup and the `HG` heading table are replaced by the two page components). `GamesPage` in `Sections.tsx` is no longer used by the app and is removed in milestone 6 with the other dead code.
