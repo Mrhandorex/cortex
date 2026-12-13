@@ -85,12 +85,19 @@ const PAIRS = [
   ['Home: reached streak mark, number (success) on success tint', 'success', 'success-bg', ['bg-mid'], T],
   ['Home: reached streak mark, label (text-2) on success tint', 'text-2', 'success-bg', ['bg-mid'], T],
   ['Online badge on a cover (cyan-300 on dark glass, worst case white art)', 'cyan-300', 'rgba(6,10,24,.78)', ['#FFFFFF'], T],
+  ['Store/Ranking: position disc number (dark text) on gold', 'navy-950', '#F6B73C', [null], T],
+  ['Store/Ranking: position disc number (dark text) on gold, light end', 'navy-950', '#FFD98A', [null], T],
+  ['Store/Ranking: position disc number (dark text) on silver', 'navy-950', '#B9C7E6', [null], T],
+  ['Store/Ranking: position disc number (dark text) on bronze', 'navy-950', '#E7A56F', [null], T],
+  ['Store: "not enough coins" warning (error on error tint over the dark glass sheet, scrim behind)', 'error', 'rgba(242,96,125,.12)', ['bg-deep', 'surface-1', 'surface-2'], T],
+  ['Compete: ranking shortcut link (cyan-300) on a card', 'cyan-300', 'surface', ['surface-1'], T],
+  ['Ranking: podium sub text and "pts" (text-2) on the podium card', 'text-2', 'surface', ['surface-1', 'surface-2'], T],
   ['Input border (non-text, 3:1)', 'line-strong', 'surface', ['bg-mid', 'surface-1'], L],
 ]
 // Guard: hard-coded white text/fills are only allowed where a pair above covers them.
 const WHITE_OK = ['.cx-btn--violet', '.cx-badge--glass', '.cx-game__fav']
 // gaming.css is also linted below
-const cssSrc = ['design/components.css', 'design/gaming.css', 'shell/shell.css', 'pages/pages.css'].map(f => fs.readFileSync(path.join(__dirname, '../src/' + f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '')
+const cssSrc = ['design/components.css', 'design/gaming.css', 'shell/shell.css', 'pages/pages.css', 'pages/market.css'].map(f => fs.readFileSync(path.join(__dirname, '../src/' + f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '')
 const whiteLint = []
 for (const m of cssSrc.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
   if (/(^|[\s;:])(#fff\b|#ffffff\b|white(?![-\w])|rgba\(255,\s*255,\s*255,\s*\.[5-9]\d*\))/i.test(m[2].replace(/box-shadow:[^;]*;?/g, '').replace(/inset[^;]*/g, '')) && !WHITE_OK.some(k => m[1].includes(k))) whiteLint.push(m[1].trim())

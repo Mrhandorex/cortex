@@ -49,3 +49,30 @@ What is on the pages, and where each number comes from. Nothing is invented.
 Not shown on purpose: player counts, live activity, difficulty levels and per-game rewards, because the app has no such data today. A difficulty or reward label would need a product decision first.
 
 New files: `src/pages/` (HomePage, GamesView, GameTile, pageText, gamesNav, pages.css). Changed: `src/App.tsx` (the old Home markup and the `HG` heading table are replaced by the two page components). `GamesPage` in `Sections.tsx` is no longer used by the app and is removed in milestone 6 with the other dead code.
+
+## Milestone 3 notes (Store, Compete and Ranking)
+What is on the pages, and where each number comes from. Nothing is invented.
+
+| Element | Source |
+|---|---|
+| Store items, names, prices, owned and equipped state | `ZODIAC_AVATARS`, `GOD_AVATARS`, `FRAMES`, `avatarName`, `save.owned`, `save.avatar`, `save.frame` (unchanged data) |
+| Collections Mythos, Pantheon, Aura | Existing groups only (zodiac avatars, gods, frames). No new categories. |
+| "Items owned x / 36", per-collection progress | Count of `save.owned` against the three lists |
+| Buying and equipping | `choose` copied unchanged from the old Store page: same price check, same `cloud.choose`, same local path |
+| Daily challenges | `todaySolo()` and `todayOnline()`; "best today" from `save.daily` |
+| Reset countdown | Time to UTC midnight, computed on the device |
+| Ranking rows, podium, "your position" | `cloud.board`, `cloud.boardOnline`, `cloud.boardGlobal` rows as returned (`is_me` marks the player's own row) |
+
+Not shown on purpose: rarity labels (the app has no rarity data), player counts, "live" or "online now" status, rewards, difficulty, fake leaderboard players.
+
+Changes worth knowing:
+- The old Ranking page filled the list with invented demo players while loading or when signed out. The new page does not: it shows a skeleton while loading, and when signed out it shows only the player's own score on this device.
+- The static pulsing "LIVE" badge on Compete in the sidebar and the More sheet is now a static "DAILY" label. There was no real live data behind it.
+- The Compete rankings shortcuts open the Ranking page on the matching tab (`rankNav.ts`).
+- Cover flow arrows no longer paint above the phone tab bar (`.cx-flow` is its own stacking context). This also fixes the same overlap on Home and Games.
+- The purchase sheet is new for the Store (`StoreSheet`). `ItemSheet.tsx` is untouched because the wallet in Profile still uses it (milestone 4).
+- The old `StorePage`, `CompetePage`, `RankingPage` stay in `Sections.tsx`, unused, until milestone 6.
+
+New files: `src/pages/` (StoreView, CompeteView, RankingView, marketText, rankNav, market.css). Changed: `src/App.tsx`, `src/shell/AppNav.tsx`, `src/shell/shellText.ts`, `src/design/gaming.css` (one line), `scripts/` (smoke, contrast audit, tablet-nav, new `market.cjs`).
+
+Checks: smoke 124/124, market 124/124, home-games 88/88, tablet-nav all pass, contrast 127/127, gate test OK. Real `tsc -b` and `vite build` run on Vercel only (no package installs here).

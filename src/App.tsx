@@ -17,7 +17,10 @@ import { AppNav, useNavLabels } from './shell/AppNav'
 import { Logo } from './design/parts'
 import { HomePage } from './pages/HomePage'
 import { GamesView } from './pages/GamesView'
-import { useSave, applyResult, nextStreak, streakBonus, EMPTY, CompetePage, RankingPage, StorePage, ProfilePage } from './features/Sections'
+import { CompeteView } from './pages/CompeteView'
+import { RankingView } from './pages/RankingView'
+import { StoreView } from './pages/StoreView'
+import { useSave, applyResult, nextStreak, streakBonus, EMPTY, ProfilePage } from './features/Sections'
 
 type GameId = keyof typeof GAMES
 // Same limits as submit_score on the server (supabase/harden.sql): one round can never send more.
@@ -183,9 +186,9 @@ function App() {
           {activeTab === 'Home' && !ActiveGame && <HomePage {...ctx} activity={activity} />}
 
           {activeTab === 'Games' && <GamesView {...ctx} />}
-          {activeTab === 'Compete' && <CompetePage {...ctx} />}
-          {activeTab === 'Ranking' && <RankingPage {...ctx} />}
-          {activeTab === 'Store' && <StorePage {...ctx} />}
+          {activeTab === 'Compete' && <CompeteView {...ctx} />}
+          {activeTab === 'Ranking' && <RankingView {...ctx} />}
+          {activeTab === 'Store' && <StoreView {...ctx} />}
           {activeTab === 'Profile' && <><ProfilePage {...ctx} extra={<ScoreExtras {...ctx} />} tabs={<ProfileTabs lang={lang} tab={ptab} setTab={setPtab} />} hideScore={ptab === 'wallet'} /><ProfileExtras {...ctx} tab={ptab} /></>}
           {activeTab === 'Settings' && <SettingsPage {...ctx} />}
           {activeTab === 'Privacy' && <LegalPage kind="privacy" lang={lang} />}

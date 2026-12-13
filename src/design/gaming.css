@@ -171,7 +171,7 @@
 /* One component for Home featured games, game categories and store collections.
    Items are placed by variables (--x --z --ry --op --b --zi) that the component computes from each item's distance
    to the centre, so a drag moves everything continuously. Left and right are physical on purpose: the component mirrors itself in Arabic. */
-.cx-flow { --cf-w: 210px; --cf-h: 132px; position: relative; width: 100%; max-width: 640px; margin-inline: auto; outline: none; user-select: none; -webkit-user-select: none; }
+.cx-flow { --cf-w: 210px; --cf-h: 132px; position: relative; z-index: 0; width: 100%; max-width: 640px; margin-inline: auto; outline: none; user-select: none; -webkit-user-select: none; }
 .cx-flow__stage { position: relative; height: calc(var(--cf-h) + 44px); overflow: hidden; perspective: 900px; perspective-origin: 50% 40%; touch-action: pan-y; cursor: grab; }
 .cx-flow.is-drag .cx-flow__stage { cursor: grabbing; }
 .cx-flow__stage::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: calc(var(--cf-w) * 1.4); height: 24px; margin-left: calc(var(--cf-w) * -.7); background: radial-gradient(closest-side, rgba(34, 205, 235, .3), transparent); filter: blur(5px); pointer-events: none; }

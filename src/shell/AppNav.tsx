@@ -56,7 +56,7 @@ export function AppNav({ active, inGame, go, lang, label, more, setMore, cloud }
     return () => { window.removeEventListener('keydown', on); if (opener && opener.isConnected && opener.offsetParent !== null) opener.focus() }
   }, [more, setMore])
 
-  const live = <span className="cx-badge cx-badge--live">{s.live}</span>
+  const live = <span className="cx-badge cx-badge--cyan">{s.daily}</span>
   const item = (id: Tab, size: number, extra?: ReactNode, brief?: boolean) => {
     const Icon = ICON[id]
     return <button key={id} className="cx-nav-item" aria-current={active === id ? 'page' : undefined} onClick={() => go(id)}><Icon size={size} aria-hidden="true" /><span>{label(id, brief)}</span>{extra}</button>
@@ -103,7 +103,7 @@ export function AppNav({ active, inGame, go, lang, label, more, setMore, cloud }
         <div ref={sheet} className="cx-sheet cx-glass app-sheet" role={more ? 'dialog' : undefined} aria-modal={more ? true : undefined} aria-label={s.more} tabIndex={-1} onClick={e => e.stopPropagation()}>
           <div className="cx-sheet__grab" aria-hidden="true" />
           {MORE.map(id => { const Icon = ICON[id]; return (
-            <button key={id} className="cx-sheet__row" aria-current={active === id ? 'page' : undefined} onClick={() => go(id)}><Icon size={20} aria-hidden="true" />{label(id)}{id === 'Compete' && <span className="cx-badge cx-badge--live app-sheet__live">{s.live}</span>}</button>
+            <button key={id} className="cx-sheet__row" aria-current={active === id ? 'page' : undefined} onClick={() => go(id)}><Icon size={20} aria-hidden="true" />{label(id)}{id === 'Compete' && <span className="cx-badge cx-badge--cyan app-sheet__live">{s.daily}</span>}</button>
           ) })}
           <div className="app-sheet__acct app-acct">
             <InstallButton lang={lang} />
