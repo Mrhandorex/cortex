@@ -14,6 +14,7 @@ const T = {
     cnS1: 'Fold away from you. Wrap the flaps around a cube sitting under the paper, so the colours stay on the outside. Start from the middle face.',
     cnS2: 'Two squares with exactly one square between them in a straight line are opposite faces. They never show together, so cross out any cube that shows them.',
     cnS3: 'Two cubes left with the same colours? Check one corner: fold three neighbouring faces and read their order counter-clockwise (top, left, right in the picture). It must match.',
+    cnShow: 'Watch it fold', cnReplay: 'Replay', cnFoldNote: 'This is how the net folds into the right cube.',
   },
   fr: {
     sdT: 'Mini Sudoku',
@@ -27,6 +28,7 @@ const T = {
     cnS1: 'Pliez en vous éloignant. Enroulez les rabats autour d’un cube placé sous la feuille : les couleurs restent à l’extérieur. Partez de la face du milieu.',
     cnS2: 'Deux carrés séparés par un seul carré dans une ligne droite sont des faces opposées. Elles ne se voient jamais ensemble : éliminez tout cube qui les montre.',
     cnS3: 'Deux cubes avec les mêmes couleurs ? Vérifiez un coin : pliez trois faces voisines et lisez leur ordre dans le sens inverse des aiguilles (haut, gauche, droite sur l’image). Il doit correspondre.',
+    cnShow: 'Voir le pliage', cnReplay: 'Rejouer', cnFoldNote: 'Voici comment le patron se plie en le bon cube.',
   },
   ar: {
     sdT: 'سودوكو مصغّر',
@@ -40,6 +42,7 @@ const T = {
     cnS1: 'اطوِ بعيدًا عنك. لفّ الأوجه حول مكعب موضوع تحت الورقة، فتبقى الألوان إلى الخارج. ابدأ من الوجه الأوسط.',
     cnS2: 'أي مربعين يفصل بينهما مربع واحد في خط مستقيم هما وجهان متقابلان. لا يظهران معًا أبدًا، فاحذف كل مكعب يجمعهما.',
     cnS3: 'بقي مكعبان بنفس الألوان؟ افحص زاوية واحدة: اطوِ ثلاثة أوجه متجاورة واقرأ ترتيبها عكس عقارب الساعة (أعلى، يسار، يمين في الصورة). يجب أن يتطابق الترتيب.',
+    cnShow: 'شاهد الطي', cnReplay: 'أعد العرض', cnFoldNote: 'هكذا يُطوى الشكل المنبسط ليصبح المكعب الصحيح.',
   },
   es: {
     sdT: 'Mini Sudoku',
@@ -53,6 +56,7 @@ const T = {
     cnS1: 'Pliega alejándote de ti. Envuelve las solapas alrededor de un cubo colocado bajo el papel, así los colores quedan por fuera. Empieza por la cara del medio.',
     cnS2: 'Dos cuadrados con exactamente un cuadrado entre ellos en línea recta son caras opuestas. Nunca se ven juntas: descarta todo cubo que las muestre.',
     cnS3: '¿Quedan dos cubos con los mismos colores? Revisa una esquina: pliega tres caras vecinas y lee su orden en sentido contrario a las agujas (arriba, izquierda, derecha en la imagen). Debe coincidir.',
+    cnShow: 'Ver el plegado', cnReplay: 'Repetir', cnFoldNote: 'Así se pliega la plantilla hasta formar el cubo correcto.',
   },
 }
 

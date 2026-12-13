@@ -245,3 +245,8 @@
 .cn-step p{margin:0;font-size:14px;line-height:1.55;flex:1}
 .cn-step p b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));color:#06102a;margin-inline-end:6px;font-size:12px}
 .cn-tp{width:112px;height:auto;flex:none;direction:ltr}
+
+.cn-fold{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(100%,380px);padding:10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(160,190,240,.2);direction:ltr}
+.cn-fold svg{width:100%;height:230px;display:block}
+.cn-range{width:92%;accent-color:#a78bfa}
+.cn-fold-note{font-size:13px;opacity:.8;text-align:center;direction:inherit}

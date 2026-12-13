@@ -137,6 +137,7 @@ export interface Round {
   options: View[]
   answer: number
   looks: { color: number; glyph: number }[] // how each face looks (face id -> colour and picture)
+  top: { face: number; k: number } // the face on top of the right picture and how far its picture is turned (true value, also in colour-only rounds)
 }
 
 export function makeRound(level: number): Round {
@@ -177,7 +178,7 @@ export function makeRound(level: number): Round {
   return {
     cells: cells.map(([r, c], i) => ({ r, c, face: i })),
     rows: Math.max(...cells.map(c => c[0])) + 1, cols: Math.max(...cells.map(c => c[1])) + 1,
-    glyphs, options, answer: options.indexOf(correct), looks,
+    glyphs, options, answer: options.indexOf(correct), looks, top: { face: good[0].face, k: good[0].k },
   }
 }
 

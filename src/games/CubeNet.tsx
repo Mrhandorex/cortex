@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { End, type P, Shell, tr, withReplay } from './shared'
 import { nt } from './newText'
+import { plan, pose } from './cubeAnim'
 import {
   GLYPHS, MAX_LEVEL, NCOLORS, type Round, type View, add, makeRound, neg, proj, roundScore, slotFrame, type V3,
 } from './cubeLogic'
@@ -111,6 +112,49 @@ function Tutorial({ lang, onClose }: { lang: P['lang']; onClose: () => void }) {
   )
 }
 
+// The net folding into the right cube, played slowly; the slider moves it by hand.
+export function FoldAnim({ round, lang }: { round: Round; lang: P['lang'] }) {
+  const x = nt(lang)
+  const pl = useMemo(() => plan(round.cells.map(c => [c.r, c.c]), round.top.face, round.top.k), [round])
+  const [p, setP] = useState(0)
+  const raf = useRef(0), box = useRef<HTMLDivElement>(null)
+  const play = () => {
+    cancelAnimationFrame(raf.current)
+    const t0 = performance.now(), dur = 3600
+    const step = (now: number) => {
+      const q = Math.min(1, (now - t0) / dur)
+      setP(q)
+      if (q < 1) raf.current = requestAnimationFrame(step)
+    }
+    setP(0); raf.current = requestAnimationFrame(step)
+  }
+  useEffect(() => { play(); box.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); return () => cancelAnimationFrame(raf.current) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const faces = pose(pl, p, 50)
+  const xs = faces.flatMap(f => f.pts.map(q => q[0])), ys = faces.flatMap(f => f.pts.map(q => q[1]))
+  const x0 = Math.min(...xs) - 14, x1 = Math.max(...xs) + 14, y0 = Math.min(...ys) - 14, y1 = Math.max(...ys) + 14
+  const w = Math.max(x1 - x0, 150), h = Math.max(y1 - y0, 150)
+  return (
+    <div className="cn-fold" ref={box}>
+      <svg viewBox={`${(x0 + x1) / 2 - w / 2} ${(y0 + y1) / 2 - h / 2} ${w} ${h}`} role="img" aria-label="fold">
+        {faces.map(f => {
+          const look = round.looks[f.i], pts = f.pts.map(q => q.join(',')).join(' ')
+          return (
+            <g key={f.i}>
+              <polygon points={pts} fill={NCOLORS[look.color]} stroke="rgba(255,255,255,.75)" strokeWidth={1.6} strokeLinejoin="round" />
+              {round.glyphs && f.facing && <path d={GLYPHS[look.glyph]} fill={INK} fillOpacity={0.85} transform={`matrix(${f.glyph.join(' ')})`} />}
+              <polygon points={pts} fill="#000" fillOpacity={f.facing ? f.shade : 0.5} />
+            </g>
+          )
+        })}
+      </svg>
+      <input className="cn-range" type="range" min={0} max={1000} value={Math.round(p * 1000)} aria-label="fold progress"
+        onChange={e => { cancelAnimationFrame(raf.current); setP(Number(e.target.value) / 1000) }} />
+      <div className="cn-fold-note">{x.cnFoldNote}</div>
+      <button className="mg-btn" onClick={play}>↻ {x.cnReplay}</button>
+    </div>
+  )
+}
+
 function Game({ lang, onComplete, onExit, again }: P) {
   const t = tr(lang), x = nt(lang)
   const [level, setLevel] = useState(1)
@@ -120,6 +164,7 @@ function Game({ lang, onComplete, onExit, again }: P) {
   const [lives, setLives] = useState(3), [hints, setHints] = useState(3), [score, setScore] = useState(0)
   const [phase, setPhase] = useState<'play' | 'shown' | 'over'>('play')
   const [tut, setTut] = useState(() => !seenTut()), paused = useRef(0)
+  const [showFold, setShowFold] = useState(false)
   const [gain, setGain] = useState(0), [secs, setSecs] = useState(0)
   const started = useRef(Date.now()), alive = useRef(true)
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
@@ -140,7 +185,6 @@ function Game({ lang, onComplete, onExit, again }: P) {
       setGain(0)
       const left = lives - 1
       setLives(left)
-      if (left <= 0) setTimeout(() => { if (alive.current) setPhase('over') }, 1400)
     }
   }
   const useHint = () => {
@@ -153,7 +197,7 @@ function Game({ lang, onComplete, onExit, again }: P) {
   const next = () => {
     if (level >= MAX_LEVEL) { setPhase('over'); return }
     const lv = level + 1
-    setLevel(lv); setRound(makeRound(lv)); setPicked(null); setGone([]); setGain(0); setSecs(0)
+    setLevel(lv); setRound(makeRound(lv)); setPicked(null); setGone([]); setGain(0); setSecs(0); setShowFold(false)
     started.current = Date.now()
     setPhase('play')
   }
@@ -166,7 +210,7 @@ function Game({ lang, onComplete, onExit, again }: P) {
     paused.current = 0
     setTut(false)
   }
-  const showNext = phase === 'shown' && lives > 0
+  const lastOne = lives <= 0 || level >= MAX_LEVEL
 
   return (
     <Shell lang={lang} title={x.cnT} hint={x.cnH} stats={`${t.level} ${level} · ${t.score} ${score}`} onExit={onExit}>
@@ -200,7 +244,11 @@ function Game({ lang, onComplete, onExit, again }: P) {
           {phase === 'shown' && (
             <>
               <div className={`mg-msg ${picked === round.answer ? 'cn-good' : 'cn-miss'}`}>{picked === round.answer ? `${t.solved} +${gain}` : x.cnNo}</div>
-              {showNext && <div className="mg-btns"><button className="mg-btn pri" onClick={next}>{level >= MAX_LEVEL ? x.cnFinish : x.cnNext}</button></div>}
+              {showFold && <FoldAnim round={round} lang={lang} />}
+              <div className="mg-btns">
+                <button className="mg-btn" onClick={() => setShowFold(v => !v)}>🎞 {x.cnShow}</button>
+                <button className="mg-btn pri" onClick={() => (lives <= 0 ? setPhase('over') : next())}>{lastOne ? x.cnFinish : x.cnNext}</button>
+              </div>
             </>
           )}
         </div>
