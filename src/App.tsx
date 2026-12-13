@@ -12,7 +12,7 @@ import { ShareCard, captureRef, useReferralClaim } from './features/Referral'
 import { Coin, CoinAmount, coinAmount } from './features/Coin'
 import { Avatar, FRAMES } from './features/Avatar'
 import { GameCover } from './features/GameCover'
-import { FavCtx, FavStar, flipFav } from './features/FavStar'
+import { FAV_EVENT, FavCtx, FavStar, flipFav } from './features/FavStar'
 import { readActivity, recordActivity, touchSince } from './features/activity'
 import { LegalPage, LEGAL_LINKS, asLang } from './features/Legal'
 import { useSave, applyResult, nextStreak, streakBonus, EMPTY, GamesPage, CompetePage, RankingPage, StorePage, ProfilePage } from './features/Sections'
@@ -100,10 +100,18 @@ function App() {
   const framed = FRAMES.some(f => f.id === save.frame) // top bar shows the whole frame when one is equipped
   const rtl = lang === 'AR'
 
+  const toastTimer = useRef(0)
   const notify = (message: string) => {
     setToast(message)
-    window.setTimeout(() => setToast(''), 2300)
+    window.clearTimeout(toastTimer.current)
+    toastTimer.current = window.setTimeout(() => setToast(''), 2300)
   }
+  // the favourite star (cover, inside a game, profile) says what it did
+  useEffect(() => {
+    const h = (e: Event) => notify(String((e as CustomEvent).detail ?? ''))
+    window.addEventListener(FAV_EVENT, h)
+    return () => window.removeEventListener(FAV_EVENT, h)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(captureRef, [])
   useEffect(touchSince, [])
