@@ -49,11 +49,23 @@ const PAIRS = [
   ['Violet button text on violet 600', '#FFFFFF', 'violet-600', [null], T],
   ['Violet button text on purple 600', '#FFFFFF', 'purple-600', [null], T],
   ['Notification count (navy on error red)', 'navy-950', 'error', [null], T],
+  ['Brand mark glyph on aurora, cyan end (graphic, 3:1)', 'navy-950', 'cyan-500', [null], L],
+  ['Brand mark glyph on aurora, purple end (graphic, 3:1)', 'navy-950', 'purple-500', [null], L],
+  ['Switch knob (on) against the cyan track (graphic, 3:1)', 'navy-950', 'cyan-500', [null], L],
+  ['Switch knob (on) against the turquoise track (graphic, 3:1)', 'navy-950', 'turquoise-500', [null], L],
+  ['Switch knob (off) against its track (graphic, 3:1)', 'text-2', 'navy-900', [null], L],
   ['Glass badge on a cover (worst case: white art)', '#FFFFFF', 'rgba(6,10,24,.62)', ['#FFFFFF'], T],
   ['Selected segmented tab', 'text', 'navy-700', [null], T],
   ['Focus ring and cyan outline against bg (non-text, 3:1)', 'cyan-400', 'surface', Object.keys(SURF), L],
   ['Input border (non-text, 3:1)', 'line-strong', 'surface', ['bg-mid', 'surface-1'], L],
 ]
+// Guard: hard-coded white text/fills are only allowed where a pair above covers them.
+const WHITE_OK = ['.cx-btn--violet', '.cx-badge--glass', '.cx-game__fav']
+const cssSrc = fs.readFileSync(path.join(__dirname, '../src/design/components.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const whiteLint = []
+for (const m of cssSrc.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  if (/(^|[\s;:])(#fff\b|#ffffff\b|white(?![-\w])|rgba\(255,\s*255,\s*255,\s*\.[5-9]\d*\))/i.test(m[2].replace(/box-shadow:[^;]*;?/g, '').replace(/inset[^;]*/g, '')) && !WHITE_OK.some(k => m[1].includes(k))) whiteLint.push(m[1].trim())
+}
 const rows = []
 for (const [label, fgN, bgN, on, target] of PAIRS) {
   for (const s of on) {
@@ -66,6 +78,7 @@ for (const [label, fgN, bgN, on, target] of PAIRS) {
   }
 }
 const bad = rows.filter(r => r.ratio < r.target)
+if (whiteLint.length) { console.log('FAIL unreviewed hard-coded white in components.css: ' + whiteLint.join(' | ')); bad.push({ ratio: 0, target: 1 }) }
 if (process.argv.includes('--json')) console.log(JSON.stringify({ rows, failures: bad }, null, 1))
 else {
   for (const r of rows) console.log((r.ratio >= r.target ? 'PASS ' : 'FAIL ') + String(r.ratio).padStart(5) + ':1 (need ' + r.target + ')  ' + r.label + '  [' + r.fg + ' on ' + r.on + ']')

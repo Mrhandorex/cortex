@@ -72,8 +72,8 @@ Usage rules
 | Error | 7.1 | 6.5 | 6.1 | 5.4 | 4.6 |
 
 Every text colour reaches 4.5:1 (AA, normal text) on every background and surface. The lowest value in the system is 4.59:1.
-Fills that carry text: navy on Cyan 500 10.3:1, navy on Turquoise 500 11.8:1, navy on Error 7.1:1 (notification count), white on the violet-solid gradient 5.4:1 to 5.7:1.
-Soft badge tints (status colour at 12% over a surface), the glass bars and the badge on cover art are also checked, 75 pairs in total.
+Fills that carry text: navy on Cyan 500 10.3:1, navy on Turquoise 500 11.8:1, navy on Error 7.1:1 (notification count), white on the violet-solid gradient 5.4:1 to 5.7:1. Graphics: the switch knob and the brand-mark glyph are navy on cyan, turquoise or purple (5.0:1 to 11.8:1; the rule is 3:1).
+Soft badge tints (status colour at 12% over a surface), the glass bars and the badge on cover art are also checked, 80 pairs in total, plus a guard that fails if any hard-coded white is added without review.
 White on Violet 500 or Purple 500 is only about 3.9:1, so those fills never carry text.
 Controls: the border of inputs, switches and chips uses Border strong (`#4866B0`), 3.1:1 to 3.3:1 against the page, which meets the 3:1 rule for interface components.
 Disabled controls (45% opacity) are exempt from contrast rules, as WCAG allows.
