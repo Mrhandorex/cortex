@@ -1,0 +1,107 @@
+// CORTEX smoke test: every page, every game, English and Arabic, on a phone-sized screen.
+//
+// Usage:  node scripts/smoke.cjs [url]        (default http://localhost:4173)
+// Needs:  Playwright with Chromium installed (npm i -g playwright && npx playwright install chromium)
+// Run it against `npm run dev` or `npm run preview` started WITHOUT the Supabase variables,
+// so the app opens without the sign-in gate and nothing touches the live database.
+// Exit code 0 = all checks passed, 1 = at least one failed.
+
+const { chromium } = require('playwright')
+const URL_ = process.argv[2] || 'http://localhost:4173'
+
+const GAMES = ['Connect Logic', 'Odd One Out', 'Pattern Master', 'Memory Flash', 'Matchstick', 'Water Pour',
+  'Riddle Lab', 'Mini Sudoku', 'Cube Fold', 'Drop Four', 'Dots & Boxes', 'Memory Duel']
+const CATEGORIES = ['LOGIC', 'MEMORY', 'VISUAL', 'PATTERN', 'SPATIAL', 'VERSUS']
+const PAGES = ['Home', 'Games', 'Compete', 'Ranking', 'Store', 'Profile', 'Settings']
+
+let failed = 0
+const results = []
+const check = (lang, name, ok, detail = '') => {
+  results.push({ lang, name, ok, detail })
+  if (!ok) failed++
+  console.log(`${ok ? 'PASS' : 'FAIL'}  [${lang}] ${name}${detail ? '  ' + detail : ''}`)
+}
+
+async function open(browser, lang) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  const page = await ctx.newPage()
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  page.on('console', m => { if (m.type() === 'error' && !/fonts\.|Failed to load resource|favicon/.test(m.text())) errors.push(m.text()) })
+  await page.route(/fonts\.(googleapis|gstatic)/, r => r.abort())
+  // skip the first-time cube tutorial so Cube Fold opens straight on the game
+  await page.addInitScript(() => { try { localStorage.setItem('cortex-cube-tut-v1', '1') } catch { /* ignore */ } })
+  await page.goto(URL_, { waitUntil: 'load' })
+  await page.waitForSelector('.game-card', { timeout: 15000 })
+  if (lang !== 'EN') await page.selectOption('.language-select', lang)
+  await page.waitForTimeout(250)
+  return { ctx, page, errors }
+}
+
+// A phone page must never scroll sideways.
+const noSideScroll = page => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
+const goTab = async (page, id) => {
+  // on phones the sidebar is a drawer opened by the menu button
+  if (await page.locator('button.mobile-menu').isVisible()) await page.click('button.mobile-menu')
+  await page.locator('.nav-item').nth(PAGES.indexOf(id)).click({ timeout: 5000 })
+  await page.waitForTimeout(250)
+}
+
+;(async () => {
+  const browser = await chromium.launch({ args: ['--no-sandbox'] })
+  for (const lang of ['EN', 'AR']) {
+    // ---- pages ----
+    let { ctx, page, errors } = await open(browser, lang)
+    const rtl = await page.evaluate(() => !!document.querySelector('.app-shell.rtl'))
+    check(lang, 'layout direction', rtl === (lang === 'AR'), rtl ? 'rtl' : 'ltr')
+    check(lang, 'sidebar has 7 pages', (await page.locator('.nav-item').count()) === 7)
+    check(lang, 'Home shows 12 game cards', (await page.locator('.game-card').count()) === 12, String(await page.locator('.game-card').count()))
+    check(lang, 'Home has no sideways scroll', await noSideScroll(page))
+
+    await goTab(page, 'Games')
+    const gcount = await page.locator('.game-card').count()
+    check(lang, 'Games shows all 12 games', gcount === 12, String(gcount))
+    const heads = await page.locator('.eyebrow').allTextContents()
+    check(lang, 'Games shows all 6 categories', CATEGORIES.every(c => heads.includes(c)), heads.join(','))
+    check(lang, 'Cube Fold is listed on Games', (await page.locator('.game-card:has-text("Cube Fold")').count()) === 1)
+    check(lang, 'Games has no sideways scroll', await noSideScroll(page))
+
+    await goTab(page, 'Compete')
+    check(lang, 'Compete shows 2 daily cards', (await page.locator('.cp-card').count()) === 2)
+    check(lang, 'Compete has no sideways scroll', await noSideScroll(page))
+
+    await goTab(page, 'Ranking')
+    check(lang, 'Ranking shows 4 tabs', (await page.locator('.rk-tab').count()) === 4)
+    check(lang, 'Ranking has no sideways scroll', await noSideScroll(page))
+
+    await goTab(page, 'Store')
+    check(lang, 'Store shows 3 shelves', (await page.locator('.cf').count()) === 3, String(await page.locator('.cf').count()))
+    check(lang, 'Store has no sideways scroll', await noSideScroll(page))
+
+    await goTab(page, 'Profile')
+    check(lang, 'Profile opens', (await page.locator('.main-area').count()) > 0)
+    check(lang, 'Profile has no sideways scroll', await noSideScroll(page))
+
+    await goTab(page, 'Settings')
+    check(lang, 'Settings shows 4 tabs', (await page.locator('.st-tab').count()) === 4)
+    check(lang, 'Settings has no sideways scroll', await noSideScroll(page))
+    check(lang, 'no script errors on pages', errors.length === 0, errors.slice(0, 2).join(' | '))
+    await ctx.close()
+
+    // ---- every game opens (fresh page each time, so one failure cannot hide another) ----
+    for (const name of GAMES) {
+      ;({ ctx, page, errors } = await open(browser, lang))
+      await goTab(page, 'Games')
+      await page.click(`.game-card:has-text("${name}")`)
+      const opened = await page.waitForSelector('.mg', { timeout: 6000 }).then(() => true).catch(() => false)
+      await page.waitForTimeout(300)
+      const fits = opened && await noSideScroll(page)
+      check(lang, `game opens: ${name}`, opened && fits && errors.length === 0, !opened ? 'did not open' : !fits ? 'sideways scroll' : errors[0] || '')
+      await ctx.close()
+    }
+  }
+  await browser.close()
+  const total = results.length
+  console.log(`\n${total - failed}/${total} checks passed`)
+  process.exit(failed ? 1 : 0)
+})()

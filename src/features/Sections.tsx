@@ -102,7 +102,7 @@ export function GamesPage({ save, setSave, open, t, lang }: Ctx) {
   return (
     <>
       <Head eyebrow={`${META.length} ${t('games').toUpperCase()}`} title={t('games')} />
-      {['LOGIC', 'MEMORY', 'VISUAL', 'PATTERN', 'VERSUS'].map(tag => (
+      {['LOGIC', 'MEMORY', 'VISUAL', 'PATTERN', 'SPATIAL', 'VERSUS'].map(tag => (
         <div key={tag}>
           <div className="eyebrow">{tag}</div>
           <div className="game-grid" style={{ marginTop: 12 }}>
