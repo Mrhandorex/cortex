@@ -295,7 +295,8 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .fav-star{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;padding:0;line-height:1;font-size:19px;color:#e6eefc;background:rgba(6,10,22,.62);border:1px solid rgba(230,238,252,.35);cursor:pointer;-webkit-tap-highlight-color:transparent;flex:none;backdrop-filter:blur(4px)}
 .fav-star.on{color:#ffd23f;border-color:rgba(255,210,63,.7);background:rgba(60,44,6,.65);text-shadow:0 0 10px rgba(255,210,63,.6)}
 .fav-star:focus-visible{outline:2px solid rgba(53,214,232,.7);outline-offset:2px}
-.fav-cover{position:absolute;top:8px;inset-inline-end:8px;z-index:3}
+.fav-cover{position:absolute;bottom:10px;inset-inline-end:10px;z-index:3}
+.gc .game-info{padding-inline-end:54px}
 .mg-bar .fav-star{background:rgba(139,92,246,.18);border-color:rgba(139,92,246,.5)}
 .mg-bar .fav-star.on{background:rgba(60,44,6,.65);border-color:rgba(255,210,63,.7)}
 .st-open{appearance:none;background:none;border:0;border-top:1px solid rgba(155,180,220,.1);color:inherit;font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}

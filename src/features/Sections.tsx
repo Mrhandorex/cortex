@@ -111,7 +111,6 @@ export function GamesPage({ save, setSave, open, t, lang }: Ctx) {
                 <div className={`game-art ${g.art}`}><span className="abstract-icon">{g.icon}</span><GameCover id={g.id} /></div>
                 <div className="game-info">
                   <div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{`${x.best}: ${save.best[g.id] ?? 0}`}</p></div>
-                  <span className="arrow-circle">›</span>
                 </div>
               </button>
               <FavStar className="fav-cover" lang={lang} on={(save.favs ?? []).includes(g.id)} onToggle={() => setSave(o => ({ ...o, favs: flipFav(o.favs, g.id) }))} />
@@ -155,11 +154,13 @@ export function CompetePage({ open, go, t, lang, save, setSave }: Ctx) {
   // Same card as on the home page (cover on top, tag, name, short text), with a Play button under it.
   const card = (g: typeof solo, tag: string, label: string, hint: string) => (
     <div className="cp-card">
-      <button className="game-card" onClick={() => open(g.id)}>
-        <div className={`game-art ${g.art}`}><span className="abstract-icon">{g.icon}</span><GameCover id={g.id} /></div>
-        <div className="game-info"><div><span className="game-tag">{tag}</span><h3>{g.name}</h3><p>{hint}</p></div></div>
-      </button>
-      <FavStar className="fav-cover" lang={lang} on={(save.favs ?? []).includes(g.id)} onToggle={() => setSave(o => ({ ...o, favs: flipFav(o.favs, g.id) }))} />
+      <div className="gc">
+        <button className="game-card" onClick={() => open(g.id)}>
+          <div className={`game-art ${g.art}`}><span className="abstract-icon">{g.icon}</span><GameCover id={g.id} /></div>
+          <div className="game-info"><div><span className="game-tag">{tag}</span><h3>{g.name}</h3><p>{hint}</p></div></div>
+        </button>
+        <FavStar className="fav-cover" lang={lang} on={(save.favs ?? []).includes(g.id)} onToggle={() => setSave(o => ({ ...o, favs: flipFav(o.favs, g.id) }))} />
+      </div>
       <button className="primary-button" onClick={() => open(g.id)}>{label}</button>
     </div>
   )

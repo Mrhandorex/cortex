@@ -232,7 +232,7 @@ function App() {
                 {id:'memory-duel', name:'Memory Duel', desc:'Match pairs, online or 2 to 4 players', tag:'ONLINE', icon:'◈', color:'duel-art'},
               ] as const).map(g => <div className="gc" key={g.id}><button className="game-card" onClick={() => setActiveGame(g.id)}>
                 <div className={`game-art ${g.color}`}><span className="abstract-icon">{g.icon}</span><GameCover id={g.id} /></div>
-                <div className="game-info"><div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{g.desc}</p></div><span className="arrow-circle"><ChevronRight size={17}/></span></div>
+                <div className="game-info"><div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{g.desc}</p></div></div>
               </button><FavStar className="fav-cover" lang={lang} on={isFav(g.id)} onToggle={() => toggleFav(g.id)} /></div>)}
             </section>
 
@@ -241,7 +241,7 @@ function App() {
               <div className="gc">
               <button className="game-card featured-game" onClick={() => setActiveGame('connect')}>
                 <div className="game-art connect-art"><div className="mini-grid">{Array.from({length: 9}, (_,i) => <span key={i} className={`mini-cell m${i}`}/>)}</div><GameCover id="connect" /></div>
-                <div className="game-info"><div><span className="game-tag">LOGIC</span><h3>Connect Logic</h3><p>Link matching colors</p></div><span className="arrow-circle"><ChevronRight size={17}/></span></div>
+                <div className="game-info"><div><span className="game-tag">LOGIC</span><h3>Connect Logic</h3><p>Link matching colors</p></div></div>
               </button>
               <FavStar className="fav-cover" lang={lang} on={isFav('connect')} onToggle={() => toggleFav('connect')} />
               </div>
@@ -255,7 +255,7 @@ function App() {
                 {id:'mini-sudoku', name:'Mini Sudoku', desc:'Fill the grid, 4x4 and 6x6', tag:'LOGIC', icon:'⊞', color:'sudoku-art'},
               ] as const).map(g => <div className="gc" key={g.id}><button className="game-card" onClick={() => setActiveGame(g.id)}>
                 <div className={`game-art ${g.color}`}><span className="abstract-icon">{g.icon}</span><GameCover id={g.id} /></div>
-                <div className="game-info"><div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{g.desc}</p></div><span className="arrow-circle"><ChevronRight size={17}/></span></div>
+                <div className="game-info"><div><span className="game-tag">{g.tag}</span><h3>{g.name}</h3><p>{g.desc}</p></div></div>
               </button><FavStar className="fav-cover" lang={lang} on={isFav(g.id)} onToggle={() => toggleFav(g.id)} /></div>)}
             </section>
 
