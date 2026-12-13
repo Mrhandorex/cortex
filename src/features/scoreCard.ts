@@ -211,10 +211,7 @@ export async function renderScoreCard(d: CardInput): Promise<Blob> {
   const flag = d.flag ? await flagPicture(d.region, d.flag) : null
   if (flag) {
     const fw = (flag as HTMLCanvasElement | HTMLImageElement).width, fh = (flag as HTMLCanvasElement | HTMLImageElement).height
-    const k = Math.min(96 / fw, 56 / fh), dw = fw * k, dh = fh * k
-    // a dark plate with a gold edge, so the flag never gets lost in the rays and rings behind it
-    c.save(); rr(c, W / 2 - dw / 2 - 16, 738 - dh / 2 - 12, dw + 32, dh + 24, 18)
-    c.fillStyle = 'rgba(5,8,22,.82)'; c.fill(); c.strokeStyle = 'rgba(245,200,110,.75)'; c.lineWidth = 2.5; c.stroke(); c.restore()
+    const k = Math.min(104 / fw, 64 / fh), dw = fw * k, dh = fh * k
     c.save(); c.globalAlpha = 1; c.drawImage(flag, W / 2 - dw / 2, 738 - dh / 2, dw, dh); c.restore()
   }
 
