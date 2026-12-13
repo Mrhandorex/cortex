@@ -278,7 +278,7 @@ function App() {
           {activeTab === 'Compete' && <CompetePage {...ctx} />}
           {activeTab === 'Ranking' && <RankingPage {...ctx} />}
           {activeTab === 'Store' && <StorePage {...ctx} />}
-          {activeTab === 'Profile' && <><ProfilePage {...ctx} extra={<ScoreExtras {...ctx} />} tabs={<ProfileTabs lang={lang} tab={ptab} setTab={setPtab} />} /><ProfileExtras {...ctx} tab={ptab} /></>}
+          {activeTab === 'Profile' && <><ProfilePage {...ctx} extra={<ScoreExtras {...ctx} />} tabs={<ProfileTabs lang={lang} tab={ptab} setTab={setPtab} />} hideScore={ptab === 'wallet'} /><ProfileExtras {...ctx} tab={ptab} /></>}
           {activeTab === 'Settings' && <SettingsPage {...ctx} />}
           {activeTab === 'Privacy' && <LegalPage kind="privacy" lang={lang} />}
           {activeTab === 'Terms' && <LegalPage kind="terms" lang={lang} />}
