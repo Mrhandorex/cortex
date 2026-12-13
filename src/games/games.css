@@ -294,3 +294,7 @@
   .cn-step p{font-size:12.5px;line-height:1.45}
   .cn-tp{width:82px}
 }
+
+/* No frame around a game: it sits directly on the page background */
+.main-area .game-panel{border:0;border-radius:0;background:none;box-shadow:none;padding:0;margin-bottom:12px}
+@media (max-width:760px){.main-area .game-panel{padding:0}}
