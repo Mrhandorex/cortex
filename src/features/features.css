@@ -310,3 +310,5 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .topbar .mobile-menu{background:none;border:0;border-radius:0;box-shadow:none;padding:6px;color:#dce6fb;-webkit-appearance:none;appearance:none}
 /* side menu close button: just the X, no white pill */
 .sidebar .mobile-close{background:none;border:0;border-radius:0;box-shadow:none;padding:6px;color:#dce6fb;-webkit-appearance:none;appearance:none}
+/* sidebar logo: the same sharp brain as the Home icon, no background and no glow */
+.brand .brand-logo{filter:none;background:none;flex:none}
