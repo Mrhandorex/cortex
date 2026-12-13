@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSwipeBack } from './lib/useSwipeBack'
-import { Brain, House, Trophy, Medal, Target, Store, UserRound, Sparkles, Play, ChevronRight, Zap, Menu, X, Settings as SettingsIcon } from 'lucide-react'
+import { Sparkles, Play, ChevronRight, Zap } from 'lucide-react'
 import { GAMES, type Lang } from './games'
 import { useCloud } from './features/cloud'
-import { SidebarAuth, AuthGate } from './features/Auth'
+import { AuthGate } from './features/Auth'
 import { SettingsPage } from './features/Settings'
 import { ProfileExtras, ProfileTabs, ScoreExtras, type ProfileTab } from './features/ProfileExtras'
-import { InstallButton } from './features/Install'
 import { applyPrefs, feedback } from './features/prefs'
 import { ShareCard, captureRef, useReferralClaim } from './features/Referral'
 import { Coin, CoinAmount, coinAmount } from './features/Coin'
@@ -15,6 +14,8 @@ import { GameCover } from './features/GameCover'
 import { FAV_EVENT, FavCtx, FavStar, flipFav } from './features/FavStar'
 import { readActivity, recordActivity, touchSince } from './features/activity'
 import { LegalPage, LEGAL_LINKS, asLang } from './features/Legal'
+import { AppNav, useNavLabels } from './shell/AppNav'
+import { Logo } from './design/parts'
 import { useSave, applyResult, nextStreak, streakBonus, EMPTY, GamesPage, CompetePage, RankingPage, StorePage, ProfilePage } from './features/Sections'
 
 type GameId = keyof typeof GAMES
@@ -75,8 +76,8 @@ function App() {
   }
   // swipe right = back: close the menu, else the open game's own Back button (it steps back inside the game), else the previous page (not while a dialog is open)
   useSwipeBack(() => {
-    if (document.querySelector('[role="dialog"]')) return
     if (mobileMenu) { setMobileMenu(false); return }
+    if (document.querySelector('[role="dialog"]')) return
     const b = document.querySelector<HTMLButtonElement>('.mg-bar button[data-back]')
     if (b) { b.click(); return }
     goBack()
@@ -119,15 +120,9 @@ function App() {
   useEffect(() => { applyPrefs() }, [])
   useReferralClaim(cloud, lang, notify)
 
-  const navItems = [
-    { id: 'Home', label: 'Home', icon: House },
-    { id: 'Games', label: t('games'), icon: Target },
-    { id: 'Compete', label: t('compete'), icon: Trophy },
-    { id: 'Ranking', label: t('ranking'), icon: Medal },
-    { id: 'Store', label: t('store'), icon: Store },
-    { id: 'Profile', label: t('profile'), icon: UserRound },
-    { id: 'Settings', label: t('settings'), icon: SettingsIcon },
-  ]
+  const label = useNavLabels(lang, t)
+  // One function for every navigation control (sidebar, rail, tab bar, More sheet): same rules as the old sidebar buttons.
+  const navTo = (id: string) => { setActiveTab(id); setActiveGame(null); setMobileMenu(false); window.scrollTo(0, 0); if (location.hash) history.replaceState(null, '', location.pathname) }
 
   const ActiveGame = activeGame ? GAMES[activeGame] : null
   const ctx = {
@@ -144,48 +139,19 @@ function App() {
   if (cloud.enabled && !cloud.email) return <AuthGate cloud={cloud} lang={lang} setLang={setLang} />
 
   return (
-    <div className={`app-shell ${rtl ? 'rtl' : ''}`}>
-      <aside className={`sidebar ${mobileMenu ? 'open' : ''}`}>
-        <div className="brand">
-          <Brain className="brand-logo" size={36} color="url(#cortex-grad)" strokeWidth={2.2} aria-hidden="true" />
-          <img className="brand-wordmark" src={`${import.meta.env.BASE_URL ?? '/'}brand/cortex-wordmark.png`} alt="CORTEX" />
-          <button className="mobile-close icon-button" onClick={() => setMobileMenu(false)} aria-label="Close menu"><X size={18}/></button>
-        </div>
-        <div className="sidebar-label">{t('menu')}</div>
-        <nav>
-          {navItems.map(item => {
-            const Icon = item.icon
-            return <button key={item.id} className={`nav-item ${activeTab === item.id ? 'active' : ''}`} onClick={() => { setActiveTab(item.id); setActiveGame(null); setMobileMenu(false); if (location.hash) history.replaceState(null, '', location.pathname) }}>
-              <Icon size={18} /><span>{item.id === 'Home' ? 'Home' : item.label}</span>{item.id === 'Compete' && <span className="nav-live">LIVE</span>}
-            </button>
-          })}
-        </nav>
-        <div className="sidebar-bottom">
-          <InstallButton lang={lang} />
-          <SidebarAuth cloud={cloud} lang={lang} onOpen={() => setMobileMenu(false)} />
-          {/* gradient shared by the Home icon: same colours as the CORTEX logo */}
-          <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs>
-            <linearGradient id="cortex-grad" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22">
-              <stop offset="0" stopColor="#35d6e8" /><stop offset=".55" stopColor="#a78bfa" /><stop offset="1" stopColor="#f5b94c" />
-            </linearGradient>
-          </defs></svg>
-          <div className="sidebar-legal" onClick={() => setMobileMenu(false)}><a href="#privacy">{LEGAL_LINKS[asLang(lang)].privacy}</a><span>·</span><a href="#terms">{LEGAL_LINKS[asLang(lang)].terms}</a></div>
-          <div className="sidebar-footer"><span className="status-dot"/> CORTEX v0.1.0 <span>•</span> Preview</div>
-        </div>
-      </aside>
-
-      {mobileMenu && <button className="scrim" onClick={() => setMobileMenu(false)} aria-label="Close menu" />}
+    <div className={`app-shell cx-shell ${rtl ? 'rtl' : ''}${!activeGame || activeTab !== 'Home' ? ' has-tabbar' : ''}`}>
+      <AppNav active={activeTab} inGame={!!(ActiveGame && activeTab === 'Home')} go={navTo} lang={lang} label={label} more={mobileMenu} setMore={setMobileMenu} cloud={cloud} />
 
       <main className="main-area">
-        <header className="topbar">
-          <button className="mobile-menu icon-button" onClick={() => setMobileMenu(true)} aria-label="Open menu"><Menu size={20}/></button>
-          <div className="breadcrumb"><span>Workspace</span><ChevronRight size={14}/><strong>{activeTab}</strong></div>
+        <header className="cx cx-glass app-top" dir={rtl ? 'rtl' : 'ltr'}>
+          <button className="app-top__logo" onClick={() => navTo('Home')} aria-label="CORTEX"><Logo h={22} /></button>
+          <div className="app-top__title">{activeTab === 'Privacy' ? LEGAL_LINKS[L4].privacy : activeTab === 'Terms' ? LEGAL_LINKS[L4].terms : label(activeTab)}</div>
           <div className="top-actions">
             <div className="coin-pill"><CoinAmount n={coins} lang={lang} size={22} /></div>
             <select value={lang} onChange={e => setLang(e.target.value)} aria-label={t('language')} className="language-select">
               <option value="EN">EN</option><option value="FR">FR</option><option value="ES">ES</option><option value="AR">عربي</option>
             </select>
-            <button className={'avatar-button' + (framed ? ' framed' : '')} aria-label="Profile" onClick={() => { setActiveTab('Profile'); setActiveGame(null) }} style={{ padding: 0, border: 0, background: 'none', width: framed ? 56 : 48, height: framed ? 56 : 48 }}><Avatar bare={!framed} size={framed ? 72 : 48} avatar={save.avatar} frame={save.frame} /></button>
+            <button className={'avatar-button' + (framed ? ' framed' : '')} aria-label={t('profile')} onClick={() => navTo('Profile')} style={{ padding: 0, border: 0, background: 'none', width: framed ? 56 : 48, height: framed ? 56 : 48 }}><Avatar bare={!framed} size={framed ? 72 : 48} avatar={save.avatar} frame={save.frame} /></button>
           </div>
         </header>
 

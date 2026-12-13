@@ -41,9 +41,10 @@ async function open(browser, lang) {
 // A phone page must never scroll sideways.
 const noSideScroll = page => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
 const goTab = async (page, id) => {
-  // on phones the sidebar is a drawer opened by the menu button
-  if (await page.locator('button.mobile-menu').isVisible()) await page.click('button.mobile-menu')
-  await page.locator('.nav-item').nth(PAGES.indexOf(id)).click({ timeout: 5000 })
+  // phones: the bottom tab bar has Home, Games, Store, Profile; Compete, Ranking and Settings are rows in the More sheet
+  const main = ['Home', 'Games', 'Store', 'Profile'], more = ['Compete', 'Ranking', 'Settings']
+  if (main.includes(id)) await page.locator('.app-tabbar .cx-tab').nth(main.indexOf(id)).click({ timeout: 5000 })
+  else { await page.click('.app-tabbar button[aria-haspopup]'); await page.locator('.app-sheet .cx-sheet__row').nth(more.indexOf(id)).click({ timeout: 5000 }) }
   await page.waitForTimeout(250)
 }
 
@@ -54,7 +55,13 @@ const goTab = async (page, id) => {
     let { ctx, page, errors } = await open(browser, lang)
     const rtl = await page.evaluate(() => !!document.querySelector('.app-shell.rtl'))
     check(lang, 'layout direction', rtl === (lang === 'AR'), rtl ? 'rtl' : 'ltr')
-    check(lang, 'sidebar has 7 pages', (await page.locator('.nav-item').count()) === 7)
+    check(lang, 'sidebar has 7 pages', (await page.locator('.app-side .cx-nav-item').count()) === 7)
+    check(lang, 'phone tab bar shows 5 tabs', (await page.locator('.app-tabbar .cx-tab').count()) === 5 && await page.locator('.app-tabbar').isVisible())
+    check(lang, 'sidebar and rail are hidden on a phone', !(await page.locator('.app-side').isVisible()) && !(await page.locator('.app-rail').isVisible()))
+    await page.click('.app-tabbar button[aria-haspopup]')
+    check(lang, 'More sheet opens with 3 pages', (await page.locator('.app-sheet .cx-sheet__row').count()) === 3 && await page.locator('.app-sheet').isVisible())
+    await page.keyboard.press('Escape'); await page.waitForTimeout(150)
+    check(lang, 'More sheet closes with Escape', !(await page.locator('.app-sheet').isVisible()))
     check(lang, 'Home shows 12 game cards', (await page.locator('.game-card').count()) === 12, String(await page.locator('.game-card').count()))
     check(lang, 'Home has no sideways scroll', await noSideScroll(page))
 
@@ -96,7 +103,8 @@ const goTab = async (page, id) => {
       const opened = await page.waitForSelector('.mg', { timeout: 6000 }).then(() => true).catch(() => false)
       await page.waitForTimeout(300)
       const fits = opened && await noSideScroll(page)
-      check(lang, `game opens: ${name}`, opened && fits && errors.length === 0, !opened ? 'did not open' : !fits ? 'sideways scroll' : errors[0] || '')
+      const noBar = (await page.locator('.app-tabbar').count()) === 0
+      check(lang, `game opens: ${name}`, opened && fits && noBar && errors.length === 0, !opened ? 'did not open' : !fits ? 'sideways scroll' : !noBar ? 'tab bar still visible in game' : errors[0] || '')
       await ctx.close()
     }
   }

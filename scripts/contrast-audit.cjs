@@ -83,7 +83,7 @@ const PAIRS = [
 // Guard: hard-coded white text/fills are only allowed where a pair above covers them.
 const WHITE_OK = ['.cx-btn--violet', '.cx-badge--glass', '.cx-game__fav']
 // gaming.css is also linted below
-const cssSrc = ['components.css', 'gaming.css'].map(f => fs.readFileSync(path.join(__dirname, '../src/design/' + f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '')
+const cssSrc = ['design/components.css', 'design/gaming.css', 'shell/shell.css'].map(f => fs.readFileSync(path.join(__dirname, '../src/' + f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '')
 const whiteLint = []
 for (const m of cssSrc.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
   if (/(^|[\s;:])(#fff\b|#ffffff\b|white(?![-\w])|rgba\(255,\s*255,\s*255,\s*\.[5-9]\d*\))/i.test(m[2].replace(/box-shadow:[^;]*;?/g, '').replace(/inset[^;]*/g, '')) && !WHITE_OK.some(k => m[1].includes(k))) whiteLint.push(m[1].trim())
