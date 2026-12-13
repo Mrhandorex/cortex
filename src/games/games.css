@@ -303,3 +303,6 @@
 .cn-cube{filter:drop-shadow(0 3px 9px rgba(130,120,255,.35))}
 .cn-net-svg{filter:drop-shadow(0 2px 7px rgba(110,150,255,.25))}
 .cn-fold svg{filter:drop-shadow(0 3px 10px rgba(130,120,255,.3))}
+
+/* Odd One Out: the glossy shapes come with their own glow, drawn from the atlas */
+.oo-cell .oo-spr{aspect-ratio:1/1;height:auto;background-repeat:no-repeat;filter:none;transition:transform .15s}
