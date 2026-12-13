@@ -250,3 +250,17 @@
 .cn-fold svg{width:100%;height:230px;display:block}
 .cn-range{width:92%;accent-color:#a78bfa}
 .cn-fold-note{font-size:13px;opacity:.8;text-align:center;direction:inherit}
+
+/* Cube Fold: compact, so the whole round fits on a phone screen without scrolling */
+.mg:has(.cn) .mg-hint:empty{display:none}
+.mg:has(.cn) .mg-bar{margin-bottom:6px}
+.cn{gap:8px}
+.cn-net{width:min(100%,230px);padding:8px}
+.cn-net-svg{max-height:min(128px,16dvh)}
+.cn-q{font-size:14px}
+.cn-opts{gap:8px}
+.cn-opt{padding:4px}
+.cn-cube{max-height:min(104px,13dvh)}
+.cn .mg-btns{margin-top:4px}
+.cn .mg-msg{margin-top:2px;min-height:0}
+.cn-fold svg{height:min(230px,30dvh)}

@@ -213,7 +213,7 @@ function Game({ lang, onComplete, onExit, again }: P) {
   const lastOne = lives <= 0 || level >= MAX_LEVEL
 
   return (
-    <Shell lang={lang} title={x.cnT} hint={x.cnH} stats={`${t.level} ${level} · ${t.score} ${score}`} onExit={onExit}>
+    <Shell lang={lang} title={x.cnT} hint="" stats={`${t.level} ${level} · ${t.score} ${score}`} onExit={onExit}>
       {tut ? (
         <Tutorial lang={lang} onClose={closeTut} />
       ) : phase === 'over' ? (
