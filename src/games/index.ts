@@ -1,5 +1,6 @@
 import './games.css'
 import ConnectLogic from './ConnectLogic'
+import CubeNet from './CubeNet'
 import DotsBoxes from './DotsBoxes'
 import DropFour from './DropFour'
 import Matchstick from './Matchstick'
@@ -26,4 +27,5 @@ export const GAMES = {
   'drop-four': DropFour,
   'dots-boxes': DotsBoxes,
   'memory-duel': MemoryDuel,
+  'cube-net': CubeNet,
 }

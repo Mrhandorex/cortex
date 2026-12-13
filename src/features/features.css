@@ -224,6 +224,7 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .duel-art{background:linear-gradient(135deg,#2a2347,#3a2a4d)}
 .water-art{background:linear-gradient(135deg,#142b45,#2a2347)}
 .sudoku-art{background:linear-gradient(135deg,#142b45,#1c3a4d)}
+.cube-art{background:linear-gradient(135deg,#1a2147,#143a4a)}
 .gate{min-height:100vh;display:grid;place-items:center;padding:20px;background:#070d1c}
 .gate-card{position:static;width:min(100%,400px)}
 .gate-brand{display:flex;align-items:center;gap:12px;font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:3px;font-size:20px}

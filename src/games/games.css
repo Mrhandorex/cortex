@@ -223,3 +223,18 @@
 .sd-pad button:disabled{opacity:.25;cursor:default}
 @keyframes sd-shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 @media (prefers-reduced-motion:reduce){.sd-cell.bad{animation:none}}
+
+/* Cube Fold */
+.cn{display:flex;flex-direction:column;gap:12px;align-items:center}
+.cn .wp-meta{align-self:stretch}
+.cn-net{width:min(100%,300px);padding:12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(160,190,240,.2);direction:ltr}
+.cn-net-svg{display:block;width:100%;height:auto;max-height:220px}
+.cn-q{font-weight:700;text-align:center}
+.cn-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,360px);direction:ltr}
+.cn-opt{padding:8px;border-radius:14px;border:2px solid rgba(160,190,240,.25);background:rgba(255,255,255,.05);display:grid;place-items:center}
+.cn-opt:active:not(:disabled){transform:scale(.97)}
+.cn-cube{width:100%;height:auto;max-height:150px;display:block}
+.cn-opt.ok{border-color:#48d6a0;background:rgba(72,214,160,.14)}
+.cn-opt.bad{border-color:#ef5b7a;background:rgba(239,91,122,.14)}
+.cn-opt.gone{opacity:.2}
+.cn-good{color:#6ce0b1}.cn-miss{color:#ffb3c0}
