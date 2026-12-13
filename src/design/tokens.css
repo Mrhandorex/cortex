@@ -1,0 +1,178 @@
+/* =====================================================================
+   CORTEX design system, tokens  (Phase 1, preview only)
+   Every name starts with --cx- so nothing here can touch the current pages.
+   Dark theme only. Values are the single source of truth: components.css
+   and the future page restyles read these variables and never hard-code a colour.
+   ===================================================================== */
+
+:root {
+  /* ---- Colour: navy scale (backgrounds and surfaces) ---- */
+  --cx-navy-950: #060A18;   /* Primary background, Deep Navy */
+  --cx-navy-900: #0B1431;   /* Secondary background, Midnight Blue */
+  --cx-navy-850: #0F1B3C;   /* Surface 1: cards, panels */
+  --cx-navy-800: #15244F;   /* Surface 2: raised, modals, inputs on hover */
+  --cx-navy-700: #1C2F63;   /* Surface 3: hover, selected rows */
+
+  /* ---- Colour: borders ---- */
+  --cx-line-subtle: #1E2E5C;
+  --cx-line: #2C4280;
+  --cx-line-strong: #4260AA;
+
+  /* ---- Colour: accents ---- */
+  --cx-cyan-300: #8FEAFA;
+  --cx-cyan-400: #5BE0F6;
+  --cx-cyan-500: #22CDEB;   /* Primary accent, Electric Cyan */
+  --cx-cyan-600: #12A9C7;
+  --cx-cyan-700: #0E7F99;
+
+  --cx-turquoise-400: #5CEAD0;
+  --cx-turquoise-500: #2DE0C0;
+  --cx-turquoise-600: #17B89B;
+
+  --cx-violet-400: #A99BFF;
+  --cx-violet-500: #8269FF; /* Secondary accent, Violet */
+  --cx-violet-600: #6650E6;
+
+  --cx-purple-400: #C08BFF;
+  --cx-purple-500: #A25BF2; /* Purple, highlights */
+  --cx-purple-600: #8340D6;
+
+  /* ---- Colour: text ---- */
+  --cx-text: #EDF2FF;            /* Text primary */
+  --cx-text-2: #A3B3D6;          /* Text secondary */
+  --cx-text-3: #7587B0;          /* Text tertiary: captions and hints on Deep Navy, Midnight Blue and Surface 1 only */
+  --cx-text-disabled: #4C5C85;
+  --cx-text-on-accent: #060A18;  /* Text on cyan / turquoise fills */
+
+  /* ---- Colour: status ---- */
+  --cx-success: #38D996;
+  --cx-warning: #F6B73C;
+  --cx-error: #F2607D;
+  --cx-info: var(--cx-cyan-500);
+  --cx-success-bg: rgba(56, 217, 150, .12);
+  --cx-warning-bg: rgba(246, 183, 60, .12);
+  --cx-error-bg: rgba(242, 96, 125, .12);
+  --cx-info-bg: rgba(34, 205, 235, .12);
+  --cx-violet-bg: rgba(130, 105, 255, .16);
+
+  /* ---- Gradients ---- */
+  --cx-grad-brand: linear-gradient(135deg, #22CDEB 0%, #2DE0C0 100%);                  /* primary buttons, progress */
+  --cx-grad-aurora: linear-gradient(120deg, #22CDEB 0%, #6C7CFF 52%, #A25BF2 100%);   /* signature, used sparingly */
+  --cx-grad-violet: linear-gradient(135deg, #8269FF 0%, #A25BF2 100%);                /* decorative only: no text on it */
+  --cx-grad-violet-solid: linear-gradient(135deg, #6650E6 0%, #8340D6 100%);          /* premium buttons: white text, 5.4:1 or better */
+  --cx-grad-surface: linear-gradient(180deg, #15244F 0%, #0F1B3C 100%);
+  --cx-grad-sheen: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, 0) 42%);
+  --cx-grad-scrim: linear-gradient(180deg, rgba(6, 10, 24, 0) 0%, rgba(6, 10, 24, .92) 100%); /* text over covers */
+  --cx-grad-atmosphere:
+    radial-gradient(900px 480px at 88% -12%, rgba(130, 105, 255, .18), transparent 62%),
+    radial-gradient(820px 460px at -4% -6%, rgba(34, 205, 235, .12), transparent 62%),
+    #060A18;
+
+  /* ---- Radius ---- */
+  --cx-r-xs: 6px;    /* chips, small tags */
+  --cx-r-sm: 10px;   /* small buttons, badges */
+  --cx-r-md: 14px;   /* buttons, inputs */
+  --cx-r-lg: 18px;   /* cards */
+  --cx-r-xl: 24px;   /* modals, sheets, hero cards */
+  --cx-r-2xl: 32px;
+  --cx-r-full: 999px;
+
+  /* ---- Shadows (navy-tinted, never pure black) ---- */
+  --cx-shadow-1: 0 1px 2px rgba(2, 6, 20, .5);
+  --cx-shadow-2: 0 6px 16px -6px rgba(2, 6, 20, .6);
+  --cx-shadow-3: 0 16px 40px -14px rgba(2, 6, 20, .7);
+  --cx-shadow-4: 0 32px 80px -24px rgba(2, 6, 20, .85);
+  --cx-hl: inset 0 1px 0 rgba(255, 255, 255, .06);                       /* top edge highlight */
+  --cx-ring: 0 0 0 1px rgba(34, 205, 235, .45), 0 10px 28px -12px rgba(34, 205, 235, .4); /* the only glow */
+
+  /* ---- Glass (navigation, sheets, popovers only) ---- */
+  --cx-glass-bg: rgba(11, 20, 49, .74);
+  --cx-glass-line: rgba(143, 170, 235, .16);
+  --cx-glass-blur: 16px;
+
+  /* ---- Spacing (4 px base) ---- */
+  --cx-s-1: 4px;  --cx-s-2: 8px;  --cx-s-3: 12px; --cx-s-4: 16px; --cx-s-5: 20px;
+  --cx-s-6: 24px; --cx-s-8: 32px; --cx-s-10: 40px; --cx-s-12: 48px; --cx-s-16: 64px;
+
+  /* ---- Motion ---- */
+  --cx-dur-instant: 90ms;   /* press feedback */
+  --cx-dur-fast: 140ms;     /* hover, focus, colour */
+  --cx-dur-base: 220ms;     /* most transitions, tab change */
+  --cx-dur-slow: 360ms;     /* sheets, modals, page elements entering */
+  --cx-dur-page: 480ms;     /* page transition, big hero entrance */
+  --cx-ease-standard: cubic-bezier(.2, 0, 0, 1);
+  --cx-ease-out: cubic-bezier(0, 0, .2, 1);        /* things entering */
+  --cx-ease-in: cubic-bezier(.4, 0, 1, 1);         /* things leaving */
+  --cx-ease-spring: cubic-bezier(.34, 1.3, .64, 1); /* small pops only */
+
+  /* ---- Layers ---- */
+  --cx-z-sticky: 20; --cx-z-nav: 30; --cx-z-drawer: 40; --cx-z-modal: 50; --cx-z-toast: 60;
+
+  /* ---- Layout ---- */
+  --cx-bp-tablet: 640px;     /* reference values: media queries cannot read variables */
+  --cx-bp-desktop: 1024px;
+  --cx-bp-wide: 1440px;
+  --cx-tabbar-h: 64px;
+  --cx-sidebar-w: 264px;
+  --cx-rail-w: 76px;
+  --cx-content-max: 1200px;
+  --cx-touch: 44px;          /* minimum tap target */
+
+  /* ---- Typography ---- */
+  /* The browser picks glyphs one by one: Latin from Space Grotesk / DM Sans, Arabic from IBM Plex Sans Arabic. */
+  --cx-font-head: 'Space Grotesk', 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --cx-font-body: 'DM Sans', 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  --cx-fs-display: clamp(30px, 6vw, 46px);
+  --cx-fs-h1: clamp(26px, 4.4vw, 34px);
+  --cx-fs-h2: clamp(21px, 3.2vw, 26px);
+  --cx-fs-h3: 19px;
+  --cx-fs-h4: 16.5px;
+  --cx-fs-body-lg: 16px;
+  --cx-fs-body: 15px;
+  --cx-fs-small: 13px;
+  --cx-fs-caption: 12px;
+  --cx-fs-overline: 11px;
+}
+
+/* ---- Base surface for any page that opts in with class="cx" ---- */
+.cx {
+  color: var(--cx-text);
+  background: var(--cx-grad-atmosphere);
+  font-family: var(--cx-font-body);
+  font-size: var(--cx-fs-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-synthesis: none;
+}
+.cx *, .cx *::before, .cx *::after { box-sizing: border-box; }
+
+/* ---- Text styles ---- */
+.cx-display, .cx-h1, .cx-h2, .cx-h3, .cx-h4 { font-family: var(--cx-font-head); margin: 0; color: var(--cx-text); }
+.cx-display { font-size: var(--cx-fs-display); line-height: 1.05; font-weight: 700; letter-spacing: -.02em; }
+.cx-h1 { font-size: var(--cx-fs-h1); line-height: 1.12; font-weight: 700; letter-spacing: -.015em; }
+.cx-h2 { font-size: var(--cx-fs-h2); line-height: 1.2; font-weight: 600; letter-spacing: -.01em; }
+.cx-h3 { font-size: var(--cx-fs-h3); line-height: 1.3; font-weight: 600; }
+.cx-h4 { font-size: var(--cx-fs-h4); line-height: 1.35; font-weight: 600; }
+.cx-body-lg { font-size: var(--cx-fs-body-lg); line-height: 1.55; }
+.cx-body { font-size: var(--cx-fs-body); line-height: 1.5; }
+.cx-small { font-size: var(--cx-fs-small); line-height: 1.45; color: var(--cx-text-2); }
+.cx-caption { font-size: var(--cx-fs-caption); line-height: 1.4; color: var(--cx-text-3); }
+.cx-overline { font-family: var(--cx-font-head); font-size: var(--cx-fs-overline); line-height: 1.3; font-weight: 600; color: var(--cx-cyan-400); text-transform: uppercase; letter-spacing: .1em; }
+.cx-muted { color: var(--cx-text-2); }
+.cx-num { font-family: var(--cx-font-head); font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; }
+
+/* ---- Arabic and right-to-left ---- */
+/* Arabic joins letters, so tracking and capitals are switched off, and lines get more air. */
+.cx[dir='rtl'] { line-height: 1.65; }
+.cx[dir='rtl'] .cx-display, .cx[dir='rtl'] .cx-h1, .cx[dir='rtl'] .cx-h2 { letter-spacing: 0; line-height: 1.3; }
+.cx[dir='rtl'] .cx-overline { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+.cx[dir='rtl'] .cx-h3, .cx[dir='rtl'] .cx-h4 { line-height: 1.5; }
+.cx[dir='rtl'] .cx-flip { transform: scaleX(-1); }   /* mirror arrows and chevrons */
+
+/* ---- Reduced motion: no movement, instant state changes ---- */
+@media (prefers-reduced-motion: reduce) {
+  .cx *, .cx *::before, .cx *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+.reduce-motion .cx *, .reduce-motion .cx *::before, .reduce-motion .cx *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
