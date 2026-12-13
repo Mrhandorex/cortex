@@ -308,3 +308,5 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 
 /* top bar menu button: just the three lines, no white pill around them */
 .topbar .mobile-menu{background:none;border:0;border-radius:0;box-shadow:none;padding:6px;color:#dce6fb;-webkit-appearance:none;appearance:none}
+/* side menu close button: just the X, no white pill */
+.sidebar .mobile-close{background:none;border:0;border-radius:0;box-shadow:none;padding:6px;color:#dce6fb;-webkit-appearance:none;appearance:none}
