@@ -6,7 +6,7 @@ import { ItemSheet } from './ItemSheet'
 import { GameCover } from './GameCover'
 import { last7, readDays, type DayStat } from './activity'
 import type { Cloud, Invites, Ranks } from './cloud'
-import { LOCALE, readInfo } from './info'
+import { LOCALE, detectRegion, flagOf, readInfo } from './info'
 import { renderScoreCard } from './scoreCard'
 import { Coin, coinName, coinText, UNIT, type Tier } from './Coin'
 
@@ -88,7 +88,7 @@ export function ScoreExtras(ctx: Ctx) {
         ...(rk.best ? [{ label: `${s.rankBest} · ${game(rk.best.game)}`, value: of(rk.best.rank, rk.best.players) }] : []),
       ] : []
       const blob = await renderScoreCard({
-        lang: ctx.lang, aka: readInfo(cloud).aka, avatar: save.avatar, frame: save.frame, coins: save.coins,
+        lang: ctx.lang, aka: readInfo(cloud).aka, flag: flagOf(readInfo(cloud).region || detectRegion()), avatar: save.avatar, frame: save.frame, coins: save.coins,
         played: save.played, best: total, streakNow: liveStreak(save), streakBest: Math.max(save.bestStreak ?? 0, liveStreak(save)), days: save.days,
         week: last7().map(day => ({ day, xp: week[day]?.xp ?? 0 })), weekTitle: s.weekT, rankTitle: s.rankT, ranks,
       })

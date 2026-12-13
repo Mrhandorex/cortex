@@ -14,7 +14,7 @@ const L: Record<Lang4, { score: string; played: string; best: string; streakNow:
 }
 
 export type CardInput = {
-  lang: string; aka: string; avatar: string; frame: string; coins: number
+  lang: string; aka: string; flag: string; avatar: string; frame: string; coins: number
   played: number; best: number; streakNow: number; streakBest: number; days: number
   week: { day: string; xp: number }[]; weekTitle: string
   rankTitle: string; ranks: { label: string; value: string }[]
@@ -180,23 +180,31 @@ export async function renderScoreCard(d: CardInput): Promise<Blob> {
   raysAndRings(c, 540, 440)
   await drawAvatar(c, 540, 440, 520, d.avatar, d.frame)
 
+  // the user's flag, centred between the picture and the AKA (the flag only, no country name)
+  if (d.flag) {
+    c.save(); c.direction = 'ltr'; c.textAlign = 'center'; c.textBaseline = 'middle'
+    c.font = `64px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`
+    c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 14; c.shadowOffsetY = 3
+    c.fillText(d.flag, W / 2, 738); c.restore()
+  }
+
   const aka = d.aka.trim()
-  if (aka) text(c, aka, W / 2, 800, { font: SERIF, px: 78, fill: gold(c, W / 2, 800, 800, 78), glow: 'rgba(245,185,76,.5)', maxW: 860, gap: isArabic(aka) ? 0 : 3 })
+  if (aka) text(c, aka, W / 2, 836, { font: SERIF, px: 78, fill: gold(c, W / 2, 800, 836, 78), glow: 'rgba(245,185,76,.5)', maxW: 860, gap: isArabic(aka) ? 0 : 3 })
 
   // coins pill
   const ca = coinAmount(d.coins)
   const coinImg = await loadImg(`${BASE}coins/${ca.tier}.webp`)
   const label = `${ca.text} ${coinName(lang, ca.tier)}`
   c.font = `700 56px ${SANS}`
-  const tw = c.measureText(label).width, pw = tw + 64 + 56 + 36, px0 = W / 2 - pw / 2, py = 842
+  const tw = c.measureText(label).width, pw = tw + 64 + 56 + 36, px0 = W / 2 - pw / 2, py = 870
   c.save(); rr(c, px0, py, pw, 92, 46)
   c.fillStyle = 'rgba(255,255,255,.07)'; c.fill(); c.strokeStyle = 'rgba(245,200,110,.55)'; c.lineWidth = 2.5; c.stroke(); c.restore()
   if (coinImg) c.drawImage(coinImg, px0 + 24, py + 14, 64, 64)
   c.direction = 'ltr'; c.textAlign = 'left'; c.fillStyle = '#fff'; c.font = `700 56px ${SANS}`
   c.fillText(label, px0 + 24 + 64 + 16, py + 65)
 
-  divider(c, 988)
-  text(c, t.score.toUpperCase(), W / 2, 1046, { font: SERIF, px: 40, fill: '#f5c86e', gap: 14 })
+  divider(c, 1004)
+  text(c, t.score.toUpperCase(), W / 2, 1056, { font: SERIF, px: 40, fill: '#f5c86e', gap: 14 })
 
   // the Score branch: bare figures, no frames
   const stat = (n: number | string, lab: string, x: number, y: number) => {
