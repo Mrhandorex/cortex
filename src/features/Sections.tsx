@@ -5,6 +5,7 @@ import { CoinAmount } from './Coin'
 import { ItemSheet } from './ItemSheet'
 import { GameCover } from './GameCover'
 import { FavStar, flipFav } from './FavStar'
+import { StoreCarousel, type CfItem } from './StoreCarousel'
 import type { BoardRow, Cloud } from './cloud'
 import { feedback } from './prefs'
 import { readInfo } from './info'
@@ -235,32 +236,34 @@ export function StorePage({ save, setSave, notify, t, lang, cloud }: Ctx) {
     if (!has) feedback('buy')
   }
   const [sheet, setSheet] = useState<{ kind: 'avatar' | 'frame'; id: string; price: number } | null>(null)
-  const card = (kind: 'avatar' | 'frame', v: string, price: number) => {
+  // one shelf item: the picture, its name and its state (price / owned / on)
+  const item = (kind: 'avatar' | 'frame', v: string, price: number): CfItem => {
     const on = save[kind] === v, has = save.owned.includes(kind + v)
-    return (
-      <div key={kind + v} className={'sx-item' + (on ? ' on' : has ? ' owned' : '')} role="button" tabIndex={on ? -1 : 0} aria-disabled={on}
-        aria-label={on ? x.on : has ? x.equip : `${x.buy} ${price}`}
-        onClick={() => { if (!on) setSheet({ kind, id: v, price }) }}
-        onKeyDown={e => { if (!on && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setSheet({ kind, id: v, price }) } }}>
-        {kind === 'frame'
-          ? <Avatar size={132} frame={v} empty />
-          : <Avatar size={132} avatar={v} />}
-        {/^[efz]-/.test(v) && <span className="sx-name">{avatarName(v, lang)}</span>}
-        <span className="sx-tag">{on ? x.on : has ? x.equip : <CoinAmount n={price} lang={lang} size={18} />}</span>
-      </div>
-    )
+    return {
+      id: kind + v, on,
+      art: kind === 'frame' ? <Avatar size={150} frame={v} empty /> : <Avatar size={150} avatar={v} />,
+      name: /^[efz]-/.test(v) ? avatarName(v, lang) : undefined,
+      tag: on ? x.on : has ? x.equip : <CoinAmount n={price} lang={lang} size={16} />,
+      aria: on ? x.on : has ? x.equip : `${x.buy} ${price}`,
+      open: () => setSheet({ kind, id: v, price }),
+    }
+  }
+  // the shelf starts on the item that is on now
+  const shelf = (kind: 'avatar' | 'frame', list: { id: string; price: number }[], tone: 'zodiac' | 'gods' | 'frames') => {
+    const at = list.findIndex(i => i.id === save[kind])
+    return <StoreCarousel tone={tone} start={Math.max(0, at)} items={list.map(i => item(kind, i.id, i.price))} />
   }
   return (
     <>
       <Head eyebrow={<CoinAmount n={save.coins} lang={lang} size={20} />} title={t('store')} />
       <h2 className="sx-title">{x.allAvatars}</h2>
       <div className="sx-sub">{x.avatars}</div>
-      <div className="sx-grid">{ZODIAC_AVATARS.map(a => card('avatar', a.id, a.price))}</div>
+      {shelf('avatar', ZODIAC_AVATARS, 'zodiac')}
       <div className="sx-sub">{x.gods}</div>
-      <div className="sx-grid">{GOD_AVATARS.map(a => card('avatar', a.id, a.price))}</div>
+      {shelf('avatar', GOD_AVATARS, 'gods')}
       <h2 className="sx-title">{x.frames}</h2>
       <div className="sx-sub">{x.zodiacFrames}</div>
-      <div className="sx-grid">{FRAMES.map(f => card('frame', f.id, f.price))}</div>
+      {shelf('frame', FRAMES, 'frames')}
       {sheet && <ItemSheet item={sheet} lang={lang} on={save[sheet.kind] === sheet.id}
         price={save.owned.includes(sheet.kind + sheet.id) ? undefined : sheet.price}
         onClose={() => setSheet(null)}

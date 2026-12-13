@@ -315,3 +315,29 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .brand .brand-logo{filter:none;background:none;flex:none}
 /* sidebar wordmark: the CORTEX logo with the brain as the O, transparent background */
 .brand .brand-wordmark{display:block;height:19px;width:auto;max-width:100%}
+
+/* Store shelves: cover-flow with a big middle card, smaller cards at the sides and dots underneath */
+.cf{position:relative;--cw:min(56vw,232px);margin:2px 0 26px}
+.cf-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px calc(50% - var(--cw) / 2) 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.cf-track::-webkit-scrollbar{display:none}
+.cf-card{--d:0;flex:0 0 var(--cw);height:calc(var(--cw) * 1.2);scroll-snap-align:center;scroll-snap-stop:always;box-sizing:border-box;padding:14px 16px 12px;border-radius:24px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;cursor:pointer;position:relative;overflow:hidden;
+  background:var(--cf-bg);box-shadow:0 16px 32px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.07);
+  transform:scale(calc(1 - .12 * var(--d)));opacity:calc(1 - .5 * var(--d));transition:transform .12s ease-out,opacity .12s ease-out;outline:none;-webkit-tap-highlight-color:transparent}
+.cf-card:focus-visible{box-shadow:0 16px 32px rgba(0,0,0,.45),0 0 0 2px rgba(53,214,232,.7)}
+.cf-zodiac{--cf-bg:linear-gradient(160deg,#1b2a52,#2b2152)}
+.cf-gods{--cf-bg:linear-gradient(160deg,#3a2f1c,#1b2b3d)}
+.cf-frames{--cf-bg:linear-gradient(160deg,#12333d,#1b2249)}
+.cf-art{flex:1;display:grid;place-items:center;min-height:0}
+.cf-art .av{margin:0}
+.cf-name{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:#fff;line-height:1.1;text-align:start}
+.cf-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.16);font-size:10px;letter-spacing:1.2px;color:#9fb0cc}
+.cf-tag{display:inline-flex;align-items:center;letter-spacing:0;font-size:12px;color:#dfe9fb}
+.cf-card.on .cf-tag{color:#6fe3f2}
+.cf-dots{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;padding-top:6px}
+.cf-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.2);transition:width .2s,background .2s;cursor:pointer}
+.cf-dots i.on{width:20px;border-radius:7px;background:#8fa3c8}
+.cf-nav{position:absolute;top:44%;width:38px;height:38px;border-radius:50%;border:0;background:rgba(10,16,31,.7);color:#e8f0ff;font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(6px)}
+.cf-prev{left:6px}.cf-next{right:6px}
+@media (hover:none){.cf-nav{display:none}}
+@media (max-width:760px){.cf{margin-inline:-17px}}
+@media (prefers-reduced-motion:reduce){.cf-card,.cf-dots i{transition:none}}
