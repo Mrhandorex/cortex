@@ -107,3 +107,21 @@ Not touched: Supabase, `cloud.tsx`, SQL, wallet and purchase code, game code and
 Checks: `scripts/account.cjs` (new, 288 checks: four languages x four widths, real numbers, RTL, no sideways scroll on Profile/Wallet/Settings/Legal, switches, contents list, Terms), smoke 128/128, market 124/124, home-games 88/88, tablet-nav all pass, contrast 140/140 (13 new pairs, `account.css` added to the white guard), sign-in harness (tabs, inputs, Google call, e-mail call, Terms/Privacy view) OK. Real `tsc -b` and `vite build` run on Vercel only (no network here).
 
 Known limitations: fonts could not be loaded here, so heading screenshots use a fallback face; `viewport-fit=cover` is still unchecked on a real iPhone; the Apple button's official script is blocked in this sandbox (the fallback glyph shows in local screenshots); `SidebarAuth` only shows its Sign out button because the gate hides the sign-in window; the Coins figure uses the shared `CoinAmount` format (5,420 shows as 5.42), as everywhere else in the app.
+
+## Milestone 5 notes (In-game experience and surroundings)
+
+What changed (look only, one shared layer so all 12 games follow):
+- `src/games/surround.css` (new, tokens only, every rule starts with `.mg`). It never touches board or puzzle classes (`cl-*`, `oo-*`, `mf-tile/board`, `pm-*`, `mx-*`, `wp-tube/board`, `sd-*`, `db-*`, `md-*`, `c4-*`, `cn-net/opts/cube`).
+- Header (`Shell` in `shared.tsx`): icon Back button with text on tablet and desktop, game title in the heading font, "Level 3 · Score 120" shown as small chips (the same string, split at " · "), favourite star. Back arrow flips in Arabic.
+- How-to line: calmer text with a cyan accent on the start side.
+- Buttons around the board (Hint, Reset, Start, Next, Again, Back): CORTEX secondary and primary (brand gradient) styles, disabled state.
+- Status pieces: lives (rose pill), Memory Flash dots, Matchstick moves, Water Pour meta, Connect Logic and Odd One Out and Riddle Lab progress bars, Riddle Lab level map states.
+- Pre-game panels that already exist: the Versus menu (mode, difficulty, opponents, Start), Cube Fold how-to steps, Memory Flash and Water Pour Start, Riddle Lab map. Online search / wait / no-opponent screens only get the new buttons.
+- Result panels (`End`, Versus `Result`, `OnlineEnd`): one card with a title, the score, the reward and the actions. Only real values are shown (the score, `floor(score / 10)` coins from the existing `End`, the existing Versus reward and "friendly match" text). No new numbers, ranks or statistics.
+- Markup edits are class names and the header structure only. The `End` effect that calls `onComplete`, the coin formula, `scoreFor`, `outcomeOf` and every game component are unchanged.
+
+Not changed: game boards, puzzles, rules, difficulty, scoring, rewards, coins, purchases, wallet, Supabase, authentication, SQL.
+
+Checks: `scripts/games-surround.cjs` (new, 192 openings: 12 games x 4 languages x 4 widths; header Back + title, direction, no sideways scroll, no script errors, Back leaves the game, and on phones the page is not taller than before the redesign, measured per language in `games-surround.baseline.json`), contrast 161 pairs (12 new, `games/surround.css` added to the white guard), smoke 128/128, market 124/124, home-games 88/88, tablet-nav all pass, account 288/288.
+
+Known limitations: the app has no pause menu, exit confirmation or restart dialog today (Back leaves at once, a versus Back returns to the menu, online has Resign), so none were redesigned or added; adding them would change behaviour and is left for a decision. There is no timer urgency colour because it would need changes inside the game components. Fonts could not be loaded in the sandbox, so heading screenshots use a fallback face. Arabic coin text keeps the existing string.

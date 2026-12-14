@@ -1,0 +1,131 @@
+/* The pages around the games (Phase 2, milestone 5): header, how-to line, status pieces, buttons, menus, result panel.
+   Design-system tokens only. Nothing here touches a board: board and puzzle rules (cl-, oo-, mf-, pm-, mx-, wp-, rl-opts, sd-, db-, md-, c4-, cn-net/opts/cube)
+   stay in games.css and are not overridden. Sizes of the surround are kept equal to the old ones so the board still fits a phone screen. */
+
+/* ---------- header ---------- */
+.mg { color: var(--cx-text); }
+.mg .mg-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 10px; min-height: 44px; }
+.mg .mg-bar h2 { flex: 1 1 auto; min-width: 0; margin: 0; font-family: var(--cx-font-head); font-size: 18px; font-weight: 600; line-height: 1.25; letter-spacing: -.005em; overflow-wrap: anywhere; color: var(--cx-text); }
+.mg[dir='rtl'] .mg-bar h2 { letter-spacing: 0; line-height: 1.4; }
+.mg .mg-bar .mg-back { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; height: 44px; padding: 0 14px; border-radius: var(--cx-r-md);
+  border: 1px solid var(--cx-line); background: var(--cx-navy-800); color: var(--cx-text); font: 600 14px/1 var(--cx-font-body); box-shadow: var(--cx-hl);
+  transition: background-color var(--cx-dur-fast) var(--cx-ease-standard), border-color var(--cx-dur-fast) var(--cx-ease-standard), transform var(--cx-dur-instant) var(--cx-ease-standard); }
+.mg .mg-bar .mg-back:hover { background: var(--cx-navy-700); border-color: var(--cx-line-strong); }
+.mg .mg-bar .mg-back:active { transform: scale(.97); }
+.mg .mg-bar .mg-back:focus-visible { outline: 2px solid var(--cx-cyan-400); outline-offset: 2px; }
+.mg[dir='rtl'] .mg-back svg { transform: scaleX(-1); }
+@media (max-width: 520px) {
+  .mg .mg-bar .mg-back { padding: 0; width: 44px; } .mg .mg-bar .mg-back__t { display: none; }
+  /* phone: one row. The title may take two lines, the chips stay small so the page is not taller than before */
+  .mg .mg-bar { min-height: 40px; flex-wrap: nowrap; }
+  .mg .mg-chip { min-height: 0; padding: 0; background: none; font-size: 12px; }
+  .mg .mg-chip + .mg-chip::before { content: '·'; margin-inline-end: 4px; color: var(--cx-text-3); }
+  .mg .mg-stats { flex: none; flex-wrap: nowrap; gap: 4px; }
+  .mg .mg-bar .mg-back { width: 40px; }
+  .mg .mg-bar h2 { font-size: 15.5px; line-height: 1.2; }
+}
+.mg .mg-stats { flex: none; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.mg .mg-chip { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: var(--cx-r-full); background: rgba(143, 170, 235, .12); color: var(--cx-text-2);
+  font-size: 12.5px; font-weight: 600; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mg .mg-bar .fav-star { flex: none; width: 44px; height: 44px; border: 1px solid var(--cx-line); border-radius: var(--cx-r-md); background: var(--cx-navy-800); box-shadow: var(--cx-hl); font-size: 20px; text-shadow: none; color: var(--cx-text-2); }
+.mg .mg-bar .fav-star:hover { background: var(--cx-navy-700); }
+.mg .mg-bar .fav-star.on { color: var(--cx-gold-400); border-color: rgba(246, 183, 60, .5); text-shadow: none; }
+.mg .mg-bar .fav-star:focus-visible { outline: 2px solid var(--cx-cyan-400); outline-offset: 2px; }
+@media (max-width: 760px) { .mg .mg-bar { gap: 6px 8px; } .mg .mg-bar h2 { font-size: 16px; } .mg .mg-bar .mg-back, .mg .mg-bar .fav-star { height: 40px; } .mg .mg-bar .mg-back { min-width: 40px; } .mg .mg-bar .fav-star { width: 40px; } }
+@media (min-width: 1024px) { .mg .mg-bar h2 { font-size: 22px; } .mg .mg-chip { font-size: 13px; min-height: 28px; } }
+
+
+/* ---------- how-to line ---------- */
+.mg .mg-hint { margin: 10px 0 12px; padding-inline-start: 12px; border-inline-start: 2px solid var(--cx-cyan-500); opacity: 1; color: var(--cx-text-2); font-size: 14px; line-height: 1.5; }
+.mg .mg-hint:empty { display: none; }
+@media (max-width: 760px) { .mg .mg-hint { margin: 4px 0 8px; font-size: 12.5px; line-height: 1.4; } }
+
+/* ---------- buttons around the board (Hint, Reset, Start, Next, Again, Back) ---------- */
+.mg .mg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: var(--cx-r-md);
+  border: 1px solid var(--cx-line); background: var(--cx-navy-800); color: var(--cx-text); font: 600 15px/1 var(--cx-font-body); box-shadow: var(--cx-hl);
+  transition: background-color var(--cx-dur-fast) var(--cx-ease-standard), border-color var(--cx-dur-fast) var(--cx-ease-standard), filter var(--cx-dur-fast) var(--cx-ease-standard), transform var(--cx-dur-instant) var(--cx-ease-standard), box-shadow var(--cx-dur-fast) var(--cx-ease-standard); }
+.mg .mg-btn:hover:not(:disabled) { background: var(--cx-navy-700); border-color: var(--cx-line-strong); }
+.mg .mg-btn:active:not(:disabled) { transform: scale(.98); }
+.mg .mg-btn:focus-visible { outline: 2px solid var(--cx-cyan-400); outline-offset: 2px; }
+.mg .mg-btn:disabled { opacity: 1; background: var(--cx-navy-850); border-color: var(--cx-line-subtle); color: var(--cx-text-3); box-shadow: none; cursor: not-allowed; }
+.mg .mg-btn.pri { border-color: transparent; background: var(--cx-grad-brand); color: var(--cx-text-on-accent); font-weight: 700; box-shadow: var(--cx-shadow-2), var(--cx-hl); }
+.mg .mg-btn.pri:hover:not(:disabled) { background: var(--cx-grad-brand); filter: brightness(1.07); box-shadow: var(--cx-shadow-3), var(--cx-hl), var(--cx-ring); }
+.mg .mg-btn.pri:disabled { background: var(--cx-navy-850); color: var(--cx-text-3); box-shadow: none; }
+.mg .mg-msg { color: var(--cx-text); }
+
+/* ---------- status pieces: lives, time, moves, progress, round dots ---------- */
+.mg .mf-lives { display: inline-flex; align-items: center; gap: 0; padding: 4px 10px; border-radius: var(--cx-r-full); background: var(--cx-error-bg); color: var(--cx-error); font-size: 14px; letter-spacing: 3px; text-shadow: none; }
+.mg .mf-lives i { color: var(--cx-line); }
+.mg .mf-top { align-items: center; }
+.mg .mf-dots i { background: var(--cx-navy-700); }
+.mg .mf-dots i.on { background: var(--cx-cyan-500); box-shadow: 0 0 8px var(--cx-cyan-500); }
+.mg .mf-banner { color: var(--cx-gold-400); }
+.mg .mx-moves i { background: var(--cx-gold-500); box-shadow: 0 0 8px rgba(246, 183, 60, .55); }
+.mg .mx-moves i.used { background: var(--cx-navy-700); box-shadow: none; }
+.mg .wp-meta { align-items: center; color: var(--cx-text-2); font-size: 13px; font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.mg .cl-top { color: var(--cx-text-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.mg .cl-bar, .mg .oo-time, .mg .rl-prog { background: var(--cx-navy-900); box-shadow: inset 0 0 0 1px var(--cx-line-subtle); }
+.mg .cl-bar i, .mg .oo-time i, .mg .rl-prog i { background: var(--cx-grad-brand); }
+.mg .rl-top, .mg .rl-meta { color: var(--cx-text-2); font-weight: 600; }
+.mg .rl-dots b { background: var(--cx-navy-700); }
+.mg .rl-dots b.now { background: var(--cx-cyan-500); box-shadow: 0 0 10px rgba(34, 205, 235, .7); }
+.mg .rl-dots b.ok { background: var(--cx-success); }
+.mg .rl-dots b.no { background: var(--cx-error); }
+.mg .rl-note { color: var(--cx-warning); }
+.mg .rl-all, .mg .rl-unl { color: var(--cx-success); }
+.mg .rl-sub { color: var(--cx-text-2); }
+
+/* ---------- Riddle Lab level map (a menu: it picks the level, it is not the puzzle) ---------- */
+.mg .rl-lv { border: 1px solid var(--cx-line); background: var(--cx-navy-850); color: var(--cx-text); box-shadow: var(--cx-hl); }
+.mg .rl-lv.ok { background: var(--cx-success-bg); border-color: rgba(56, 217, 150, .5); }
+.mg .rl-lv.ok span { color: var(--cx-success); }
+.mg .rl-lv.cur { background: var(--cx-info-bg); border-color: var(--cx-cyan-500); box-shadow: var(--cx-ring); }
+.mg .rl-lv.lock { opacity: .6; }
+
+/* ---------- head-to-head menus and turn status ---------- */
+.mg .vs-menu { gap: 16px; padding: 20px 16px; margin-top: 4px; border-radius: var(--cx-r-xl); background: linear-gradient(var(--cx-navy-850), var(--cx-navy-850)) padding-box, var(--cx-edge) border-box; border: 1px solid transparent; box-shadow: var(--cx-shadow-1), var(--cx-hl); }
+.mg .vs-label { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--cx-text-2); }
+.mg[dir='rtl'] .vs-label { letter-spacing: 0; text-transform: none; font-size: 13px; }
+.mg .vs-opt { min-height: 44px; min-width: 44px; padding: 0 18px; border-radius: var(--cx-r-full); border: 1px solid var(--cx-line); background: var(--cx-navy-900); color: var(--cx-text-2); font: 600 15px/1 var(--cx-font-body);
+  transition: background-color var(--cx-dur-fast) var(--cx-ease-standard), color var(--cx-dur-fast) var(--cx-ease-standard), border-color var(--cx-dur-fast) var(--cx-ease-standard); }
+.mg .vs-opt:hover { color: var(--cx-text); border-color: var(--cx-line-strong); }
+.mg .vs-opt.on { border-color: var(--cx-cyan-500); background: var(--cx-navy-700); color: var(--cx-text); box-shadow: var(--cx-ring); }
+.mg .vs-opt:focus-visible { outline: 2px solid var(--cx-cyan-400); outline-offset: 2px; }
+.mg .vs-note { color: var(--cx-text-2); }
+.mg .vs-menu .mg-msg .mg-btn.pri { min-width: 190px; min-height: 52px; font-size: 16px; border-radius: var(--cx-r-lg); }
+.mg .vs-turn { display: flex; align-items: center; justify-content: center; width: fit-content; max-width: 100%; margin: 6px auto 10px; padding: 6px 16px; min-height: 24px; border-radius: var(--cx-r-full); background: var(--cx-navy-900); box-shadow: inset 0 0 0 1px var(--cx-line-subtle); }
+.mg .vs-turn:empty, .mg .vs-turn:has(> :only-child:empty) { background: none; box-shadow: none; padding: 0; }
+.mg .vs-chip { background: var(--cx-navy-900); }
+.mg .vs-chip.on { background: var(--cx-navy-700); box-shadow: 0 0 10px currentColor; }
+
+/* ---------- Cube Fold how-to page ---------- */
+.mg .cn-tut h3 { font-family: var(--cx-font-head); font-weight: 600; color: var(--cx-text); }
+.mg .cn-step { background: var(--cx-navy-850); border: 1px solid var(--cx-line-subtle); box-shadow: var(--cx-hl); }
+.mg .cn-step p { color: var(--cx-text-2); }
+
+/* ---------- result panel: score summary, reward, next actions ---------- */
+.mg .mg-end { display: grid; justify-items: center; gap: 10px; margin-top: 12px; padding: 26px 20px 22px; text-align: center; border-radius: var(--cx-r-xl);
+  background: var(--cx-grad-sheen) padding-box, var(--cx-grad-surface) padding-box, var(--cx-edge) border-box; border: 1px solid transparent; box-shadow: var(--cx-shadow-3), var(--cx-hl-strong); animation: mg-rise var(--cx-dur-slow) var(--cx-ease-out) both; }
+.mg .mg-end__k { font-family: var(--cx-font-head); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -.005em; color: var(--cx-text); overflow-wrap: anywhere; }
+.mg[dir='rtl'] .mg-end__k { letter-spacing: 0; line-height: 1.4; }
+.mg .mg-end__lab { margin-top: 4px; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--cx-text-2); }
+.mg[dir='rtl'] .mg-end__lab { letter-spacing: 0; text-transform: none; font-size: 13px; }
+.mg .mg-end .big { margin-top: -4px; font-family: var(--cx-font-head); font-size: clamp(46px, 14vw, 64px); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--cx-text); }
+.mg .mg-end__reward { display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: var(--cx-r-full); background: rgba(246, 183, 60, .14); color: var(--cx-gold-300); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mg .mg-end__reward::before { content: ''; flex: none; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--cx-gold-300), var(--cx-gold-500) 55%, var(--cx-gold-600)); box-shadow: 0 0 8px rgba(246, 183, 60, .55); }
+.mg .mg-end .vs-final { display: grid; gap: 6px; width: min(100%, 320px); margin: 4px 0; }
+.mg .mg-end .vs-final span { display: block; padding: 9px 14px; border-radius: var(--cx-r-sm); background: var(--cx-navy-900); border-inline-start: 3px solid currentColor; text-align: start; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mg .mg-end .vs-note { color: var(--cx-text-2); }
+.mg .mg-end .mg-btns { margin-top: 10px; flex-wrap: wrap; width: 100%; }
+.mg .mg-end .mg-btns .mg-btn { flex: 1 1 140px; max-width: 220px; }
+@keyframes mg-rise { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* narrow phones (360): last, so it wins over the 760 rules above */
+@media (max-width: 400px) {
+  .mg .mg-bar { gap: 6px; }
+  .mg .mg-bar h2 { font-size: 14px; line-height: 1.2; }
+  .mg .mg-chip { font-size: 11.5px; }
+  .mg .mg-chip + .mg-chip::before { margin-inline-end: 3px; }
+  .mg .mg-hint { margin: 2px 0 6px; font-size: 12px; line-height: 1.35; }
+  .mg .mg-bar .mg-back, .mg .mg-bar .fav-star { width: 36px; min-width: 36px; }
+}

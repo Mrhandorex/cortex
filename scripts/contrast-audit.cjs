@@ -102,12 +102,25 @@ const PAIRS = [
   ['Store: "not enough coins" warning (error on error tint over the dark glass sheet, scrim behind)', 'error', 'rgba(242,96,125,.12)', ['bg-deep', 'surface-1', 'surface-2'], T],
   ['Compete: ranking shortcut link (cyan-300) on a card', 'cyan-300', 'surface', ['surface-1'], T],
   ['Ranking: podium sub text and "pts" (text-2) on the podium card', 'text-2', 'surface', ['surface-1', 'surface-2'], T],
+  // ---- Phase 2, milestone 5 additions (in-game header, status pieces, result panel) ----
+  ['Games: header chip (text-2) on the neutral tint', 'text-2', NEUTRAL_BG, ['bg-deep', 'bg-mid', 'surface-1'], T],
+  ['Games: primary button text on the brand gradient end (#2DE0C0)', 'navy-950', '#2DE0C0', [null], T],
+  ['Games: lives pill (error) on the error tint', 'error', 'error-bg', ['bg-deep', 'bg-mid', 'surface-1'], T],
+  ['Games: "+N coins" reward (gold 300) on the gold tint over the result card', 'gold-300', 'rgba(246,183,60,.14)', ['surface-1', 'surface-2'], T],
+  ['Games: disabled button text (text-3) on navy 850', 'text-3', 'navy-850', [null], T],
+  ['Games: how-to line (text-2) on the page', 'text-2', 'surface', ['bg-deep', 'bg-mid'], T],
+  ['Games: result score label (text-2) on the result card', 'text-2', 'surface', ['surface-1', 'surface-2'], T],
+  ['Games: player 1 colour (#35d6e8) on the final-score row', '#35d6e8', 'navy-900', [null], T],
+  ['Games: player 2 colour (#fbbf24) on the final-score row', '#fbbf24', 'navy-900', [null], T],
+  ['Games: player 3 colour (#4ade80) on the final-score row', '#4ade80', 'navy-900', [null], T],
+  ['Games: player 4 colour (#c084fc) on the final-score row', '#c084fc', 'navy-900', [null], T],
+  ['Games: hint accent line and selected option ring (cyan 500, non-text)', 'cyan-500', 'surface', ['bg-deep', 'bg-mid', 'surface-1'], L],
   ['Input border (non-text, 3:1)', 'line-strong', 'surface', ['bg-mid', 'surface-1'], L],
 ]
 // Guard: hard-coded white text/fills are only allowed where a pair above covers them.
 const WHITE_OK = ['.cx-btn--violet', '.cx-badge--glass', '.cx-game__fav']
 // gaming.css is also linted below
-const cssSrc = ['design/components.css', 'design/gaming.css', 'shell/shell.css', 'pages/pages.css', 'pages/market.css', 'pages/account.css'].map(f => fs.readFileSync(path.join(__dirname, '../src/' + f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '')
+const cssSrc = ['design/components.css', 'design/gaming.css', 'shell/shell.css', 'pages/pages.css', 'pages/market.css', 'pages/account.css', 'games/surround.css'].map(f => fs.readFileSync(path.join(__dirname, '../src/' + f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '')
 const whiteLint = []
 for (const m of cssSrc.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
   if (/(^|[\s;:])(#fff\b|#ffffff\b|white(?![-\w])|rgba\(255,\s*255,\s*255,\s*\.[5-9]\d*\))/i.test(m[2].replace(/box-shadow:[^;]*;?/g, '').replace(/inset[^;]*/g, '')) && !WHITE_OK.some(k => m[1].includes(k))) whiteLint.push(m[1].trim())

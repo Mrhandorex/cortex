@@ -144,7 +144,7 @@ export function OnlineEnd(p: { lang: Lang; m: OMatch; me: number; oppName: strin
   const why = m.result === 'timeout' ? (m.winner === me ? t.tOut2 : t.tOut1) : m.result === 'resign' ? (m.winner === me ? t.rs2 : t.rs1) : ''
   return (
     <div className="mg-end">
-      <div>{head}</div>
+      <div className="mg-end__k">{head}</div>
       {why && <div className="vs-note">{why}</div>}
       <div className="mg-btns">
         <button className="mg-btn pri" onClick={p.onAgain}>{t.again}</button>
