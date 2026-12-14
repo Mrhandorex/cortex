@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Cloud } from './cloud'
-import { LEGAL_LINKS, LegalPage, asLang } from './Legal'
+import { Loading } from '../shell/Loading'
+import { LEGAL_LINKS, asLang } from './legalMeta'
 import { Social } from './Social'
 import { Logo } from '../design/parts'
 import '../design/tokens.css'
 import '../design/components.css'
 import '../design/gaming.css'
 import '../pages/account.css'
+
+const LegalPage = lazy(() => import('./Legal').then(m => ({ default: m.LegalPage })))
 
 // Sign in / Sign up / Sign out, shown above the streak card in the side bar.
 // The "Continue with Google / Facebook / ..." buttons live in Social.tsx.
@@ -102,7 +105,7 @@ export function AuthGate({ cloud, lang, setLang }: { cloud: Cloud; lang: string;
   const links = LEGAL_LINKS[L]
   const rtl = L === 'AR' ? 'rtl' : 'ltr'
   if (legal) return (
-    <div className="cx gate pa-gate pa-gate--legal" dir={rtl}><div className="gate-legal"><button type="button" className="cx-btn cx-btn--ghost cx-btn--sm" onClick={() => setLegal(null)}><span className="cx-flip" aria-hidden="true">←</span> {g.back}</button><LegalPage kind={legal} lang={lang} /></div></div>
+    <div className="cx gate pa-gate pa-gate--legal" dir={rtl}><div className="gate-legal"><button type="button" className="cx-btn cx-btn--ghost cx-btn--sm" onClick={() => setLegal(null)}><span className="cx-flip" aria-hidden="true">←</span> {g.back}</button><Suspense fallback={<Loading lang={lang} />}><LegalPage kind={legal} lang={lang} /></Suspense></div></div>
   )
   return (
     <div className="cx gate pa-gate" dir={rtl}>

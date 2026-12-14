@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { FavStar } from '../features/FavStar'
 import { ONLINE_GAMES } from '../features/Sections'
-import { asLang } from '../features/Legal'
+import { asLang } from '../features/legalMeta'
 import { img } from '../design/parts'
 import { DESC, pageText, CAT_ORDER, type Cat } from './pageText'
 

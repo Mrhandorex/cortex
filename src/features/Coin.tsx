@@ -1,4 +1,4 @@
-import { asLang } from './Legal'
+import { asLang } from './legalMeta'
 
 // One balance, three coins: Silver is the base unit, 1 Gold = 1,000 Silver, 1 Platinum = 1,000 Gold.
 // The balance is shown with the highest coin it reaches (640 -> Silver, 1,500 -> 1.5 Gold, 2,300,000 -> 2.3 Platinum).

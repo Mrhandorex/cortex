@@ -1,6 +1,6 @@
-# CORTEX Design System (Phase 1, refined in Phase 1.1)
+# CORTEX Design System (final, after Phase 2)
 
-Status: Phase 1 is approved as a technical and visual foundation, NOT as the final design system. Phase 1.1 (section 8) is a refinement under review. Nothing here is applied to the real pages yet. Phase 2 has not started.
+Status: approved and applied to the whole app in Phase 2 (milestones 1 to 6). Sections 1 to 8 describe the system as it was designed in Phases 1 and 1.1; section 9 describes how it is used in the live app and how to keep it consistent.
 Files: `src/design/tokens.css` (variables), `src/design/components.css` and `gaming.css` (`.cx-*` classes),
 `src/design/Showcase.tsx` + `showcase.css` (preview page, open the site at `/#design-system`).
 
@@ -260,3 +260,46 @@ Contrast table rebuilt as responsive tiles showing real backgrounds, swatches ha
 - Smoke test of the real app: 62 of 62 in English and Arabic at 390 px.
 - Preview gate: no hash opens the app, `#design-system` opens the showcase.
 - NOT verified by a person: Arabic and RTL on a real device, language switching, the More sheet, the modal, tap, hover and focus states, Safari, and low-end phone performance. See `docs/phase-1-1-verification-checklist.md`. The real `vite build` runs only on Vercel.
+
+## 9. The system in the live app (Phase 2, final)
+
+### 9.1 Where things live
+- `src/design/tokens.css`: every colour, font, space, radius, shadow and duration as a `--cx-*` variable. Nothing else holds a raw colour except the few brand gradients and game board colours.
+- `src/design/components.css`, `gaming.css`: the `.cx-*` classes (buttons, cards, segmented controls, badges, sheets, switches, stats, cover flow, medals, loading).
+- `src/shell/`: the app frame (sidebar on desktop, rail on tablet, bottom tab bar on phones, top bar, the More sheet).
+- `src/pages/`: Home, Games, Compete, Ranking, Store, Profile (each with its own `*.css`, `*Text.ts` for the four languages).
+- `src/games/surround.css`: the frame around every game (header, how-to line, status pieces, buttons, result panel). It never touches a board.
+- `src/features/`: settings, sign-in, legal pages, wallet, referral, account and data helpers.
+- `src/cssOrder.ts`: the load order of the stylesheets (see 9.5).
+
+### 9.2 Layout by screen size
+- Phone (under 640 px): bottom tab bar (Home, Games, Store, Profile, More), single column.
+- Tablet (640 to 1023 px): navigation rail, two columns where it helps.
+- Desktop (1024 px and up): sidebar with all seven pages.
+- All spacing uses logical properties, so Arabic needs no second stylesheet. The Arabic UI sets `dir="rtl"` on the page frame and on every game.
+
+### 9.3 Page and component rules
+- Every page starts with the same heading block and uses `.cx-card` surfaces on the navy background. Primary actions use the brand gradient, secondary actions the outlined style. Gold is only for rewards, new bests and rank.
+- States every list or card must have: normal, hover (pointer devices only), focus ring, pressed, disabled, loading (skeleton or `Loading` ring) and empty (a short sentence, never invented data).
+- Numbers shown to the player always come from the player's own save or from the server. No placeholder statistics, rewards or activity.
+- Dialogs and sheets: `role="dialog"`, `aria-modal`, focus moves inside, Escape closes, focus returns to the control that opened them.
+
+### 9.4 Motion and effects
+- Animate `transform` and `opacity` only. One infinite animation per screen section at most. Honour both the system setting and the app's own Reduce motion switch (`html.reduce-motion` and the media query both stop all animation).
+- Glow only where section 8.7 allows it.
+
+### 9.5 Stylesheet order (important)
+Where two rules have the same strength the one loaded last wins, and the approved design depends on the current order. `src/cssOrder.ts` lists it and is imported first in `main.tsx`; `styles.css` stays last. When adding a stylesheet, import it in `cssOrder.ts` and check the screenshots.
+
+### 9.6 Code splitting
+Games, Settings and the legal text load on demand; games are also fetched in the background when the app is idle (`preloadGames` in `src/games/index.ts`). Anything shown on the first screen must stay out of the lazy parts. A new lazy part needs a `Suspense` with the `Loading` ring.
+
+### 9.7 Accessibility rules
+- Text contrast 4.5:1 and non-text 3:1 (`scripts/contrast-audit.cjs`, 161 pairs).
+- Every control has a name, every image an `alt`, every Tab stop a visible ring, tap targets at least 24 px (44 px for the main controls), `html lang` follows the language (`scripts/a11y.cjs`).
+
+### 9.8 How to check a change
+Build without the Supabase variables, serve it, then run, in this order: `scripts/smoke.cjs`, `home-games.cjs`, `market.cjs`, `account.cjs`, `tablet-nav.cjs`, `games-surround.cjs`, `a11y.cjs`, `contrast-audit.cjs`. For visual changes take `visual-snapshot.cjs` of the old and new build and compare them with `visual-compare.py`.
+
+### 9.9 Not part of the visual system on purpose
+Game boards and puzzles keep their own colours and shapes. Rarity and tier tokens are style only: no product has been given a tier.

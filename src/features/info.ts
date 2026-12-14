@@ -1,4 +1,4 @@
-import { asLang } from './Legal'
+import { asLang } from './legalMeta'
 import { countryOfZone } from './tzCountry'
 import type { Cloud } from './cloud'
 

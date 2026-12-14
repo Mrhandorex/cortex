@@ -1,7 +1,7 @@
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { META, liveStreak, type Ctx } from './Sections'
 import { Avatar, AVATARS, FRAMES, GOD_AVATARS, LEGACY_AVATARS, ZODIAC_AVATARS, avatarName } from './Avatar'
-import { asLang } from './Legal'
+import { asLang } from './legalMeta'
 import { ItemSheet } from './ItemSheet'
 import { GameCover } from './GameCover'
 import { last7, readDays, type DayStat } from './activity'

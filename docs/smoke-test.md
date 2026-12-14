@@ -33,3 +33,20 @@ The automatic test cannot see iOS Safari. After each phase, on the preview link:
 3. Buy or equip one item and check the profile picture changes.
 4. Play one round of one game and check the score appears in Ranking.
 5. Switch to Arabic and repeat steps 1 and 2.
+
+
+## All the checks (milestone 6)
+
+Run each with `node scripts/<name>.cjs http://localhost:4173` against the same build (they need Playwright with Chromium):
+
+| Script | What it checks |
+| --- | --- |
+| `smoke.cjs` | 128 checks: pages, categories, 12 games open, directions, no sideways scroll, EN and AR at 390 px |
+| `home-games.cjs` | 88 checks: Home and Games in four languages and four widths |
+| `market.cjs` | 124 checks: Store, Compete and Ranking |
+| `account.cjs` | 288 checks: Profile, Settings and legal pages, with the real numbers |
+| `tablet-nav.cjs` | navigation rail and More panel on tablets |
+| `games-surround.cjs` | 12 games x 4 languages x 4 widths: header, direction, no sideways scroll, no taller than before on phones, Back |
+| `a11y.cjs` | 252 checks: language attribute, names, focus rings, dialog, tap targets |
+| `contrast-audit.cjs` | 161 colour pairs against their contrast target, and a guard against hard-coded white |
+| `visual-snapshot.cjs` + `visual-compare.py` | screenshots of two builds compared pixel by pixel |

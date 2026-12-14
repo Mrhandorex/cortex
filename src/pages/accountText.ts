@@ -1,4 +1,4 @@
-import { asLang } from '../features/Legal'
+import { asLang } from '../features/legalMeta'
 
 // Texts of the Profile page (milestone 4), in the four languages of the app.
 // Every number shown on the page comes from the player's own data; these strings only name it.

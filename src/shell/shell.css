@@ -23,8 +23,8 @@ html body { background: var(--cx-grad-atmosphere); }
 .app-brand:focus-visible { outline: 2px solid var(--cx-cyan-400); outline-offset: 2px; border-radius: var(--cx-r-md); }
 .app-side__nav { display: grid; gap: 4px; }
 .app-acct { margin-top: auto; padding-top: var(--cx-s-5); display: grid; gap: 10px; }
-.app-legal { display: flex; justify-content: center; gap: 8px; font-size: 12px; color: var(--cx-text-3); }
-.app-legal a { color: var(--cx-text-2); text-decoration: none; }
+.app-legal { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; color: var(--cx-text-3); }
+.app-legal a { color: var(--cx-text-2); text-decoration: none; display: inline-flex; align-items: center; min-height: 24px; padding: 0 2px; }
 .app-legal a:hover { color: var(--cx-cyan-300); text-decoration: underline; }
 .app-version { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 11px; color: var(--cx-text-3); }
 .app-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cx-success); }
@@ -74,7 +74,7 @@ html body { padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-r
 .app-top { position: sticky; top: 0; z-index: var(--cx-z-sticky); display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 16px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); border-width: 0 0 1px; border-radius: 0; }
 @media (min-width: 640px) { .app-top { padding-inline: 24px; } }
 @media (min-width: 1024px) { .app-top { padding-inline: 32px; min-height: 72px; } }
-.app-top__logo { border: 0; background: none; padding: 0; cursor: pointer; display: inline-flex; flex: none; }
+.app-top__logo { border: 0; background: none; padding: 0; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; flex: none; }
 .app-top__logo:focus-visible { outline: 2px solid var(--cx-cyan-400); outline-offset: 4px; border-radius: 6px; }
 .app-top__title { margin: 0; font: 600 18px/1.2 var(--cx-font-head); letter-spacing: -.01em; color: var(--cx-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (min-width: 640px) { .app-top__logo { display: none; } }

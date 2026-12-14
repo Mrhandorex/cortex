@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useSwipeBack } from './lib/useSwipeBack'
 import { Sparkles } from 'lucide-react'
-import { GAMES, type Lang } from './games'
+import { GAMES, preloadGames, type Lang } from './games'
 import { useCloud } from './features/cloud'
 import { AuthGate } from './features/Auth'
-import { SettingsPage } from './features/Settings'
 import type { ProfileTab } from './features/ProfileExtras'
 import { applyPrefs, feedback } from './features/prefs'
 import { captureRef, useReferralClaim } from './features/Referral'
@@ -12,9 +11,10 @@ import { CoinAmount } from './features/Coin'
 import { Avatar, FRAMES } from './features/Avatar'
 import { FAV_EVENT, FavCtx, flipFav } from './features/FavStar'
 import { readActivity, recordActivity, touchSince } from './features/activity'
-import { LegalPage, LEGAL_LINKS, asLang } from './features/Legal'
+import { LEGAL_LINKS, asLang } from './features/legalMeta'
 import { AppNav, useNavLabels } from './shell/AppNav'
 import { Logo } from './design/parts'
+import { Loading } from './shell/Loading'
 import { HomePage } from './pages/HomePage'
 import { GamesView } from './pages/GamesView'
 import { CompeteView } from './pages/CompeteView'
@@ -22,6 +22,10 @@ import { RankingView } from './pages/RankingView'
 import { StoreView } from './pages/StoreView'
 import { ProfileView } from './pages/ProfileView'
 import { useSave, applyResult, nextStreak, streakBonus, EMPTY } from './features/Sections'
+
+// Settings and the legal text load when first opened (same pages, same behaviour).
+const SettingsPage = lazy(() => import('./features/Settings').then(m => ({ default: m.SettingsPage })))
+const LegalPage = lazy(() => import('./features/Legal').then(m => ({ default: m.LegalPage })))
 
 type GameId = keyof typeof GAMES
 // Same limits as submit_score on the server (supabase/harden.sql): one round can never send more.
@@ -82,9 +86,20 @@ function App() {
     goBack()
   })
   const t = (id: string) => translations[lang][id] || id
+  // The page language follows the language switch (screen readers pick the right voice, the browser the right fonts and spell-check).
+  useEffect(() => { document.documentElement.lang = lang.toLowerCase() }, [lang])
   const L4 = asLang(lang)
   // A round starts when a game opens and again after each result (replay or next level): the server checks every score against the time played.
   useEffect(() => { if (activeGame && cloud.email) void cloud.startGame(activeGame) }, [activeGame, cloud.email]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Once the app is idle, fetch the games in the background (see games/index.ts). With the service worker, wait until it is in charge so the files are kept for offline play.
+  useEffect(() => {
+    let off = false
+    const go = () => { if (!off) preloadGames() }
+    const idle = () => { if ('requestIdleCallback' in window) window.requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 1500) }
+    if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.ready.then(() => setTimeout(idle, 1200), idle)
+    else idle()
+    return () => { off = true }
+  }, [])
   // Time spent in each game: counted while a game is open and this tab is visible, saved every 10 seconds and when the game closes.
   useEffect(() => {
     if (!activeGame) return
@@ -157,6 +172,7 @@ function App() {
         <div className="content-wrap">
           {activeTab === 'Home' && ActiveGame && <section className="game-panel">
             <FavCtx.Provider value={{ on: isFav(activeGame as string), toggle: () => toggleFav(activeGame as string), lang }}>
+            <Suspense fallback={<Loading lang={lang} fill />}>
             <ActiveGame
               lang={lang.toLowerCase() as Lang}
               onExit={goBack}
@@ -181,6 +197,7 @@ function App() {
                 else { setSave(s => applyResult(s, activeGame as GameId, score, earned)); if (msg) notify(msg) }
               }}
             />
+            </Suspense>
             </FavCtx.Provider>
           </section>}
 
@@ -191,9 +208,11 @@ function App() {
           {activeTab === 'Ranking' && <RankingView {...ctx} />}
           {activeTab === 'Store' && <StoreView {...ctx} />}
           {activeTab === 'Profile' && <ProfileView {...ctx} ptab={ptab} setPtab={setPtab} />}
-          {activeTab === 'Settings' && <SettingsPage {...ctx} />}
-          {activeTab === 'Privacy' && <LegalPage kind="privacy" lang={lang} />}
-          {activeTab === 'Terms' && <LegalPage kind="terms" lang={lang} />}
+          {(activeTab === 'Settings' || activeTab === 'Privacy' || activeTab === 'Terms') && <Suspense fallback={<Loading lang={lang} fill />}>
+            {activeTab === 'Settings' && <SettingsPage {...ctx} />}
+            {activeTab === 'Privacy' && <LegalPage kind="privacy" lang={lang} />}
+            {activeTab === 'Terms' && <LegalPage kind="terms" lang={lang} />}
+          </Suspense>}
         </div>
       </main>
       {toast && <div className="toast"><Sparkles size={15}/>{toast}</div>}

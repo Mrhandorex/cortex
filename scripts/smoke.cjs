@@ -143,6 +143,7 @@ const goTab = async (page, id) => {
     check(lang, 'Profile has no sideways scroll', await noSideScroll(page))
 
     await goTab(page, 'Settings')
+    await page.waitForSelector('.cx-segmented__item[role="tab"]', { timeout: 5000 }).catch(() => {}) // Settings loads on demand
     check(lang, 'Settings shows 4 tabs', (await page.locator('.cx-segmented__item[role="tab"]').count()) === 4)
     check(lang, 'Settings has no sideways scroll', await noSideScroll(page))
     check(lang, 'no script errors on pages', errors.length === 0, errors.slice(0, 2).join(' | '))

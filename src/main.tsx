@@ -1,4 +1,5 @@
 import React, { Suspense } from 'react'
+import './cssOrder'
 import ReactDOM from 'react-dom/client'
 import App from './App'
 import './styles.css'

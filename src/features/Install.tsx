@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { asLang } from './Legal'
+import { asLang } from './legalMeta'
 
 // "Install the app" button, shown in every browser (unless CORTEX already runs as an installed app).
 // Chrome / Edge / Android can install with one tap; every other browser gets a short how-to for its own menu.

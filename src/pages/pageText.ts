@@ -1,4 +1,4 @@
-import { asLang } from '../features/Legal'
+import { asLang } from '../features/legalMeta'
 
 // Words used by the redesigned Home and Games pages, in the four app languages.
 // Game names are proper names and stay as they are. Descriptions and category names are translated here.

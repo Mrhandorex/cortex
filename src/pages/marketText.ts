@@ -1,4 +1,4 @@
-import { asLang } from '../features/Legal'
+import { asLang } from '../features/legalMeta'
 import type { PL } from './pageText'
 
 // Words used by the redesigned Store, Compete and Ranking pages, in the four app languages.

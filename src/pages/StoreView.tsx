@@ -5,7 +5,7 @@ import { Avatar, FRAMES, GOD_AVATARS, ZODIAC_AVATARS, avatarName, type AvatarDef
 import { Coin, CoinAmount, coinAmount } from '../features/Coin'
 import { feedback } from '../features/prefs'
 import type { Ctx } from '../features/Sections'
-import { asLang } from '../features/Legal'
+import { asLang } from '../features/legalMeta'
 import { marketText } from './marketText'
 import '../design/gaming.css'
 import './pages.css'

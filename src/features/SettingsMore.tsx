@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Cloud } from './cloud'
 import type { Ctx } from './Sections'
-import { asLang, CONTACT_EMAIL } from './Legal'
+import { asLang, CONTACT_EMAIL } from './legalMeta'
 import { InstallButton } from './Install'
 import { canVibrate, feedback, usePrefs } from './prefs'
 

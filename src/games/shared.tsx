@@ -1,6 +1,5 @@
 import { type ComponentType, type ReactNode, useContext, useEffect, useRef, useState } from 'react'
 import { FavCtx, FavStar } from '../features/FavStar'
-import './surround.css'
 
 export type Lang = 'en' | 'fr' | 'ar' | 'es'
 export interface GameProps {

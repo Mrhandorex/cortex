@@ -7,7 +7,7 @@ import './shell.css'
 import { Logo, Mark } from '../design/parts'
 import { InstallButton } from '../features/Install'
 import { SidebarAuth } from '../features/Auth'
-import { LEGAL_LINKS, asLang } from '../features/Legal'
+import { LEGAL_LINKS, asLang } from '../features/legalMeta'
 import type { Cloud } from '../features/cloud'
 import { SHELL, SHORT, shellLang } from './shellText'
 

@@ -125,3 +125,37 @@ Not changed: game boards, puzzles, rules, difficulty, scoring, rewards, coins, p
 Checks: `scripts/games-surround.cjs` (new, 192 openings: 12 games x 4 languages x 4 widths; header Back + title, direction, no sideways scroll, no script errors, Back leaves the game, and on phones the page is not taller than before the redesign, measured per language in `games-surround.baseline.json`), contrast 161 pairs (12 new, `games/surround.css` added to the white guard), smoke 128/128, market 124/124, home-games 88/88, tablet-nav all pass, account 288/288.
 
 Known limitations: the app has no pause menu, exit confirmation or restart dialog today (Back leaves at once, a versus Back returns to the menu, online has Resign), so none were redesigned or added; adding them would change behaviour and is left for a decision. There is no timer urgency colour because it would need changes inside the game components. Fonts could not be loaded in the sandbox, so heading screenshots use a fallback face. Arabic coin text keeps the existing string.
+
+## Milestone 6 notes (Final polish and cleanup)
+
+Look and behaviour: nothing changed on any page. A pixel comparison of 102 screenshots (EN and AR, 390 / 768 / 1280 px: every page, the Settings tabs, the legal pages and four games) between the build before this milestone and the final build shows the only differences are the ones listed under "Polish" below (and the minute counter on Compete).
+
+Performance
+- Each of the 12 games, the Settings page and the legal text now load on demand (`React.lazy`). A new `Loading` ring (`src/shell/Loading.tsx`, `.cx-loading`) shows for a moment if the code is not there yet. Once the app is idle (and, with the service worker, once it is in charge) the games are fetched in the background one after the other, so a game still opens at once and is kept for offline play.
+- `src/features/legalMeta.ts` (new) holds the small shared pieces of the legal pages (`asLang`, `LEGAL_LINKS`, `CONTACT_EMAIL`, `LEGAL_UPDATED`). The long privacy and terms text stays in `Legal.tsx`, which is now loaded on demand. Every page imports the helpers from `legalMeta`.
+- `src/cssOrder.ts` (new, imported first in `main.tsx`) writes down the order in which the stylesheets load. The approved design was built with that order; code splitting could have changed it, so it is now fixed on purpose. A script check shows the order is identical to the one before.
+- Game styles (`games.css`, `surround.css`) stay in the main stylesheet, so a game is never unstyled while its code loads.
+- Measured here with esbuild (minified, without the Supabase library which cannot be installed in the sandbox): the first script went from 642 kB to 336 kB. The real Vite numbers are in the Vercel build log of the milestone 6 Preview.
+- Unused style rules removed: 141 from `styles.css` (the first prototype's dashboard) and 110 from `features.css` (old Settings, Store, Compete, Ranking and carousel styles), plus two unused animations. A rule was removed only when none of its class names appears anywhere in the code. `styles.css` went from 18.9 kB to 6.6 kB and `features.css` from 28.5 kB to 17.2 kB. The screenshot comparison shows no visible change. `games.css` (game boards) and the design-system files `components.css` and `gaming.css` were not touched.
+
+Removed code (confirmed unused: no import, no reference, also none in the tests)
+- `GamesPage`, `CompeteView`'s old twin `CompetePage`, `RankingPage`, `StorePage`, `ProfilePage` and their helpers from `features/Sections.tsx` (replaced in milestones 2 to 4, not reachable). They also contained made-up player names for a demo ranking, which are gone with them.
+- `features/StoreCarousel.tsx` (replaced by the design-system cover flow).
+- Kept on purpose: exported helpers that are unused but belong to game logic, purchases or accounts (for example `priceOf`, `NameCard`), because they are not visual code.
+
+Polish
+- The page language (`html lang`) now follows the language switch (it stayed `en` before).
+- The logo button in the phone header is a 44 px tap target (it was 22 px high) and the Privacy and Terms links in the desktop sidebar are at least 24 px high.
+- `.cx-sr` (screen-reader-only text) and `.cx-loading` were added to `components.css`.
+
+Checks added
+- `scripts/a11y.cjs` (252 checks): language attribute, a name on every control and an `alt` on every image, a visible focus ring at every Tab stop, the More sheet as a dialog (focus in, Escape closes, focus returns), tap targets, on every page in EN, FR, ES and AR at 390 and 1280 px.
+- `scripts/visual-snapshot.cjs` and `scripts/visual-compare.py`: screenshots of every page and four games, and a pixel comparison of two builds.
+- `scripts/smoke.cjs` waits for Settings to load.
+
+Known limitations
+- Two game boards have unnamed buttons for screen readers (Odd One Out cells and Pattern Master options, which are drawings). Naming them means changing the game components, which is outside the rules of this project.
+- No pause, exit-confirmation or restart dialogs exist in the games (see milestone 5).
+- Real `tsc -b` and `vite build` run only on Vercel. In the sandbox the types were checked by comparing the compiler's messages with those of the previous commit: no new message that points at the code.
+- Fonts could not be loaded in the sandbox, so local screenshots use a fallback face for headings.
+- The Preview is behind Vercel sign-in. `viewport-fit=cover` and Safari behaviour still need a look on a real iPhone.

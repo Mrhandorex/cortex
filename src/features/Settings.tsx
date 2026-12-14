@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { EMPTY, type Ctx } from './Sections'
-import { asLang } from './Legal'
+import { asLang } from './legalMeta'
 import { EmailCard, DataCard, PreferencesTab, AboutTab } from './SettingsMore'
 import { type Info, INFO_KEY, LOCALE, REGIONS, detectRegion, readInfo } from './info'
 import '../design/gaming.css'

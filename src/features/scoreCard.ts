@@ -1,6 +1,6 @@
 import { avatarLayers } from './Avatar'
 import { coinAmount, coinName } from './Coin'
-import { asLang } from './Legal'
+import { asLang } from './legalMeta'
 import { LOCALE } from './info'
 
 // The shareable score card: one 1080 x 1920 picture (profile photo, AKA, coins, the Score branch) on a cosmic background.
