@@ -1,23 +1,3 @@
-.sx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;margin:12px 0 28px}
-.sx-item{padding:6px 4px;display:grid;justify-items:center;gap:8px;text-align:center;cursor:pointer;border-radius:16px;outline:none;-webkit-tap-highlight-color:transparent}
-.sx-item.on{cursor:default}
-.sx-item:focus-visible{outline:2px solid rgba(53,214,232,.6);outline-offset:2px}
-.sx-name{font-size:13px;font-weight:700;color:#e6eefc;letter-spacing:.2px;margin-top:-2px}
-.sx-tag{font-size:12px;font-weight:700;letter-spacing:.5px;color:#f5b94c}
-.sx-item.owned .sx-tag{color:#9fb0cc}
-.sx-item.on .sx-tag{color:#6fe3f2}
-.sx-orb{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:30px;border:3px solid rgba(155,180,220,.2);background:#131e34}
-.sx-row{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:#10182a;margin-bottom:8px;font-size:12px}
-.sx-row b{width:22px;color:var(--muted)}
-.sx-row span{flex:1}
-.sx-row.me{border-color:rgba(53,214,232,.45);background:rgba(53,214,232,.08)}
-.sx-note{color:var(--muted);font-size:11px;margin:14px 0 0}
-.sx-profile{display:flex;flex-direction:column;align-items:center;gap:14px;margin:6px 0 28px}
-.sx-aka{max-width:100%;padding:0 12px;text-align:center;font-size:22px;font-weight:700;letter-spacing:.02em;overflow-wrap:anywhere;color:var(--text,#eaf0ff)}
-.sx-avatar{background:none;border:0;padding:0;border-radius:50%;cursor:pointer;line-height:0;transition:transform .2s,opacity .2s}
-.sx-avatar:hover{transform:scale(1.025)}
-.sx-avatar:disabled{opacity:.6;cursor:progress}
-.sx-avatar:focus-visible{outline:2px solid var(--cyan);outline-offset:6px}
 
 .av{position:relative;display:inline-block;flex:none;vertical-align:middle;line-height:0}
 .av>*{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:none}
@@ -28,19 +8,11 @@
 .av-ic,.av-ph,.av-frame{user-select:none}
 .av.god .av-bg{display:none}
 .av.bare .av-bg{border:2px solid var(--ac,rgba(155,180,220,.35))}
-.sx-item .av{margin:2px 0 0;transition:transform .2s}
-.sx-item:not(.on):hover .av{transform:scale(1.05)}
-/* Store section titles: bold gradient headline + coloured sub-headings */
-.sx-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:3px;text-transform:uppercase;margin:34px 0 4px;background:linear-gradient(95deg,#35d6e8 0%,#a78bfa 55%,#f5b94c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(53,214,232,.25));display:inline-block}
-/* crystal-style group names (Mythos, Pantheon, Aura): centred, icy faceted gradient, soft glow */
-.sx-sub{margin:30px 0 14px;text-align:center;font-family:'Cinzel','Cormorant Garamond',Georgia,serif;font-size:clamp(20px,3vw,26px);font-weight:600;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;background:linear-gradient(170deg,#ffffff 0%,#c4f3ff 30%,#62cbeb 52%,#dcf8ff 70%,#8fddf5 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(120,215,255,.42))}
-.rtl .sx-title{letter-spacing:0}
 /* top bar: with a frame equipped the whole ornate frame is drawn (it may reach past the button), without one just the round icon */
 .avatar-button.framed{position:relative}
 .avatar-button.framed .av{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 /* phones: keep the bar inside the screen (smaller button, no "Workspace" label) */
-@media(max-width:760px){.breadcrumb span,.breadcrumb svg{display:none}.avatar-button{position:relative;width:40px!important;height:40px!important}.avatar-button .av{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8)}.avatar-button.framed{margin-left:10px}}
-
+@media(max-width:760px){.avatar-button{position:relative;width:40px!important;height:40px!important}.avatar-button .av{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8)}.avatar-button.framed{margin-left:10px}}
 /* side bar: Sign in / Sign up (or Sign out once signed in) and the e-mail window */
 .auth-row{display:flex;gap:8px;margin-bottom:12px}
 .auth-btn{flex:1;padding:10px 8px;border-radius:9px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid transparent;transition:filter .2s,transform .2s}
@@ -60,12 +32,6 @@
 .auth-card p.auth-legal a{color:#8fd8e6}
 .auth-x{position:absolute;top:10px;inset-inline-end:10px;width:30px;height:30px;border-radius:8px;border:0;background:transparent;color:#8a99b5;font-size:14px;cursor:pointer}
 .auth-x:hover{background:rgba(255,255,255,.06);color:#fff}
-
-/* Settings page */
-.st-tabs{display:flex;gap:8px;overflow-x:auto;margin:4px 0 20px;padding-bottom:4px;scrollbar-width:none}
-.st-tabs::-webkit-scrollbar{display:none}
-.st-tab{flex:none;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:#9fb0cc;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
-.st-tab.on{background:rgba(53,214,232,.12);border-color:rgba(53,214,232,.5);color:#eef3ff}
 .st-card{border:1px solid var(--line);border-radius:14px;background:#10182a;padding:18px;margin-bottom:14px;display:grid;gap:12px;justify-items:start}
 .st-card.st-line{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .st-card.danger{border-color:rgba(248,113,113,.35)}
@@ -99,8 +65,6 @@
 .st-card input[type=date]::-webkit-datetime-edit{padding:0}
 .st-card input[type=date]::-webkit-calendar-picker-indicator{opacity:.7}
 .st-card button:disabled{opacity:.5;cursor:not-allowed}
-.danger-button{padding:11px 18px;border-radius:10px;border:1px solid rgba(248,113,113,.5);background:rgba(220,38,38,.16);color:#fecaca;font-weight:700;font-size:12px;cursor:pointer}
-.danger-button:hover:not(:disabled){background:rgba(220,38,38,.3)}
 .st-confirm{display:grid;gap:12px;width:100%}
 .st-btns{display:flex;gap:10px;flex-wrap:wrap}
 .st-ok{margin:0;color:#b4f4d8;font-size:13px}
@@ -114,8 +78,6 @@
 .st-bar span{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#35cfe0,#a78bfa)}
 .st-val{min-width:64px;text-align:end;font-family:'Space Grotesk',sans-serif;font-size:14px;white-space:nowrap}
 .st-total{margin:0;color:var(--muted);font-size:12px}
-.st-star{background:none;border:0;font-size:24px;color:#6f7fa0;cursor:pointer;padding:4px 8px;line-height:1}
-.st-star.on{color:#f5b94c}
 .st-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;width:100%}
 .st-item{display:grid;justify-items:center;gap:6px;padding:6px 4px;border-radius:16px;border:0;background:none}
 .st-item.on small{color:#6fe3f2}
@@ -123,17 +85,6 @@
 .st-item.tap:not(.on):hover .av{transform:scale(1.05)}
 .st-item .av{transition:transform .2s}
 .st-item.tap:focus-visible{outline:2px solid rgba(53,214,232,.6);outline-offset:2px}
-.as-scrim{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,7,16,.6);backdrop-filter:blur(3px);animation:as-fade .18s ease-out}
-.as-box{width:min(100%,460px);padding:0 10px calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px;animation:as-up .22s ease-out}
-.as-group{border-radius:16px;background:#141c33;border:1px solid rgba(155,180,220,.18);overflow:hidden}
-.as-head{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px 12px 12px;color:#e6eefc;font-weight:700;font-size:14px;border-bottom:1px solid rgba(155,180,220,.14)}
-.as-item{display:block;width:100%;padding:15px 12px;border:0;background:transparent;color:#6fe3f2;font:inherit;font-size:17px;font-weight:600;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.as-item:hover,.as-item:focus-visible{background:rgba(53,214,232,.08);outline:none}
-.as-on{color:#9fb0cc;cursor:default}
-.as-cancel{background:#141c33;color:#e6eefc;font-weight:700}
-@keyframes as-fade{from{opacity:0}to{opacity:1}}
-@keyframes as-up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.as-scrim,.as-box{animation:none}}
 .st-twist{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:0;background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:start;-webkit-tap-highlight-color:transparent}
 .st-twist span{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700}
 .st-twist small{color:var(--muted);font-size:11px;font-weight:500}
@@ -143,19 +94,17 @@
 .st-twist[aria-expanded=true]{margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){.st-chev{transition:none}}
 .st-group{width:100%}
-.st-sub{margin:18px 0 8px;text-align:center;font-family:'Cinzel','Cormorant Garamond',Georgia,serif;font-size:16px;font-weight:600;letter-spacing:.3em;text-indent:.3em;color:#e6eefc}
+.st-sub{margin:18px 0 8px;text-align:center;font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:600;letter-spacing:.3em;text-indent:.3em;color:#e6eefc}
 .st-name{font-size:13px;font-weight:700;color:#e6eefc}
 .st-item small{font-size:10px;color:#8fd8e6}
 @media(max-width:640px){.st-grid{grid-template-columns:1fr}.st-card{padding:15px}}
 /* the flame glow of a framed avatar at the right edge of the top bar must not make the page scroll sideways */
 .main-area{overflow-x:clip}
-
 /* Silver / Gold / Platinum coins */
 .coin-amt{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
 .coin-amt b{font-weight:inherit}
 .coin-img{display:block;flex:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
 .coin-pill strong,.coin-pill .coin-amt{font-weight:700;font-size:13px;color:#eef3ff}
-.stat-icon.amber .coin-img{filter:drop-shadow(0 2px 5px rgba(0,0,0,.4))}
 .st-purse{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
 .st-purse-item{display:grid;justify-items:center;gap:6px;padding:14px 6px;border-radius:12px;background:#0b1224;border:1px solid var(--line)}
 .st-purse-item b{font-family:'Space Grotesk',sans-serif;font-size:24px}
@@ -163,7 +112,6 @@
 .st-purse-item.zero .coin-img{opacity:.35;filter:grayscale(.6)}
 .st-purse-item.zero b{color:#6f7fa0}
 @media(max-width:640px){.st-purse-item .coin-img{width:54px;height:54px}.st-purse-item b{font-size:20px}}
-
 .inst-steps{margin:0;padding-inline-start:20px;display:grid;gap:10px;color:#c8d4eb;font-size:13px;line-height:1.6}
 .share-card{margin:28px 0 8px;gap:16px;flex-wrap:nowrap}
 .share-ico{flex:none;display:grid;place-items:center}
@@ -173,13 +121,7 @@
 @media(max-width:640px){.share-card{flex-wrap:wrap}.share-copy{flex-basis:calc(100% - 60px)}}
 .share-card .primary-button{min-width:100px;justify-content:center} /* same size as the Play now button */
 /* the game picture fills the round icon (the glyph underneath only shows if the picture is missing) */
-.st-orb,.sx-orb{position:relative;overflow:hidden}
-.sx-orb{width:92px;height:92px;font-size:40px}
-
-/* profile: identity block under the photo */
-.sx-bio{margin:-4px 0 0;max-width:420px;padding:0 12px;text-align:center;color:#b9c7e2;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
-.sx-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;color:#8da0c2;font-size:12px}
-.stats-grid + .stats-grid{margin-top:14px}
+.st-orb {position:relative;overflow:hidden}
 /* last 7 days chart */
 .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;width:100%;height:150px;margin-top:6px}
 .wk-col{display:grid;grid-template-rows:16px 1fr 16px;justify-items:center;gap:4px;height:100%;min-width:0}
@@ -188,11 +130,8 @@
 .wk-bar{display:flex;align-items:flex-end;width:100%;max-width:34px;height:100%;border-radius:8px;background:rgba(155,180,220,.08);overflow:hidden}
 .wk-bar i{display:block;width:100%;border-radius:8px;background:linear-gradient(180deg,#a78bfa,#35cfe0)}
 .st-purse.two{grid-template-columns:repeat(2,1fr)}
-.st-card .secondary-button{margin-top:10px;align-self:flex-start}
-
 /* settings extras */
 .st-actions{display:flex;flex-wrap:wrap;gap:10px}
-.st-actions a.secondary-button{display:inline-flex;align-items:center;text-decoration:none}
 .st-card .st-field{display:grid;gap:6px}
 .st-card .st-field>span{font-size:11px;color:#9fb0cc;font-weight:600}
 .st-pref{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:12px 0;border-top:1px solid rgba(155,180,220,.1)}
@@ -200,16 +139,9 @@
 .st-pref strong{font-size:14px}
 .st-pref small{color:var(--muted);font-size:12px;line-height:1.5}
 .st-select{width:auto;min-width:130px}
-.st-switch{flex:none;width:46px;height:26px;border-radius:26px;border:1px solid var(--line);background:#0b1224;padding:2px;cursor:pointer;display:flex;align-items:center;transition:background .2s}
-.st-switch i{display:block;width:20px;height:20px;border-radius:50%;background:#7f8fb0;margin-inline-start:0;transition:margin .2s,background .2s}
-.st-switch.on{background:rgba(53,214,232,.25);border-color:rgba(53,214,232,.6)}
-.st-switch.on i{background:#35d6e8;margin-inline-start:20px}
-.st-switch:disabled{opacity:.4;cursor:not-allowed}
-.st-switch:focus-visible{outline:2px solid rgba(53,214,232,.6);outline-offset:2px}
 /* reduce motion: the switch in Settings, or the device setting */
 html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
-
 /* sign in with Google / Apple */
 .auth-oauth{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--line);background:rgba(155,180,220,.08);color:var(--text,#eaf0ff);font:inherit;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 10px}
 .auth-oauth:hover{background:rgba(155,180,220,.16)}
@@ -245,59 +177,21 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .st-card.locked .st-grid input,.st-card.locked .st-combo-btn{background:#0d1424;color:#7b88a1;border-color:rgba(155,180,220,.12);cursor:default;-webkit-text-fill-color:#7b88a1;opacity:1}
 .st-grid input:disabled{color:#7b88a1;-webkit-text-fill-color:#7b88a1;opacity:1}
 .st-card.locked .st-grid label span,.st-card.locked .st-field>span{color:#66738d}
-
-/* Compete: two daily challenges, shown with the same cards as the home page */
-.cp-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:18px}
-.cp-card{display:flex;flex-direction:column;gap:10px;min-width:0}
-.cp-card .game-card{width:100%;cursor:pointer}
-.cp-card .game-info{text-align:start}
-.cp-card .primary-button{width:100%}
-@media(max-width:760px){.cp-cards{grid-template-columns:repeat(2,1fr);gap:9px}}
-.cp-h{margin:22px 0 10px;font-size:15px}
-.cp-row{gap:10px}
-.cp-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.cp-who strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
-.cp-who small{color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cp-you{font-style:normal;font-size:10px;margin-inline-start:6px;padding:1px 6px;border-radius:99px;background:rgba(53,214,232,.18);color:#35d6e8}
-.cp-pts{display:flex;flex-direction:column;align-items:flex-end;min-width:44px}
-.cp-pts small{color:var(--muted);font-size:10px}
-.cp-coin{min-width:58px;display:flex;justify-content:flex-end;font-size:12px}
-.cp-row b{width:20px;flex:none}
-
-/* Ranking page: switch between the four boards */
-.rk-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
-.rk-tab{padding:8px 13px;border-radius:99px;border:1px solid var(--line);background:#10182a;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer}
-.rk-tab.on{border-color:rgba(53,214,232,.55);background:rgba(53,214,232,.12);color:#fff}
-.cp-cards + .secondary-button{margin-top:4px}
-
-/* Social sign-in buttons: one per row, full width */
-.auth-cont{margin:2px 0 -2px;font-size:12px;color:var(--muted);text-align:center}
 .auth-social{display:grid;grid-template-columns:1fr;gap:10px}
 .auth-dot{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:#fff;flex:none}
 .auth-logo{width:20px;height:20px;flex:none;object-fit:contain}
 .auth-apple{width:100%;min-height:42px}
 .auth-apple-off{position:absolute;visibility:hidden;width:300px;height:42px;pointer-events:none}
-
-/* inside the Score branch the items sit bare, without cards or frames of their own */
-.score-body{width:100%;display:grid;gap:18px}
-.score-body .stats-grid{margin:0;gap:14px 10px}
-.score-body .stats-grid + .stats-grid{margin-top:0}
-.score-body .stat-card{background:none;border:0;border-radius:0;padding:0;min-height:0}
-.score-body .st-card{background:none;border:0;border-radius:0;padding:0;margin:0}
 .sc-prev{display:grid;place-items:center;padding:10px;background:#050816}
 .sc-prev img{display:block;max-height:56vh;max-width:100%;width:auto;height:auto;border-radius:10px}
 .sc-actions{display:flex;gap:10px;width:100%}
-.sc-actions .secondary-button{flex:1 1 0;min-width:0;padding-left:10px;padding-right:10px}
-
 /* favourite star on game covers, inside open games, and the tappable favourite rows */
 .gc{position:relative;display:grid;min-width:0}
 .gc>.game-card{width:100%}
-.cp-card{position:relative}
 .fav-star{width:34px;height:34px;display:inline-grid;place-items:center;padding:0;border:0;border-radius:0;background:none;line-height:1;font-size:26px;color:#e6eefc;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.6);cursor:pointer;-webkit-tap-highlight-color:transparent;flex:none}
 .fav-star.on{color:#ffd23f;text-shadow:0 1px 3px rgba(0,0,0,.8),0 0 12px rgba(255,210,63,.65)}
 .fav-star:focus-visible{outline:2px solid rgba(53,214,232,.7);outline-offset:2px}
 .fav-cover{position:absolute;bottom:10px;inset-inline-end:10px;z-index:3}
-.gc .game-info{padding-inline-end:54px}
 .st-open{appearance:none;background:none;border:0;border-top:1px solid rgba(155,180,220,.1);color:inherit;font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .st-open:focus-visible{outline:2px solid rgba(53,214,232,.6);outline-offset:2px;border-radius:8px}
 .st-go{color:#9fb0cc;font-size:22px;line-height:1}
@@ -306,38 +200,6 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .mg-bar .fav-star{padding:0;border:0;border-radius:0;background:none}
 /* a little smaller on the game covers */
 .fav-cover{width:28px;height:28px;font-size:21px}
-
-/* top bar menu button: just the three lines, no white pill around them */
-.topbar .mobile-menu{background:none;border:0;border-radius:0;box-shadow:none;padding:6px;color:#dce6fb;-webkit-appearance:none;appearance:none}
-/* side menu close button: just the X, no white pill */
-.sidebar .mobile-close{background:none;border:0;border-radius:0;box-shadow:none;padding:6px;color:#dce6fb;-webkit-appearance:none;appearance:none}
-/* sidebar logo: the same sharp brain as the Home icon, no background and no glow */
-.brand .brand-logo{filter:none;background:none;flex:none}
-/* sidebar wordmark: the CORTEX logo with the brain as the O, transparent background */
-.brand .brand-wordmark{display:block;height:19px;width:auto;max-width:100%}
-
 /* Store shelves: cover-flow with a big middle card, smaller cards at the sides and dots underneath */
 .cf{position:relative;--cw:min(56vw,232px);margin:2px 0 26px}
-.cf-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px calc(50% - var(--cw) / 2) 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.cf-track::-webkit-scrollbar{display:none}
-.cf-card{--d:0;flex:0 0 var(--cw);height:calc(var(--cw) * 1.2);scroll-snap-align:center;scroll-snap-stop:always;box-sizing:border-box;padding:14px 16px 12px;border-radius:24px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;cursor:pointer;position:relative;overflow:hidden;
-  background:var(--cf-bg);box-shadow:0 16px 32px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.07);
-  transform:scale(calc(1 - .12 * var(--d)));opacity:calc(1 - .5 * var(--d));transition:transform .12s ease-out,opacity .12s ease-out;outline:none;-webkit-tap-highlight-color:transparent}
-.cf-card:focus-visible{box-shadow:0 16px 32px rgba(0,0,0,.45),0 0 0 2px rgba(53,214,232,.7)}
-.cf-zodiac{--cf-bg:linear-gradient(160deg,#1b2a52,#2b2152)}
-.cf-gods{--cf-bg:linear-gradient(160deg,#3a2f1c,#1b2b3d)}
-.cf-frames{--cf-bg:linear-gradient(160deg,#12333d,#1b2249)}
-.cf-art{flex:1;display:grid;place-items:center;min-height:0}
-.cf-art .av{margin:0}
-.cf-name{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:#fff;line-height:1.1;text-align:start}
-.cf-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.16);font-size:10px;letter-spacing:1.2px;color:#9fb0cc}
-.cf-tag{display:inline-flex;align-items:center;letter-spacing:0;font-size:12px;color:#dfe9fb}
-.cf-card.on .cf-tag{color:#6fe3f2}
-.cf-dots{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;padding-top:6px}
-.cf-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.2);transition:width .2s,background .2s;cursor:pointer}
-.cf-dots i.on{width:20px;border-radius:7px;background:#8fa3c8}
-.cf-nav{position:absolute;top:44%;width:38px;height:38px;border-radius:50%;border:0;background:rgba(10,16,31,.7);color:#e8f0ff;font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(6px)}
-.cf-prev{left:6px}.cf-next{right:6px}
-@media (hover:none){.cf-nav{display:none}}
 @media (max-width:760px){.cf{margin-inline:-17px}}
-@media (prefers-reduced-motion:reduce){.cf-card,.cf-dots i{transition:none}}

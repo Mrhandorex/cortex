@@ -1,0 +1,201 @@
+/* =====================================================================
+   CORTEX design system, tokens  (Phase 1, preview only)
+   Every name starts with --cx- so nothing here can touch the current pages.
+   Dark theme only. Values are the single source of truth: components.css
+   and the future page restyles read these variables and never hard-code a colour.
+   ===================================================================== */
+
+:root {
+  /* ---- Colour: navy scale (backgrounds and surfaces) ---- */
+  --cx-navy-950: #060A18;   /* Primary background, Deep Navy */
+  --cx-navy-900: #0B1431;   /* Secondary background, Midnight Blue */
+  --cx-navy-850: #0F1B3C;   /* Surface 1: cards, panels */
+  --cx-navy-800: #15244F;   /* Surface 2: raised, modals, inputs on hover */
+  --cx-navy-700: #1C2F63;   /* Surface 3: hover, selected rows */
+
+  /* ---- Colour: borders ---- */
+  --cx-line-subtle: #1E2E5C;
+  --cx-line: #2C4280;
+  --cx-line-strong: #4866B0;
+
+  /* ---- Colour: accents ---- */
+  --cx-cyan-300: #8FEAFA;
+  --cx-cyan-400: #5BE0F6;
+  --cx-cyan-500: #22CDEB;   /* Primary accent, Electric Cyan */
+  --cx-cyan-600: #12A9C7;
+  --cx-cyan-700: #0E7F99;
+
+  --cx-turquoise-400: #5CEAD0;
+  --cx-turquoise-500: #2DE0C0;
+  --cx-turquoise-600: #17B89B;
+
+  --cx-violet-400: #A99BFF;
+  --cx-violet-500: #8269FF; /* Secondary accent, Violet */
+  --cx-violet-600: #6650E6;
+
+  --cx-purple-400: #C08BFF;
+  --cx-purple-500: #A25BF2; /* Purple, highlights */
+  --cx-purple-600: #8340D6;
+
+  /* ---- Colour: reward metals (Phase 1.1). Gold = Legendary tier and reward moments only.
+         Silver and bronze = ranking places 2 and 3 only. Never used for buttons, links or general UI. ---- */
+  --cx-gold-300: #FFD98A;
+  --cx-gold-400: #F9C95A;
+  --cx-gold-500: #F6B73C;   /* same hue as the warning colour */
+  --cx-gold-600: #D9962A;
+  --cx-silver-400: #B9C7E6;
+  --cx-bronze-400: #E7A56F;
+
+  /* ---- Colour: text ---- */
+  --cx-text: #EDF2FF;            /* Text primary */
+  --cx-text-2: #A3B3D6;          /* Text secondary */
+  --cx-text-3: #8A9BC1;          /* Text tertiary: captions, hints, placeholders. 4.6:1 or better on every surface */
+  --cx-text-disabled: #4C5C85;
+  --cx-text-on-accent: #060A18;  /* Text on cyan / turquoise fills */
+
+  /* ---- Colour: status ---- */
+  --cx-success: #38D996;
+  --cx-warning: #F6B73C;
+  --cx-error: #F56F89;
+  --cx-info: var(--cx-cyan-500);
+  --cx-success-bg: rgba(56, 217, 150, .12);
+  --cx-warning-bg: rgba(246, 183, 60, .12);
+  --cx-error-bg: rgba(245, 111, 137, .12);
+  --cx-info-bg: rgba(34, 205, 235, .12);
+  --cx-violet-bg: rgba(130, 105, 255, .16);
+
+  /* ---- Gradients ---- */
+  --cx-grad-brand: linear-gradient(135deg, #22CDEB 0%, #2DE0C0 100%);                  /* primary buttons, progress */
+  --cx-grad-aurora: linear-gradient(120deg, #22CDEB 0%, #6C7CFF 52%, #A25BF2 100%);   /* signature, used sparingly */
+  --cx-grad-violet: linear-gradient(135deg, #8269FF 0%, #A25BF2 100%);                /* decorative only: no text on it */
+  --cx-grad-violet-solid: linear-gradient(135deg, #6650E6 0%, #8340D6 100%);          /* premium buttons: white text, 5.4:1 or better */
+  --cx-grad-surface: linear-gradient(180deg, #15244F 0%, #0F1B3C 100%);
+  --cx-grad-sheen: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, 0) 42%);
+  --cx-grad-scrim: linear-gradient(180deg, rgba(6, 10, 24, 0) 0%, rgba(6, 10, 24, .92) 100%); /* text over covers */
+  --cx-grad-atmosphere:
+    radial-gradient(900px 480px at 88% -12%, rgba(130, 105, 255, .18), transparent 62%),
+    radial-gradient(820px 460px at -4% -6%, rgba(34, 205, 235, .12), transparent 62%),
+    #060A18;
+
+  /* ---- Radius ---- */
+  --cx-r-xs: 6px;    /* chips, small tags */
+  --cx-r-sm: 10px;   /* small buttons, badges */
+  --cx-r-md: 14px;   /* buttons, inputs */
+  --cx-r-lg: 18px;   /* cards */
+  --cx-r-xl: 24px;   /* modals, sheets, hero cards */
+  --cx-r-2xl: 32px;
+  --cx-r-full: 999px;
+
+  /* ---- Shadows (navy-tinted, never pure black) ---- */
+  /* Phase 1.1: elevation reads from four cues together: a lighter surface, a brighter top edge, a lighter border and a deeper shadow.
+     Shadows alone cannot show on near-black navy, so each level also carries a cool ambient light under it. */
+  --cx-shadow-1: 0 1px 2px rgba(0, 0, 0, .55), 0 3px 8px -2px rgba(0, 0, 0, .5);
+  --cx-shadow-2: 0 2px 4px rgba(0, 0, 0, .5), 0 10px 24px -6px rgba(0, 0, 0, .65);
+  --cx-shadow-3: 0 6px 12px rgba(0, 0, 0, .6), 0 26px 52px -8px rgba(0, 0, 0, .9), 0 0 44px -10px rgba(34, 205, 235, .22);
+  --cx-shadow-4: 0 10px 20px rgba(0, 0, 0, .65), 0 44px 96px -12px rgba(0, 0, 0, .95), 0 0 80px -10px rgba(130, 105, 255, .4);
+  --cx-hl: inset 0 1px 0 rgba(190, 210, 255, .09);                       /* top edge highlight */
+  --cx-hl-strong: inset 0 1px 0 rgba(190, 210, 255, .16);
+  --cx-ring: 0 0 0 1px rgba(34, 205, 235, .45), 0 10px 28px -12px rgba(34, 205, 235, .4); /* selection glow */
+  --cx-edge: linear-gradient(180deg, rgba(160, 185, 240, .34), rgba(160, 185, 240, .08) 55%, rgba(160, 185, 240, .14)); /* border lit from above */
+  --cx-edge-hover: linear-gradient(180deg, rgba(143, 234, 250, .55), rgba(160, 185, 240, .2) 60%, rgba(160, 185, 240, .26));
+  --cx-rim: linear-gradient(90deg, transparent, rgba(143, 234, 250, .75), transparent);                                /* 1px light line on the top edge */
+
+  /* ---- Glass (navigation, sheets, popovers only) ---- */
+  --cx-glass-bg: rgba(11, 20, 49, .74);
+  --cx-glass-line: rgba(143, 170, 235, .16);
+  --cx-glass-blur: 16px;
+
+  /* ---- Spacing (4 px base) ---- */
+  --cx-s-1: 4px;  --cx-s-2: 8px;  --cx-s-3: 12px; --cx-s-4: 16px; --cx-s-5: 20px;
+  --cx-s-6: 24px; --cx-s-8: 32px; --cx-s-10: 40px; --cx-s-12: 48px; --cx-s-16: 64px;
+
+  /* ---- Motion ---- */
+  --cx-dur-instant: 90ms;   /* press feedback */
+  --cx-dur-fast: 140ms;     /* hover, focus, colour */
+  --cx-dur-base: 220ms;     /* most transitions, tab change */
+  --cx-dur-slow: 360ms;     /* sheets, modals, page elements entering */
+  --cx-dur-page: 480ms;     /* page transition, big hero entrance */
+  --cx-ease-standard: cubic-bezier(.2, 0, 0, 1);
+  --cx-ease-out: cubic-bezier(0, 0, .2, 1);        /* things entering */
+  --cx-ease-in: cubic-bezier(.4, 0, 1, 1);         /* things leaving */
+  --cx-ease-spring: cubic-bezier(.34, 1.3, .64, 1); /* small pops only */
+
+  /* ---- Layers ---- */
+  --cx-z-sticky: 20; --cx-z-nav: 30; --cx-z-drawer: 40; --cx-z-modal: 50; --cx-z-toast: 60;
+
+  /* ---- Layout ---- */
+  --cx-bp-tablet: 640px;     /* reference values: media queries cannot read variables */
+  --cx-bp-desktop: 1024px;
+  --cx-bp-wide: 1440px;
+  --cx-tabbar-h: 64px;
+  --cx-sidebar-w: 264px;
+  --cx-rail-w: 76px;
+  --cx-content-max: 1200px;
+  --cx-touch: 44px;          /* minimum tap target */
+
+  /* ---- Typography ---- */
+  /* The browser picks glyphs one by one: Latin from Space Grotesk / DM Sans, Arabic from IBM Plex Sans Arabic. */
+  --cx-font-head: 'Space Grotesk', 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --cx-font-body: 'DM Sans', 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  --cx-fs-display: clamp(30px, 6vw, 46px);
+  --cx-fs-h1: clamp(26px, 4.4vw, 34px);
+  --cx-fs-h2: clamp(21px, 3.2vw, 26px);
+  --cx-fs-h3: 19px;
+  --cx-fs-h4: 16.5px;
+  --cx-fs-body-lg: 16px;
+  --cx-fs-body: 15px;
+  --cx-fs-small: 13px;
+  --cx-fs-caption: 12px;
+  --cx-fs-overline: 11px;
+}
+
+/* ---- Rarity tiers (Phase 1.1). Visual treatment only: no product has been assigned a tier.
+        Each tier sets four values that components read: --r-c edge and glow colour, --r-t label colour,
+        --r-bg tinted fill, --r-grad medal and bar fill. ---- */
+.cx-r--common    { --r-c: #4866B0; --r-t: #A3B3D6; --r-bg: rgba(143, 170, 235, .12); --r-grad: linear-gradient(135deg, #4866B0, #8A9BC1); }
+.cx-r--rare      { --r-c: #22CDEB; --r-t: #8FEAFA; --r-bg: rgba(34, 205, 235, .12);  --r-grad: linear-gradient(135deg, #22CDEB, #2DE0C0); }
+.cx-r--epic      { --r-c: #8269FF; --r-t: #A99BFF; --r-bg: rgba(130, 105, 255, .16); --r-grad: linear-gradient(135deg, #8269FF, #A25BF2); }
+.cx-r--legendary { --r-c: #F9C95A; --r-t: #FFD98A; --r-bg: rgba(246, 183, 60, .14);  --r-grad: linear-gradient(135deg, #FFD98A, #F6B73C 55%, #D9962A); }
+
+/* ---- Base surface for any page that opts in with class="cx" ---- */
+.cx {
+  color: var(--cx-text);
+  background: var(--cx-grad-atmosphere);
+  font-family: var(--cx-font-body);
+  font-size: var(--cx-fs-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-synthesis: none;
+}
+.cx *, .cx *::before, .cx *::after { box-sizing: border-box; }
+
+/* ---- Text styles ---- */
+.cx-display, .cx-h1, .cx-h2, .cx-h3, .cx-h4 { font-family: var(--cx-font-head); margin: 0; color: var(--cx-text); }
+.cx-display { font-size: var(--cx-fs-display); line-height: 1.05; font-weight: 700; letter-spacing: -.02em; }
+.cx-h1 { font-size: var(--cx-fs-h1); line-height: 1.12; font-weight: 700; letter-spacing: -.015em; }
+.cx-h2 { font-size: var(--cx-fs-h2); line-height: 1.2; font-weight: 600; letter-spacing: -.01em; }
+.cx-h3 { font-size: var(--cx-fs-h3); line-height: 1.3; font-weight: 600; }
+.cx-h4 { font-size: var(--cx-fs-h4); line-height: 1.35; font-weight: 600; }
+.cx-body-lg { font-size: var(--cx-fs-body-lg); line-height: 1.55; }
+.cx-body { font-size: var(--cx-fs-body); line-height: 1.5; }
+.cx-small { font-size: var(--cx-fs-small); line-height: 1.45; color: var(--cx-text-2); }
+.cx-caption { font-size: var(--cx-fs-caption); line-height: 1.4; color: var(--cx-text-3); }
+.cx-overline { font-family: var(--cx-font-head); font-size: var(--cx-fs-overline); line-height: 1.3; font-weight: 600; color: var(--cx-cyan-400); text-transform: uppercase; letter-spacing: .1em; }
+.cx-muted { color: var(--cx-text-2); }
+.cx-num { font-family: var(--cx-font-head); font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; }
+
+/* ---- Arabic and right-to-left ---- */
+/* Arabic joins letters, so tracking and capitals are switched off, and lines get more air. */
+.cx[dir='rtl'] { line-height: 1.65; }
+.cx[dir='rtl'] .cx-display, .cx[dir='rtl'] .cx-h1, .cx[dir='rtl'] .cx-h2 { letter-spacing: 0; line-height: 1.3; }
+.cx[dir='rtl'] .cx-overline { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+.cx[dir='rtl'] .cx-h3, .cx[dir='rtl'] .cx-h4 { line-height: 1.5; }
+.cx[dir='rtl'] .cx-flip { transform: scaleX(-1); }   /* mirror arrows and chevrons */
+
+/* ---- Reduced motion: no movement, instant state changes ---- */
+@media (prefers-reduced-motion: reduce) {
+  .cx *, .cx *::before, .cx *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+.reduce-motion .cx *, .reduce-motion .cx *::before, .reduce-motion .cx *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }

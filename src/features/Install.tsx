@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { asLang } from './Legal'
+import { asLang } from './legalMeta'
 
 // "Install the app" button, shown in every browser (unless CORTEX already runs as an installed app).
 // Chrome / Edge / Android can install with one tap; every other browser gets a short how-to for its own menu.
@@ -104,7 +104,7 @@ export function InstallButton({ lang }: { lang: string }) {
             <button className="auth-x" onClick={() => setHelp(false)} aria-label={s.close}>✕</button>
             <h3>{s.title}</h3>
             <ol className="inst-steps">{steps.map((x, i) => <li key={i}>{x}</li>)}</ol>
-            <button className="primary-button" onClick={() => setHelp(false)}>{s.close}</button>
+            <button className="cx-btn cx-btn--primary" onClick={() => setHelp(false)}>{s.close}</button>
           </div>
         </div>, document.body)}
     </>

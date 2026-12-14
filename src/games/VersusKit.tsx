@@ -70,9 +70,9 @@ export function Result(p: { lang: Lang; cfg: Cfg; points: number[]; onAgain: () 
   const head = p.cfg.mode === 'bot' ? (out === 'win' ? t.youWin : out === 'draw' ? t.draw : t.youLose) : winners.length > 1 ? t.draw : fmt(t.win, { n: playerName(p.lang, p.cfg, winners[0]) })
   return (
     <div className="mg-end">
-      <div>{head}</div>
+      <div className="mg-end__k">{head}</div>
       <div className="vs-final">{p.points.map((v, i) => <span key={i} style={{ color: PCOL[i] }}>{PSYM[i]} {playerName(p.lang, p.cfg, i)}: {v}</span>)}</div>
-      <div className="vs-note">{sc === null ? t.friendly : fmt(t.coins, { c: Math.floor(sc / 10) })}</div>
+      <div className={sc === null ? 'vs-note' : 'mg-end__reward'}>{sc === null ? t.friendly : fmt(t.coins, { c: Math.floor(sc / 10) })}</div>
       <div className="mg-btns">
         <button className="mg-btn pri" onClick={p.onAgain}>{t.again}</button>
         <button className="mg-btn" onClick={p.onMenu}>{t.menu}</button>

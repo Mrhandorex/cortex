@@ -1,8 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Cloud } from './cloud'
-import { LEGAL_LINKS, LegalPage, asLang } from './Legal'
+import { Loading } from '../shell/Loading'
+import { LEGAL_LINKS, asLang } from './legalMeta'
 import { Social } from './Social'
+import { Logo } from '../design/parts'
+import '../design/tokens.css'
+import '../design/components.css'
+import '../design/gaming.css'
+import '../pages/account.css'
+
+const LegalPage = lazy(() => import('./Legal').then(m => ({ default: m.LegalPage })))
 
 // Sign in / Sign up / Sign out, shown above the streak card in the side bar.
 // The "Continue with Google / Facebook / ..." buttons live in Social.tsx.
@@ -63,7 +71,7 @@ export function SidebarAuth({ cloud, lang, onOpen }: { cloud: Cloud; lang: strin
               <input type="password" value={pw} placeholder={s.pass} autoComplete="current-password" onChange={e => setPw(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send() }} />
               <p className="auth-hint">{s.passHint}</p>
             </>}
-            <button className="primary-button" disabled={busy} onClick={send}>{mode === 'in' && pw ? s.signin : s.send}</button>
+            <button className="cx-btn cx-btn--primary" disabled={busy} onClick={send}>{mode === 'in' && pw ? s.signin : s.send}</button>
             {msg && <p className="auth-msg">{msg}</p>}
             <p className="auth-legal">{legal.accept} <a href="#terms" onClick={() => setMode(null)}>{legal.terms}</a> · <a href="#privacy" onClick={() => setMode(null)}>{legal.privacy}</a></p>
           </div>
@@ -97,28 +105,28 @@ export function AuthGate({ cloud, lang, setLang }: { cloud: Cloud; lang: string;
   const links = LEGAL_LINKS[L]
   const rtl = L === 'AR' ? 'rtl' : 'ltr'
   if (legal) return (
-    <div className="gate" dir={rtl}><div className="gate-legal"><button className="auth-btn ghost" onClick={() => setLegal(null)}>← {g.back}</button><LegalPage kind={legal} lang={lang} /></div></div>
+    <div className="cx gate pa-gate pa-gate--legal" dir={rtl}><div className="gate-legal"><button type="button" className="cx-btn cx-btn--ghost cx-btn--sm" onClick={() => setLegal(null)}><span className="cx-flip" aria-hidden="true">←</span> {g.back}</button><Suspense fallback={<Loading lang={lang} />}><LegalPage kind={legal} lang={lang} /></Suspense></div></div>
   )
   return (
-    <div className="gate" dir={rtl}>
-      <div className="auth-card gate-card" role="main">
-        <div className="gate-brand"><img src={`${import.meta.env.BASE_URL ?? '/'}favicon.svg`} width={44} height={44} alt="" /><span>CORTEX</span></div>
-        <h3>{g.title}</h3>
+    <div className="cx gate pa-gate" dir={rtl}>
+      <div className="cx-card cx-card--hero auth-card gate-card pa-gate__card" role="main">
+        <div className="gate-brand pa-gate__brand"><Logo h={36} /></div>
+        <h1 className="pa-gate__title">{g.title}</h1>
         <p>{g.sub}</p>
-        <div className="auth-row">
-          <button className={'auth-btn ' + (mode === 'in' ? 'primary' : 'ghost')} onClick={() => { setMode('in'); setMsg('') }}>{s.signin}</button>
-          <button className={'auth-btn ' + (mode === 'up' ? 'primary' : 'ghost')} onClick={() => { setMode('up'); setMsg('') }}>{s.signup}</button>
+        <div className="cx-segmented pa-gate__tabs" role="tablist">
+          <button type="button" role="tab" aria-selected={mode === 'in'} data-mode="in" className="cx-segmented__item" onClick={() => { setMode('in'); setMsg('') }}>{s.signin}</button>
+          <button type="button" role="tab" aria-selected={mode === 'up'} data-mode="up" className="cx-segmented__item" onClick={() => { setMode('up'); setMsg('') }}>{s.signup}</button>
         </div>
         <Social cloud={cloud} L={L} mode={mode} busy={busy} setBusy={setBusy} onError={setMsg} />
-        <input type="email" value={email} placeholder={s.email} autoComplete="email" onChange={e => setEmail(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send() }} />
+        <input className="cx-input" type="email" value={email} placeholder={s.email} aria-label={s.email} autoComplete="email" onChange={e => setEmail(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send() }} />
         {mode === 'in' && <>
-          <input type="password" value={pw} placeholder={s.pass} autoComplete="current-password" onChange={e => setPw(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send() }} />
+          <input className="cx-input" type="password" value={pw} placeholder={s.pass} aria-label={s.pass} autoComplete="current-password" onChange={e => setPw(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send() }} />
           <p className="auth-hint">{s.passHint}</p>
         </>}
-        <button className="primary-button" disabled={busy} onClick={send}>{mode === 'in' && pw ? s.signin : s.send}</button>
-        {msg && <p className="auth-msg">{msg}</p>}
+        <button type="button" className="cx-btn cx-btn--primary cx-btn--lg cx-btn--block" disabled={busy} onClick={send}>{mode === 'in' && pw ? s.signin : s.send}</button>
+        {msg && <p className="auth-msg" role="status">{msg}</p>}
         <p className="auth-legal">{links.accept} <a href="#terms" onClick={e => { e.preventDefault(); setLegal('terms') }}>{links.terms}</a> · <a href="#privacy" onClick={e => { e.preventDefault(); setLegal('privacy') }}>{links.privacy}</a></p>
-        <select className="language-select gate-lang" value={lang} onChange={e => setLang(e.target.value)} aria-label={g.lang}>
+        <select className="cx-select gate-lang" value={lang} onChange={e => setLang(e.target.value)} aria-label={g.lang}>
           <option value="EN">English</option><option value="FR">Français</option><option value="ES">Español</option><option value="AR">العربية</option>
         </select>
       </div>

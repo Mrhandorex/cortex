@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Cloud } from './cloud'
-import { asLang } from './Legal'
+import { asLang } from './legalMeta'
 import { Coin } from './Coin'
 
 // Invite a friend: the link carries the player's code; a new account opened through it gets 1 Gold coin and so does the inviter.

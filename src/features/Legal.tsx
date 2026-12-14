@@ -1,11 +1,11 @@
+import '../pages/account.css'
+import { CONTACT_EMAIL, LEGAL_UPDATED, asLang, type Lang } from './legalMeta'
+
 // Privacy policy and terms of use, in the four languages of the site.
 // Opened from the footer, the sign-in box, or a direct link: /#privacy and /#terms.
 
-export const CONTACT_EMAIL = '' // the address players write to for questions and data deletion
-export const LEGAL_UPDATED = '2026-12-09'
 
 type Doc = { title: string; intro: string; sections: [string, string][] }
-type Lang = 'EN' | 'FR' | 'ES' | 'AR'
 
 const mail = () => CONTACT_EMAIL || '—'
 
@@ -128,25 +128,36 @@ const TERMS: Record<Lang, () => Doc> = {
 }
 
 const UPDATED: Record<Lang, string> = { EN: 'Last updated', FR: 'Dernière mise à jour', ES: 'Última actualización', AR: 'آخر تحديث' }
-export const LEGAL_LINKS: Record<Lang, { privacy: string; terms: string; accept: string }> = {
-  EN: { privacy: 'Privacy', terms: 'Terms', accept: 'By signing in you accept the' },
-  FR: { privacy: 'Confidentialité', terms: 'Conditions', accept: 'En vous connectant, vous acceptez les' },
-  ES: { privacy: 'Privacidad', terms: 'Términos', accept: 'Al iniciar sesión aceptas los' },
-  AR: { privacy: 'الخصوصية', terms: 'الشروط', accept: 'بتسجيل الدخول فإنك توافق على' },
-}
 
-export const asLang = (l: string): Lang => (['EN', 'FR', 'ES', 'AR'].includes(l) ? l : 'EN') as Lang
+const CONTENTS: Record<Lang, string> = { EN: 'On this page', FR: 'Sur cette page', ES: 'En esta página', AR: 'في هذه الصفحة' }
 
+// The text of each document is unchanged (PRIVACY and TERMS above). The page adds a list of sections to jump to and numbers them.
 export function LegalPage({ kind, lang }: { kind: 'privacy' | 'terms'; lang: string }) {
   const L = asLang(lang)
   const d = (kind === 'privacy' ? PRIVACY : TERMS)[L]()
+  const jump = (id: string) => () => {
+    const el = document.getElementById(id)
+    if (el) { el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); el.focus({ preventScroll: true }) }
+  }
   return (
-    <article className="legal">
-      <div className="eyebrow">CORTEX · {UPDATED[L]} {LEGAL_UPDATED}</div>
-      <h1>{d.title}</h1>
-      <p className="legal-intro">{d.intro}</p>
-      {d.sections.map(([h, p]) => (
-        <section key={h}><h2>{h}</h2><p>{p}</p></section>
+    <article className="legal pa-legal" dir={L === 'AR' ? 'rtl' : 'ltr'} data-legal={kind}>
+      <header className="pa-legal__head">
+        <div className="cx-overline">CORTEX</div>
+        <h1>{d.title}</h1>
+        <p className="legal-intro">{d.intro}</p>
+        <span className="cx-badge cx-badge--glass">{UPDATED[L]} <bdi dir="ltr">{LEGAL_UPDATED}</bdi></span>
+      </header>
+      <nav className="pa-legal__toc" aria-label={CONTENTS[L]}>
+        <div className="cx-overline">{CONTENTS[L]}</div>
+        <ol>
+          {d.sections.map(([h], i) => <li key={h}><button type="button" onClick={jump(`${kind}-s${i + 1}`)}>{h}</button></li>)}
+        </ol>
+      </nav>
+      {d.sections.map(([h, p], i) => (
+        <section key={h} id={`${kind}-s${i + 1}`} tabIndex={-1} className="pa-legal__sec">
+          <h2><span className="pa-legal__n cx-num" aria-hidden="true">{i + 1}</span>{h}</h2>
+          <p>{p}</p>
+        </section>
       ))}
     </article>
   )

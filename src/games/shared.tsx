@@ -30,14 +30,19 @@ const S = {
 export const tr = (l: Lang) => S[l] ?? S.en
 
 // swipe={false}: a swipe to the right does not go back here (a live online match, where going back means resigning)
+// The header shows the Back button, the game title, the status pieces ("Level 3 · Score 120" become small chips) and the favourite star.
 export function Shell(p: { lang: Lang; title: string; hint: string; stats: string; onExit: () => void; children: ReactNode; swipe?: boolean }) {
   const fav = useContext(FavCtx)
+  const parts = p.stats.split(' · ').map(x => x.trim()).filter(Boolean)
   return (
     <div className="mg" dir={p.lang === 'ar' ? 'rtl' : 'ltr'} data-noswipe={p.swipe === false ? '' : undefined}>
       <div className="mg-bar">
-        <button data-back="1" onClick={p.onExit}>{tr(p.lang).back}</button>
+        <button data-back="1" className="mg-back" aria-label={tr(p.lang).back} onClick={p.onExit}>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          <span className="mg-back__t">{tr(p.lang).back}</span>
+        </button>
         <h2>{p.title}</h2>
-        <span>{p.stats}</span>
+        {parts.length > 0 && <div className="mg-stats">{parts.map((x, i) => <span key={i} className="mg-chip">{x}</span>)}</div>}
         {fav && <FavStar on={fav.on} onToggle={fav.toggle} lang={fav.lang} />}
       </div>
       <p className="mg-hint">{p.hint}</p>
@@ -64,9 +69,10 @@ export function End(p: { lang: Lang; score: number; onComplete: GameProps['onCom
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="mg-end">
-      <div>{t.over}</div>
+      <div className="mg-end__k">{t.over}</div>
+      <div className="mg-end__lab">{t.score}</div>
       <div className="big">{p.score}</div>
-      <div>+{coins} {t.coins}</div>
+      <div className="mg-end__reward">+{coins} {t.coins}</div>
       <div className="mg-btns">
         <button className="mg-btn pri" onClick={p.again}>{t.again}</button>
         <button className="mg-btn" onClick={p.onExit}>{t.back}</button>
