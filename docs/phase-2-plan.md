@@ -76,3 +76,34 @@ Changes worth knowing:
 New files: `src/pages/` (StoreView, CompeteView, RankingView, marketText, rankNav, market.css). Changed: `src/App.tsx`, `src/shell/AppNav.tsx`, `src/shell/shellText.ts`, `src/design/gaming.css` (one line), `scripts/` (smoke, contrast audit, tablet-nav, new `market.cjs`).
 
 Checks: smoke 124/124, market 124/124, home-games 88/88, tablet-nav all pass, contrast 127/127, gate test OK. Real `tsc -b` and `vite build` run on Vercel only (no package installs here).
+
+## Milestone 4 notes (Profile, Settings, sign-in and Legal)
+
+Approach: a reskin. Every handler, setting and sign-in call is the code that was there; markup changed only where the new look needed it, and the old `st-*`, `wk*`, `auth-*` classes are restyled by `src/pages/account.css` under `.pa` (and `.pa-gate`, `.pa-legal`).
+
+Real data on the Profile page (nothing invented):
+
+| Shown | Source |
+|---|---|
+| Photo, equipped frame | `Avatar` with `save.avatar` / `save.frame`; upload is the old Profile upload (cloud photo when signed in, local photo otherwise) |
+| Name, bio, region/flag | `readInfo(cloud)` (aka, else the player name); region only if the player saved one |
+| "Member since" | `cloud.createdAt`; hidden when signed out |
+| "Wearing" | Names of the equipped avatar and frame, or "Nothing equipped yet" |
+| Seven numbers | `save.xp`, `save.played`, sum of `save.best`, `save.coins`, `liveStreak(save)`, best streak, `save.days` |
+| Milestones (8 rows) | Streak lengths that really pay a bonus (`STREAK_BONUS` 3, 7, 14, 30 days, with the real bonus), owned/total in Mythos, Pantheon and Aura, games with a best score out of 12 |
+
+The milestones are derived from the player's own save. They are not a new achievement system: no new names, rewards, or rarity labels, and nothing is stored. Existing Activity center and Wallet sections keep their markup and logic.
+
+What changed per page:
+- Profile: new `ProfileView` (hero, numbers, milestones, then the existing Activity/Wallet tabs and Share score). The old `ProfilePage` stays in `Sections.tsx`, unused, until milestone 6.
+- Settings: segmented tab bar, cards in the CORTEX look, new switch (`cx-switch`, still `role="switch"`), buttons use `cx-btn`. All four tabs, all handlers (name, e-mail, password, username, sessions, export, delete) untouched.
+- Sign-in: `AuthGate` markup only (logo, card, segmented Sign in / Sign up, inputs, buttons). Providers, `signIn`, `signInPassword`, `signInOAuth` and the Apple button are unchanged.
+- Legal: same text. New reading layout (about 66 characters per line), contents list that jumps to a section, numbered sections, RTL.
+- Item sheet (wallet) and share-card dialog: design-system bottom sheets above the navigation. `ItemSheet` moves focus into the sheet, closes on Escape and returns focus to the item. The effect now runs once and reads `onClose` through a ref.
+- Cinzel is gone from the app (Google Fonts link, two CSS rules, share-card font stack and preload). The share card now uses Space Grotesk and IBM Plex Sans Arabic; its text is still gold.
+
+Not touched: Supabase, `cloud.tsx`, SQL, wallet and purchase code, game code and scoring.
+
+Checks: `scripts/account.cjs` (new, 288 checks: four languages x four widths, real numbers, RTL, no sideways scroll on Profile/Wallet/Settings/Legal, switches, contents list, Terms), smoke 128/128, market 124/124, home-games 88/88, tablet-nav all pass, contrast 140/140 (13 new pairs, `account.css` added to the white guard), sign-in harness (tabs, inputs, Google call, e-mail call, Terms/Privacy view) OK. Real `tsc -b` and `vite build` run on Vercel only (no network here).
+
+Known limitations: fonts could not be loaded here, so heading screenshots use a fallback face; `viewport-fit=cover` is still unchecked on a real iPhone; the Apple button's official script is blocked in this sandbox (the fallback glyph shows in local screenshots); `SidebarAuth` only shows its Sign out button because the gate hides the sign-in window; the Coins figure uses the shared `CoinAmount` format (5,420 shows as 5.42), as everywhere else in the app.

@@ -33,7 +33,7 @@
 /* Store section titles: bold gradient headline + coloured sub-headings */
 .sx-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:3px;text-transform:uppercase;margin:34px 0 4px;background:linear-gradient(95deg,#35d6e8 0%,#a78bfa 55%,#f5b94c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(53,214,232,.25));display:inline-block}
 /* crystal-style group names (Mythos, Pantheon, Aura): centred, icy faceted gradient, soft glow */
-.sx-sub{margin:30px 0 14px;text-align:center;font-family:'Cinzel','Cormorant Garamond',Georgia,serif;font-size:clamp(20px,3vw,26px);font-weight:600;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;background:linear-gradient(170deg,#ffffff 0%,#c4f3ff 30%,#62cbeb 52%,#dcf8ff 70%,#8fddf5 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(120,215,255,.42))}
+.sx-sub{margin:30px 0 14px;text-align:center;font-family:'Space Grotesk',sans-serif;font-size:clamp(20px,3vw,26px);font-weight:600;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;background:linear-gradient(170deg,#ffffff 0%,#c4f3ff 30%,#62cbeb 52%,#dcf8ff 70%,#8fddf5 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(120,215,255,.42))}
 .rtl .sx-title{letter-spacing:0}
 /* top bar: with a frame equipped the whole ornate frame is drawn (it may reach past the button), without one just the round icon */
 .avatar-button.framed{position:relative}
@@ -143,7 +143,7 @@
 .st-twist[aria-expanded=true]{margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){.st-chev{transition:none}}
 .st-group{width:100%}
-.st-sub{margin:18px 0 8px;text-align:center;font-family:'Cinzel','Cormorant Garamond',Georgia,serif;font-size:16px;font-weight:600;letter-spacing:.3em;text-indent:.3em;color:#e6eefc}
+.st-sub{margin:18px 0 8px;text-align:center;font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:600;letter-spacing:.3em;text-indent:.3em;color:#e6eefc}
 .st-name{font-size:13px;font-weight:700;color:#e6eefc}
 .st-item small{font-size:10px;color:#8fd8e6}
 @media(max-width:640px){.st-grid{grid-template-columns:1fr}.st-card{padding:15px}}

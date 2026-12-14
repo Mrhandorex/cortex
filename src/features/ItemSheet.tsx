@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Avatar, avatarName } from './Avatar'
 import { CoinAmount } from './Coin'
 
@@ -16,25 +16,33 @@ export function ItemSheet({ item, lang, on, price, onConfirm, onClose }: {
   item: SheetItem; lang: string; on: boolean; price?: number; onConfirm: () => void; onClose: () => void
 }) {
   const t = T[lang] ?? T.EN
+  const box = useRef<HTMLDivElement | null>(null), close = useRef(onClose)
+  close.current = onClose
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    // focus moves into the sheet and goes back to the item that opened it
+    const opener = document.activeElement as HTMLElement | null
+    box.current?.focus()
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close.current() }
     window.addEventListener('keydown', esc)
-    return () => window.removeEventListener('keydown', esc)
-  }, [onClose])
+    return () => { window.removeEventListener('keydown', esc); opener?.focus?.() }
+  }, [])
   return (
-    <div className="as-scrim" onClick={onClose}>
-      <div className="as-box" role="dialog" aria-modal="true" aria-label={avatarName(item.id, lang)} onClick={e => e.stopPropagation()}>
-        <div className="as-group">
-          <div className="as-head">
-            {item.kind === 'avatar' ? <Avatar size={64} avatar={item.id} /> : <Avatar size={64} frame={item.id} empty />}
-            <span>{avatarName(item.id, lang)}</span>
+    <div className="cx cx-scrim cx-scrim--bottom app-layer pa-scrim" dir={lang === 'AR' ? 'rtl' : 'ltr'} onClick={onClose}>
+      <div ref={box} className="cx-sheet cx-glass app-sheet pa-sheet" role="dialog" aria-modal="true" aria-label={avatarName(item.id, lang)} tabIndex={-1} onClick={e => e.stopPropagation()}>
+        <div className="cx-sheet__grab" aria-hidden="true" />
+        <div className="pa-sheet__head">
+          {item.kind === 'avatar' ? <Avatar size={96} avatar={item.id} /> : <Avatar size={96} frame={item.id} empty />}
+          <div className="pa-sheet__txt">
+            <h2 className="pa-sheet__name">{avatarName(item.id, lang)}</h2>
             {price !== undefined && <CoinAmount n={price} lang={lang} size={18} />}
           </div>
-          {on
-            ? <div className="as-item as-on">{t.on}</div>
-            : <button className="as-item" autoFocus onClick={onConfirm}>{price !== undefined ? t.buy : t.add}</button>}
         </div>
-        <button className="as-group as-item as-cancel" onClick={onClose}>{t.cancel}</button>
+        <div className="pa-sheet__actions">
+          {on
+            ? <span className="cx-badge cx-badge--solid">{t.on}</span>
+            : <button type="button" className="cx-btn cx-btn--primary" data-sheet-confirm onClick={onConfirm}>{price !== undefined ? t.buy : t.add}</button>}
+          <button type="button" className="cx-btn cx-btn--secondary" onClick={onClose}>{t.cancel}</button>
+        </div>
       </div>
     </div>
   )

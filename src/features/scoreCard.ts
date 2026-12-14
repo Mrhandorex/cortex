@@ -22,7 +22,7 @@ export type CardInput = {
 
 const W = 1080, H = 1920
 const BASE = (import.meta.env.BASE_URL as string | undefined) ?? '/'
-const SERIF = `"Cinzel","Cormorant Garamond",Georgia,"Noto Naskh Arabic","Segoe UI",Tahoma,serif`
+const SERIF = `"Space Grotesk","DM Sans","IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif` // headings of the card: the CORTEX heading font (Cinzel is no longer used)
 const SANS = `"Space Grotesk","DM Sans","Segoe UI","Noto Sans Arabic",Tahoma,sans-serif`
 type Ctx = CanvasRenderingContext2D
 
@@ -197,7 +197,7 @@ function divider(c: Ctx, y: number) {
 
 export async function renderScoreCard(d: CardInput): Promise<Blob> {
   const lang = asLang(d.lang), t = L[lang]
-  try { await Promise.race([Promise.all([document.fonts.load(`700 60px "Cinzel"`), document.fonts.load(`700 40px "Space Grotesk"`)]), new Promise(r => setTimeout(r, 1500))]) } catch { /* fonts are optional */ }
+  try { await Promise.race([Promise.all([document.fonts.load(`800 60px "Space Grotesk"`), document.fonts.load(`700 40px "Space Grotesk"`), document.fonts.load(`700 40px "IBM Plex Sans Arabic"`)]), new Promise(r => setTimeout(r, 1500))]) } catch { /* fonts are optional */ }
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H
   const c = cv.getContext('2d')!
   background(c); border(c)

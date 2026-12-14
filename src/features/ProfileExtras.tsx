@@ -111,14 +111,17 @@ export function ScoreExtras(ctx: Ctx) {
       <WeekCard cloud={ctx.cloud} save={ctx.save} s={s} L={L} />
       <RankCard cloud={ctx.cloud} save={ctx.save} s={s} L={L} />
       <div className="sc-actions">
-        <button className="secondary-button" disabled={making} onClick={make}>{s.share}</button>
+        <button className="cx-btn cx-btn--secondary" disabled={making} onClick={make}>{s.share}</button>
       </div>
       {card && (
-        <div className="as-scrim" onClick={closeCard}>
-          <div className="as-box" role="dialog" aria-modal="true" aria-label={s.share} onClick={e => e.stopPropagation()}>
-            <div className="as-group sc-prev"><img src={card.url} alt="" /></div>
-            <div className="as-group"><button className="as-item" autoFocus onClick={send}>{s.shareNow}</button></div>
-            <button className="as-group as-item as-cancel" onClick={closeCard}>{s.cancel}</button>
+        <div className="cx cx-scrim cx-scrim--bottom app-layer pa-scrim" dir={L === 'AR' ? 'rtl' : 'ltr'} onClick={closeCard}>
+          <div className="cx-sheet cx-glass app-sheet pa-sheet" role="dialog" aria-modal="true" aria-label={s.share} onClick={e => e.stopPropagation()}>
+            <div className="cx-sheet__grab" aria-hidden="true" />
+            <div className="sc-prev"><img src={card.url} alt="" /></div>
+            <div className="pa-sheet__actions">
+              <button type="button" className="cx-btn cx-btn--primary" autoFocus onClick={send}>{s.shareNow}</button>
+              <button type="button" className="cx-btn cx-btn--secondary" onClick={closeCard}>{s.cancel}</button>
+            </div>
           </div>
         </div>
       )}
@@ -132,9 +135,11 @@ export type ProfileTab = 'activity' | 'wallet'
 export function ProfileTabs({ lang, tab, setTab }: { lang: string; tab: ProfileTab; setTab: (t: ProfileTab) => void }) {
   const s = S[asLang(lang)]
   return (
-    <div className="st-tabs" role="tablist">
-      <button role="tab" aria-selected={tab === 'activity'} className={'st-tab' + (tab === 'activity' ? ' on' : '')} onClick={() => setTab('activity')}>{s.tabActivity}</button>
-      <button role="tab" aria-selected={tab === 'wallet'} className={'st-tab' + (tab === 'wallet' ? ' on' : '')} onClick={() => setTab('wallet')}>{s.tabWallet}</button>
+    <div className="pa-seg">
+      <div className="cx-segmented" role="tablist">
+        <button role="tab" aria-selected={tab === 'activity'} data-ptab="activity" className="cx-segmented__item" onClick={() => setTab('activity')}>{s.tabActivity}</button>
+        <button role="tab" aria-selected={tab === 'wallet'} data-ptab="wallet" className="cx-segmented__item" onClick={() => setTab('wallet')}>{s.tabWallet}</button>
+      </div>
     </div>
   )
 }
@@ -282,7 +287,7 @@ function WalletTab({ save, setSave, cloud, notify, lang, go, s, L }: P) {
       {sheet && <ItemSheet item={sheet} lang={L} on={isOn} onClose={() => setSheet(null)}
         onConfirm={async () => { const t = sheet; setSheet(null); await equip(t.kind, t.id) }} />}
 
-      <button className="secondary-button" onClick={() => go('Store')}>{s.openStore}</button>
+      <button className="cx-btn cx-btn--secondary" onClick={() => go('Store')}>{s.openStore}</button>
     </>
   )
 }

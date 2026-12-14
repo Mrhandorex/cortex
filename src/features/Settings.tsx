@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { Head, EMPTY, type Ctx } from './Sections'
+import { EMPTY, type Ctx } from './Sections'
 import { asLang } from './Legal'
 import { EmailCard, DataCard, PreferencesTab, AboutTab } from './SettingsMore'
 import { type Info, INFO_KEY, LOCALE, REGIONS, detectRegion, readInfo } from './info'
+import '../design/gaming.css'
+import '../pages/pages.css'
+import '../pages/account.css'
 
 // Settings page: Account and Security.
 const EN = {
@@ -159,16 +162,22 @@ export function SettingsPage(ctx: Ctx) {
   const tabs = [['account', s.tabAccount], ['security', s.tabSecurity], ['prefs', s.tabPrefs], ['about', s.tabAbout]] as const
   const p: P = { ...ctx, s, L }
   return (
-    <>
-      <Head title={t('settings')} />
-      <div className="st-tabs" role="tablist">
-        {tabs.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} className={'st-tab' + (tab === id ? ' on' : '')} onClick={() => setTab(id)}>{label}</button>)}
+    <div className="pg pa pa-settings" dir={lang === 'AR' ? 'rtl' : 'ltr'}>
+      <header className="cx-sh cx-sh--page">
+        <div className="cx-sh__lead"><span className="cx-sh__tick" /><h1 className="cx-sh__title">{t('settings')}</h1></div>
+      </header>
+      <div className="pa-seg">
+        <div className="cx-segmented" role="tablist">
+          {tabs.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} data-stab={id} className="cx-segmented__item" onClick={() => setTab(id)}>{label}</button>)}
+        </div>
       </div>
-      {tab === 'account' && <AccountTab {...p} />}
-      {tab === 'security' && <SecurityTab {...p} />}
-      {tab === 'prefs' && <PreferencesTab lang={lang} setLang={ctx.setLang} L={L} />}
-      {tab === 'about' && <AboutTab lang={lang} L={L} />}
-    </>
+      <div className="pa-stack">
+        {tab === 'account' && <AccountTab {...p} />}
+        {tab === 'security' && <SecurityTab {...p} />}
+        {tab === 'prefs' && <PreferencesTab lang={lang} setLang={ctx.setLang} L={L} />}
+        {tab === 'about' && <AboutTab lang={lang} L={L} />}
+      </div>
+    </div>
   )
 }
 
@@ -243,8 +252,8 @@ function AccountTab({ save, setSave, notify, cloud, s, L }: P) {
         </div>
         <p className="st-note">{cloud.email ? s.noteCloud : s.noteLocal}</p>
         {editing && <div className="st-btns">
-          <button className="primary-button" disabled={!dirty || busy} onClick={submit}>{s.save}</button>
-          <button className="ghost-button" disabled={busy} onClick={cancelEdit}>{s.cancel}</button>
+          <button className="cx-btn cx-btn--primary" disabled={!dirty || busy} onClick={submit}>{s.save}</button>
+          <button className="cx-btn cx-btn--ghost" disabled={busy} onClick={cancelEdit}>{s.cancel}</button>
         </div>}
       </section>
 
@@ -254,12 +263,12 @@ function AccountTab({ save, setSave, notify, cloud, s, L }: P) {
         <h3>{s.del}</h3>
         <p className="st-note">{cloud.email ? s.delCloud : s.delLocal}</p>
         {!askDel
-          ? <button className="danger-button" onClick={() => setAskDel(true)}>{s.del}</button>
+          ? <button className="cx-btn cx-btn--danger" onClick={() => setAskDel(true)}>{s.del}</button>
           : <div className="st-confirm">
               <label><span>{s.delType.replace('{word}', s.word)}</span><input value={word} autoComplete="off" onChange={e => setWord(e.target.value)} /></label>
               <div className="st-btns">
-                <button className="danger-button" disabled={deleting || word.trim().toLowerCase() !== s.word.toLowerCase()} onClick={remove}>{s.delGo}</button>
-                <button className="ghost-button" disabled={deleting} onClick={() => { setAskDel(false); setWord('') }}>{s.cancel}</button>
+                <button className="cx-btn cx-btn--danger" disabled={deleting || word.trim().toLowerCase() !== s.word.toLowerCase()} onClick={remove}>{s.delGo}</button>
+                <button className="cx-btn cx-btn--ghost" disabled={deleting} onClick={() => { setAskDel(false); setWord('') }}>{s.cancel}</button>
               </div>
             </div>}
       </section>
@@ -292,7 +301,7 @@ function SecurityTab({ notify, cloud, s, L }: P) {
         <h3>{s.verify}</h3>
         {cloud.verified
           ? <p className="st-ok">✓ {s.verified}</p>
-          : <><p className="st-note">{s.notVerified}</p><button className="secondary-button" disabled={busy} onClick={sendLink}>{s.sendLink}</button></>}
+          : <><p className="st-note">{s.notVerified}</p><button className="cx-btn cx-btn--secondary" disabled={busy} onClick={sendLink}>{s.sendLink}</button></>}
       </section>
 
       <section className="st-card">
@@ -306,7 +315,7 @@ function SecurityTab({ notify, cloud, s, L }: P) {
           <span>{s.reqT}</span>
           {([[okLen, s.reqLen], [okLet, s.reqLet], [okNum, s.reqNum], [okSym, s.reqSym]] as [boolean, string][]).map(([ok, label]) => <span key={label} className={ok ? 'ok' : ''}>{ok ? '✓' : '○'} {label}</span>)}
         </div>
-        <button className="primary-button" disabled={busy || !(okLen && okLet && okNum && okSym)} onClick={savePass}>{s.setPass}</button>
+        <button className="cx-btn cx-btn--primary" disabled={busy || !(okLen && okLet && okNum && okSym)} onClick={savePass}>{s.setPass}</button>
       </section>
 
       <section className="st-card">
@@ -316,7 +325,7 @@ function SecurityTab({ notify, cloud, s, L }: P) {
           <div className="st-grow"><strong>{deviceName()}</strong><small>{s.thisDevice} · {s.activeNow}{when ? ` · ${s.lastSignIn}: ${when}` : ''}</small></div>
         </div>
         <p className="st-note">{s.devNote}</p>
-        <button className="secondary-button" disabled={busy} onClick={outOthers}>{s.outOthers}</button>
+        <button className="cx-btn cx-btn--secondary" disabled={busy} onClick={outOthers}>{s.outOthers}</button>
       </section>
     </>
   )

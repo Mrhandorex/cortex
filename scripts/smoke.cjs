@@ -138,10 +138,12 @@ const goTab = async (page, id) => {
 
     await goTab(page, 'Profile')
     check(lang, 'Profile opens', (await page.locator('.main-area').count()) > 0)
+    check(lang, 'Profile shows hero, 7 real numbers and milestones', (await page.locator('.pa-hero').count()) === 1 && (await page.locator('[data-stat]').count()) === 7 && (await page.locator('[data-ms]').count()) === 8)
+    check(lang, 'Profile tabs switch', await (async () => { await page.click('[data-ptab="wallet"]'); const a = await page.locator('[data-ptab="wallet"]').getAttribute('aria-selected'); await page.click('[data-ptab="activity"]'); return a === 'true' })())
     check(lang, 'Profile has no sideways scroll', await noSideScroll(page))
 
     await goTab(page, 'Settings')
-    check(lang, 'Settings shows 4 tabs', (await page.locator('.st-tab').count()) === 4)
+    check(lang, 'Settings shows 4 tabs', (await page.locator('.cx-segmented__item[role="tab"]').count()) === 4)
     check(lang, 'Settings has no sideways scroll', await noSideScroll(page))
     check(lang, 'no script errors on pages', errors.length === 0, errors.slice(0, 2).join(' | '))
     await ctx.close()

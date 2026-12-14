@@ -71,6 +71,16 @@ const PAIRS = [
   ['Mythos shelf: kicker on violet haze (worst corner)', 'violet-400', 'rgba(130,105,255,.32)', ['surface-1'], T],
   ['Pantheon shelf: meta text on turquoise haze', 'text-2', 'rgba(45,224,192,.24)', ['surface-1'], T],
   ['Pantheon shelf: kicker on turquoise haze', 'turquoise-400', 'rgba(45,224,192,.24)', ['surface-1'], T],
+  // ---- Phase 2, milestone 4 additions (Profile, Settings, sign-in, Legal) ----
+  ['Legal: section number chip (cyan 300 on cyan 12% over the section card)', 'cyan-300', 'rgba(34,205,235,.12)', ['surface-1'], T],
+  ['Legal and Settings: body copy (secondary text on cards)', 'text-2', 'surface', ['surface-1', 'surface-2'], T],
+  ['Settings: read-only and locked input text on the input field', 'text-2', 'navy-900', [null], T],
+  ['Settings: input text on the input field', 'text', 'navy-900', [null], T],
+  ['Settings: input placeholder on the input field', 'text-3', 'navy-900', [null], T],
+  ['Settings: sub-heading kicker (cyan 400) on cards', 'cyan-400', 'surface', ['surface-1', 'surface-2'], T],
+  ['Settings: delete-account heading (error) on its card', 'error', 'surface', ['surface-1'], T],
+  ['Sign-in: legal line (tertiary text) on the hero card', 'text-3', 'surface', ['surface-1', 'surface-2', 'surface-3'], T],
+  ['Profile: milestone badge on the neutral tint', 'text-2', NEUTRAL_BG, ['surface-1'], T],
   ['Frames shelf: meta text on cyan haze', 'text-2', 'rgba(34,205,235,.26)', ['surface-1'], T],
   ['Frames shelf: kicker on cyan haze', 'cyan-300', 'rgba(34,205,235,.26)', ['surface-1'], T],
   ['Cover flow label over cover art (worst case: white art under the scrim)', 'text', 'rgba(6,10,24,.78)', ['#FFFFFF'], T],
@@ -97,7 +107,7 @@ const PAIRS = [
 // Guard: hard-coded white text/fills are only allowed where a pair above covers them.
 const WHITE_OK = ['.cx-btn--violet', '.cx-badge--glass', '.cx-game__fav']
 // gaming.css is also linted below
-const cssSrc = ['design/components.css', 'design/gaming.css', 'shell/shell.css', 'pages/pages.css', 'pages/market.css'].map(f => fs.readFileSync(path.join(__dirname, '../src/' + f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '')
+const cssSrc = ['design/components.css', 'design/gaming.css', 'shell/shell.css', 'pages/pages.css', 'pages/market.css', 'pages/account.css'].map(f => fs.readFileSync(path.join(__dirname, '../src/' + f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '')
 const whiteLint = []
 for (const m of cssSrc.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
   if (/(^|[\s;:])(#fff\b|#ffffff\b|white(?![-\w])|rgba\(255,\s*255,\s*255,\s*\.[5-9]\d*\))/i.test(m[2].replace(/box-shadow:[^;]*;?/g, '').replace(/inset[^;]*/g, '')) && !WHITE_OK.some(k => m[1].includes(k))) whiteLint.push(m[1].trim())

@@ -5,7 +5,7 @@ import { GAMES, type Lang } from './games'
 import { useCloud } from './features/cloud'
 import { AuthGate } from './features/Auth'
 import { SettingsPage } from './features/Settings'
-import { ProfileExtras, ProfileTabs, ScoreExtras, type ProfileTab } from './features/ProfileExtras'
+import type { ProfileTab } from './features/ProfileExtras'
 import { applyPrefs, feedback } from './features/prefs'
 import { captureRef, useReferralClaim } from './features/Referral'
 import { CoinAmount } from './features/Coin'
@@ -20,7 +20,8 @@ import { GamesView } from './pages/GamesView'
 import { CompeteView } from './pages/CompeteView'
 import { RankingView } from './pages/RankingView'
 import { StoreView } from './pages/StoreView'
-import { useSave, applyResult, nextStreak, streakBonus, EMPTY, ProfilePage } from './features/Sections'
+import { ProfileView } from './pages/ProfileView'
+import { useSave, applyResult, nextStreak, streakBonus, EMPTY } from './features/Sections'
 
 type GameId = keyof typeof GAMES
 // Same limits as submit_score on the server (supabase/harden.sql): one round can never send more.
@@ -189,7 +190,7 @@ function App() {
           {activeTab === 'Compete' && <CompeteView {...ctx} />}
           {activeTab === 'Ranking' && <RankingView {...ctx} />}
           {activeTab === 'Store' && <StoreView {...ctx} />}
-          {activeTab === 'Profile' && <><ProfilePage {...ctx} extra={<ScoreExtras {...ctx} />} tabs={<ProfileTabs lang={lang} tab={ptab} setTab={setPtab} />} hideScore={ptab === 'wallet'} /><ProfileExtras {...ctx} tab={ptab} /></>}
+          {activeTab === 'Profile' && <ProfileView {...ctx} ptab={ptab} setPtab={setPtab} />}
           {activeTab === 'Settings' && <SettingsPage {...ctx} />}
           {activeTab === 'Privacy' && <LegalPage kind="privacy" lang={lang} />}
           {activeTab === 'Terms' && <LegalPage kind="terms" lang={lang} />}

@@ -104,7 +104,7 @@ export function InstallButton({ lang }: { lang: string }) {
             <button className="auth-x" onClick={() => setHelp(false)} aria-label={s.close}>✕</button>
             <h3>{s.title}</h3>
             <ol className="inst-steps">{steps.map((x, i) => <li key={i}>{x}</li>)}</ol>
-            <button className="primary-button" onClick={() => setHelp(false)}>{s.close}</button>
+            <button className="cx-btn cx-btn--primary" onClick={() => setHelp(false)}>{s.close}</button>
           </div>
         </div>, document.body)}
     </>

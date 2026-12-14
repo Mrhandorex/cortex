@@ -97,7 +97,7 @@ export function NameCard({ cloud, notify, L }: { cloud: Cloud; notify: (m: strin
       <h3>{s.nameT}</h3>
       <p className="st-note">{s.nameInfo}</p>
       <label className="st-field"><span>{s.nameLabel}</span><input value={v} maxLength={20} autoComplete="nickname" onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && dirty && !busy) save() }} /></label>
-      <button className="primary-button" disabled={!dirty || busy} onClick={save}>{s.nameSave}</button>
+      <button className="cx-btn cx-btn--primary" disabled={!dirty || busy} onClick={save}>{s.nameSave}</button>
     </section>
   )
 }
@@ -120,12 +120,12 @@ export function EmailCard({ cloud, notify, L }: { cloud: Cloud; notify: (m: stri
       <h3>{s.mailT}</h3>
       <p className="st-note" dir="ltr">{cloud.email}</p>
       {!open
-        ? <button className="secondary-button" onClick={() => setOpen(true)}>{s.mailChange}</button>
+        ? <button className="cx-btn cx-btn--secondary" onClick={() => setOpen(true)}>{s.mailChange}</button>
         : <>
             <label className="st-field"><span>{s.mailNew}</span><input dir="ltr" type="email" value={v} autoComplete="email" autoFocus onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !busy) send() }} /></label>
             <div className="st-actions">
-              <button className="primary-button" disabled={busy} onClick={send}>{s.mailSend}</button>
-              <button className="secondary-button" onClick={() => { setOpen(false); setV('') }}>{s.cancel}</button>
+              <button className="cx-btn cx-btn--primary" disabled={busy} onClick={send}>{s.mailSend}</button>
+              <button className="cx-btn cx-btn--secondary" onClick={() => { setOpen(false); setV('') }}>{s.cancel}</button>
             </div>
           </>}
     </section>
@@ -161,15 +161,15 @@ export function DataCard({ cloud, notify, L }: { cloud: Cloud; notify: (m: strin
       <h3>{s.dataT}</h3>
       <p className="st-note">{s.dataInfo}</p>
       <div className="st-actions">
-        <button className="secondary-button" disabled={busy} onClick={download}>{s.dataDl}</button>
-        {!ask && <button className="secondary-button" onClick={() => setAsk(true)}>{s.dataClear}</button>}
+        <button className="cx-btn cx-btn--secondary" disabled={busy} onClick={download}>{s.dataDl}</button>
+        {!ask && <button className="cx-btn cx-btn--secondary" onClick={() => setAsk(true)}>{s.dataClear}</button>}
       </div>
       {ask && (
         <div className="st-confirm">
           <p className="st-note">{s.dataClearInfo}</p>
           <div className="st-actions">
-            <button className="danger-button" onClick={clear}>{s.dataClearYes}</button>
-            <button className="secondary-button" onClick={() => setAsk(false)}>{s.cancel}</button>
+            <button className="cx-btn cx-btn--danger" onClick={clear}>{s.dataClearYes}</button>
+            <button className="cx-btn cx-btn--secondary" onClick={() => setAsk(false)}>{s.cancel}</button>
           </div>
         </div>
       )}
@@ -180,7 +180,7 @@ export function DataCard({ cloud, notify, L }: { cloud: Cloud; notify: (m: strin
 const LANGS = [['EN', 'English'], ['FR', 'Français'], ['ES', 'Español'], ['AR', 'العربية']] as const
 
 function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
-  return <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} className={'st-switch' + (on ? ' on' : '')} onClick={() => onChange(!on)}><i /></button>
+  return <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} className="cx-switch" onClick={() => onChange(!on)} />
 }
 
 export function PreferencesTab({ lang, setLang, L }: { lang: string; setLang: (l: string) => void; L: Lang4 }) {
@@ -223,16 +223,16 @@ export function AboutTab({ lang, L }: { lang: string; L: Lang4 }) {
         <p className="st-note">{s.contactInfo}</p>
         {CONTACT_EMAIL
           ? <div className="st-actions">
-              <a className="secondary-button" href={mail()}>{CONTACT_EMAIL}</a>
-              <a className="secondary-button" href={mail(s.reportSubject)}>{s.report}</a>
+              <a className="cx-btn cx-btn--secondary" href={mail()}>{CONTACT_EMAIL}</a>
+              <a className="cx-btn cx-btn--secondary" href={mail(s.reportSubject)}>{s.report}</a>
             </div>
           : <p className="st-note">{s.noContact}</p>}
       </section>
       <section className="st-card">
         <h3>{s.legal}</h3>
         <div className="st-actions">
-          <a className="secondary-button" href="#privacy">{s.privacy}</a>
-          <a className="secondary-button" href="#terms">{s.terms}</a>
+          <a className="cx-btn cx-btn--secondary" href="#privacy">{s.privacy}</a>
+          <a className="cx-btn cx-btn--secondary" href="#terms">{s.terms}</a>
         </div>
       </section>
     </>
